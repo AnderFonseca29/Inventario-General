@@ -10,11 +10,35 @@
  * mientras la API usa la cadena pooler en `DATABASE_URL`.
  */
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const raiz = resolve(import.meta.dirname, '..');
 const backend = resolve(raiz, 'backend');
 const frontend = resolve(raiz, 'frontend');
+
+/**
+ * Vercel resuelve `source` con path-to-regexp y exige parametros con nombre.
+ * Un grupo anonimo como `/((?!api/).*)` se descarta y queda el fallback SPA de
+ * Angular, que se traga `/api/*` (GET devuelve index.html y POST da 405).
+ * Fallar aqui evita publicar una API que parece viva pero no responde.
+ */
+function validarRewrites() {
+  const config = JSON.parse(readFileSync(resolve(raiz, 'vercel.json'), 'utf8'));
+  const rewrites = config.rewrites ?? [];
+  const spa = rewrites.find((r) => r.destination === '/index.html');
+  if (!spa) {
+    throw new Error('vercel.json: falta el rewrite SPA a /index.html');
+  }
+  if (spa.source !== '/:path((?!api/).*)') {
+    throw new Error(
+      `vercel.json: rewrite SPA invalido "${spa.source}". ` +
+        'Use "/:path((?!api/).*)" para no capturar /api/*.',
+    );
+  }
+}
+
+validarRewrites();
 
 const bin = (nombre) =>
   process.platform === 'win32' ? `${nombre}.cmd` : nombre;

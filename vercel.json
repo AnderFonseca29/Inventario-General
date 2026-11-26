@@ -5,7 +5,7 @@
   "outputDirectory": "frontend/dist/frontend/browser",
   "installCommand": "echo skip",
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/:path((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
