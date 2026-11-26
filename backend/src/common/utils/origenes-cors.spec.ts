@@ -1,4 +1,4 @@
-import { ORIGENES_PROPIOS, resolverOrigenes } from './origenes-cors';
+import { ORIGENES_PROPIOS, resolverOrigenes, resolverOrigenesConVercel } from './origenes-cors';
 
 describe('resolverOrigenes', () => {
   it('acepta los origenes propios aunque no haya variable de entorno', () => {
@@ -23,5 +23,23 @@ describe('resolverOrigenes', () => {
       'https://anderfonseca29.github.io',
       'https://otro.example',
     ]);
+  });
+});
+
+describe('resolverOrigenesConVercel', () => {
+  it('agrega el hostname del deployment y evita duplicados', () => {
+    const origenes = resolverOrigenesConVercel(undefined, {
+      VERCEL_URL: 'mi-app-git-main.vercel.app',
+      VERCEL_BRANCH_URL: 'mi-app-git-main.vercel.app',
+    });
+
+    expect(origenes).toContain('https://mi-app-git-main.vercel.app');
+    expect(
+      origenes.filter((origen) => origen === 'https://mi-app-git-main.vercel.app'),
+    ).toHaveLength(1);
+  });
+
+  it('no agrega nada si Vercel no define hostname', () => {
+    expect(resolverOrigenesConVercel(undefined, {})).toEqual(ORIGENES_PROPIOS);
   });
 });

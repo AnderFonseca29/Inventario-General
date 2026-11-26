@@ -29,3 +29,19 @@ export function resolverOrigenes(corsOrigins?: string | null): string[] {
 
   return [...new Set([...ORIGENES_PROPIOS, ...declarados])];
 }
+
+/**
+ * Variante usada por la funcion de Vercel: añade el hostname del deployment
+ * (producción o preview) sin depender de que `CORS_ORIGINS` esté actualizado.
+ */
+export function resolverOrigenesConVercel(
+  corsOrigins?: string | null,
+  entorno: Record<string, string | undefined> = process.env,
+): string[] {
+  const origenes = resolverOrigenes(corsOrigins);
+  for (const variable of ['VERCEL_URL', 'VERCEL_BRANCH_URL']) {
+    const host = entorno[variable];
+    if (host) origenes.push(`https://${host}`);
+  }
+  return [...new Set(origenes)];
+}

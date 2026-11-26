@@ -161,68 +161,41 @@ Inventario-General/
 
 ---
 
-## Despliegue
+## Despliegue (Neon + Vercel)
 
-El backend y el frontend se despliegan por separado.
+La configuración actual publica **frontend y API en el mismo proyecto de Vercel**
+y usa **Neon PostgreSQL** como base de datos. La guía completa está en
+[`docs/DESPLIEGUE-NEON-VERCEL.md`](docs/DESPLIEGUE-NEON-VERCEL.md).
 
-### Backend + base de datos
+- `vercel.json` (raíz del repo) compila Angular y la API NestJS (`api/[...path].ts`),
+  aplica migraciones de Prisma durante el build y sirve `/api/*` bajo el mismo
+  origen que la SPA.
+- Configura en Vercel: `DATABASE_URL` (pooler de Neon), opcionalmente
+  `DATABASE_URL_MIGRATIONS` (cadena directa), `JWT_SECRET`,
+  `JWT_REFRESH_SECRET`, `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `NODE_ENV`
+  y `CORS_ORIGINS` si conservas GitHub Pages.
+- Root Directory = raíz del repositorio. `frontend/vercel.json` solo aplica si
+  importas `frontend/` como proyecto independiente (en ese caso no incluye API).
+- Verificación tras desplegar:
+  `npm run verificar:despliegue -- --sin-render`.
 
-Aloja PostgreSQL en un proveedor gestionado (Render, Railway, Neon, Supabase…) y
-el backend NestJS en un servicio Node (Render, Railway, Fly.io…). Configura las
-variables de entorno del apartado anterior y aplica migraciones con
-`npx prisma migrate deploy` durante el build/release. Ajusta `CORS_ORIGINS` con
-la URL pública del frontend.
+### Frontend en GitHub Pages (opcional)
 
-#### Opción lista para Render (Docker)
+El workflow `.github/workflows/deploy-pages.yml` publica la SPA en
+**https://anderfonseca29.github.io/Inventario-General/**. Requiere configurar
+*Settings → Pages → Build and deployment → Source: GitHub Actions*.
 
-El repositorio incluye `backend/Dockerfile` y `render.yaml` (Blueprint). Pasos:
+Pages no puede hacer de proxy: `frontend/src/environments/environment.pages.ts`
+apunta a la API pública de Vercel. Por eso las cookies son de terceros y
+Safari/Firefox pueden bloquearlas. Para producción prefiere el frontend de
+Vercel, donde `/api` es same-origin.
 
-1. En Render, **New → Blueprint** y conecta este repositorio.
-2. Render crea la base de datos PostgreSQL y el servicio web, e inyecta
-   `DATABASE_URL` automáticamente. El contenedor aplica migraciones y ejecuta el
-   seed al arrancar.
-3. Copia la URL pública del servicio (p. ej. `https://inventario-backend.onrender.com`)
-   y úsala en:
-   - `frontend/src/environments/environment.prod.ts` → `apiUrl`
-   - `CORS_ORIGINS` del backend (ya incluye el origen de GitHub Pages)
+### Render (legado)
 
-### Frontend en GitHub Pages (automático)
-
-El workflow `.github/workflows/deploy-pages.yml` compila el frontend y lo publica
-en **GitHub Pages** en cada push a `main` (y de forma manual con *workflow_dispatch*).
-
-URL prevista: **https://anderfonseca29.github.io/Inventario-General/**
-
-Requisito único (una sola vez): en el repositorio, **Settings → Pages → Build and
-deployment → Source: GitHub Actions**. Sin ese paso el workflow falla con
-`Resource not accessible by integration` (el token por defecto no puede crear el
-sitio de Pages). Después, vuelve a ejecutar el workflow desde la pestaña *Actions*.
-
-La URL de la API para la build de producción se define en
-`frontend/src/environments/environment.prod.ts` (se aplica vía `fileReplacements`
-de `angular.json`). Por defecto apunta a `http://localhost:3001/api`, por lo que
-para que el login funcione desde el sitio publicado debes:
-
-1. Ejecutar el backend localmente (`npm run start:dev`), o desplegarlo en la nube.
-2. Confirmar que ese origen está en `CORS_ORIGINS` del backend.
-
-### Frontend en Vercel
-
-El repositorio incluye `vercel.json` en la raíz: importa el proyecto en Vercel
-(Root Directory = raíz del repo) y compila `frontend/` hacia
-`frontend/dist/frontend/browser`, con rewrites SPA y cabeceras de seguridad.
-Existe también `frontend/vercel.json` por si el Root Directory se configura
-dentro de `frontend/`.
-
-Recuerda apuntar `frontend/src/environments/environment.prod.ts` → `apiUrl` a la
-URL pública del backend y agregar el dominio de Vercel en `CORS_ORIGINS`.
-
-La sesión viaja en cookies `httpOnly`. Si el panel y la API están en dominios
-distintos (por ejemplo, GitHub Pages/Vercel y Render), el navegador las trata
-como cookies de terceros y Safari/Firefox pueden bloquearlas. Para producción se
-recomienda publicar ambos bajo el mismo dominio o detrás de un proxy del mismo
-origen. Mientras no exista ese dominio, el login puede fallar en navegadores con
-bloqueo de cookies de terceros.
+`render.yaml` y `backend/Dockerfile` siguen disponibles como salida de emergencia,
+pero ya no son el despliegue principal. Si el proxy de Vercel todavía devuelve la
+cabecera `X-Render-Origin-Server`, estás viendo el despliegue anterior: aplica el
+nuevo `vercel.json` y vuelve a verificar.
 
 ### Alternativas de hosting estático
 

@@ -1,8 +1,8 @@
 export const environment = {
   production: true,
-  // Vercel proxya `/api` al backend de Render para que la sesión sea
-  // same-origin. GitHub Pages usa `environment.pages.ts` y llama a Render
-  // directamente porque Pages no permite proxies de servidor.
+  // La API NestJS se publica como funcion de Vercel dentro del MISMO proyecto,
+  // por lo que `/api` es same-origin. GitHub Pages usa `environment.pages.ts`
+  // y llama a la URL publica de la API (CORS debe incluir ese origen).
   apiUrl: '/api',
   /**
    * Producción sigue en `draft` hasta completar la identidad legal de Stockora
