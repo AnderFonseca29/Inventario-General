@@ -18,22 +18,29 @@ const backend = resolve(raiz, 'backend');
 const frontend = resolve(raiz, 'frontend');
 
 /**
- * Vercel resuelve `source` con path-to-regexp y exige parametros con nombre.
- * Un grupo anonimo como `/((?!api/).*)` se descarta y queda el fallback SPA de
- * Angular, que se traga `/api/*` (GET devuelve index.html y POST da 405).
- * Fallar aqui evita publicar una API que parece viva pero no responde.
+ * El fallback SPA (`/(.*) -> /index.html`) se traga `/api/*` si no hay una
+ * regla explicita antes: GET devuelve HTML y POST da 405, asi que el registro
+ * falla "con error del servidor" sin que haya fallo en Nest. Fallar aqui evita
+ * publicar Silenciosamente una API inalcanzable.
  */
 function validarRewrites() {
   const config = JSON.parse(readFileSync(resolve(raiz, 'vercel.json'), 'utf8'));
   const rewrites = config.rewrites ?? [];
-  const spa = rewrites.find((r) => r.destination === '/index.html');
-  if (!spa) {
+  const indiceSpa = rewrites.findIndex((r) => r.destination === '/index.html');
+  if (indiceSpa === -1) {
     throw new Error('vercel.json: falta el rewrite SPA a /index.html');
   }
-  if (spa.source !== '/:path((?!api/).*)') {
+  const indicesApi = rewrites
+    .map((r, i) => (r.source === '/api' || r.source === '/api/:path*' ? i : -1))
+    .filter((i) => i !== -1);
+  if (indicesApi.length === 0) {
     throw new Error(
-      `vercel.json: rewrite SPA invalido "${spa.source}". ` +
-        'Use "/:path((?!api/).*)" para no capturar /api/*.',
+      'vercel.json: falta un rewrite explicito para /api/* antes del fallback SPA',
+    );
+  }
+  if (indicesApi.some((i) => i > indiceSpa)) {
+    throw new Error(
+      'vercel.json: el rewrite de /api/* debe ir ANTES del fallback SPA',
     );
   }
 }

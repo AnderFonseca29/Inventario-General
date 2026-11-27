@@ -5,7 +5,9 @@
   "outputDirectory": "frontend/dist/frontend/browser",
   "installCommand": "echo skip",
   "rewrites": [
-    { "source": "/:path((?!api/).*)", "destination": "/index.html" }
+    { "source": "/api", "destination": "https://inventario-backend-gsd7.onrender.com/api" },
+    { "source": "/api/:path*", "destination": "https://inventario-backend-gsd7.onrender.com/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
     {
