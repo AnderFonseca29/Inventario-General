@@ -154,6 +154,23 @@ Después de corregirlo hay que **redesplegar**: un push a `main` no publica en
 Vercel si el proyecto no está conectado a Git. Confirma en el dashboard que el
 deploy corresponde al commit más reciente y ejecuta de nuevo la verificación.
 
+### "El plan de prueba no está configurado"
+
+El registro busca el plan `pro` en la tabla `planes`. Si el seed nunca se
+ejecutó, esa tabla está vacía y el alta falla con `503`. Antes no había
+`prisma.seed` en `backend/package.json` y el contenedor de Render omite las
+devDependencies (`ts-node`), así que `prisma db seed` fallaba en silencio.
+Ahora:
+
+- `backend/package.json` define `prisma.seed = "ts-node prisma/seed.ts"`.
+- La migración `20261127190000_catalogo_planes` inserta/actualiza los tres
+  planes de forma idempotente durante `prisma migrate deploy`.
+- `scripts/vercel-build.mjs` ejecuta el seed en cada build, sin condicionarlo a
+  las credenciales del superadmin (solo crea el superadmin si se pasan).
+
+Tras el deploy, `POST /api/auth/registro` debe devolver errores de validación
+(`400`) con un body vacío, no `503`.
+
 El puente a Render se ha restaurado como medida provisional para que el alta
 de la prueba de 7 días vuelva a funcionar. Para completar la migración a la API
 NestJS en Vercel + Neon hay que cambiar el **Root Directory** del proyecto a la

@@ -79,17 +79,14 @@ if (urlMigraciones) {
     DATABASE_URL: urlMigraciones,
   });
 
-  // Opcional: el seed es idempotente y solo crea el superadmin si se indican
-  // credenciales. Sin ellas deja permisos, planes y roles listos.
-  if (
-    process.env.SEED_SUPERADMIN_EMAIL &&
-    process.env.SEED_SUPERADMIN_PASSWORD
-  ) {
-    ejecutar(bin('npx'), ['prisma', 'db', 'seed'], backend, {
-      ...process.env,
-      DATABASE_URL: urlMigraciones,
-    });
-  }
+  // El seed es idempotente: siempre sincroniza permisos y planes (necesarios
+  // para el alta de la prueba) y solo crea el superadmin si se indican
+  // credenciales. NO condicionarlo a esas credenciales: sin planes el registro
+  // falla con "El plan de prueba no está configurado".
+  ejecutar(bin('npx'), ['prisma', 'db', 'seed'], backend, {
+    ...process.env,
+    DATABASE_URL: urlMigraciones,
+  });
 } else {
   console.warn(
     'DATABASE_URL no definida: se omiten migraciones y seed. La API no funcionará hasta configurarla.',
