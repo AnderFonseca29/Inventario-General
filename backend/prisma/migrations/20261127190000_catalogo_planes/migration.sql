@@ -1,7 +1,8 @@
 -- El alta de la prueba de 7 dias busca el plan con codigo 'pro'. El seed no
--- llega a ejecutarse en produccion (el contenedor no incluye ts-node ni tiene
--- configurado `prisma.seed`), por lo que una base migrada puede quedar sin
--- catalogo de planes. `migrate deploy` lo deja listo de forma idempotente.
+-- llega a ejecutarse en el contenedor de produccion (no incluye ts-node) y un
+-- fallo suyo se silenciaba con `|| true`, por lo que una base migrada podia
+-- quedar sin catalogo de planes. `migrate deploy` lo deja listo de forma
+-- idempotente, tanto en Render como en Vercel.
 
 INSERT INTO "planes" (
   "id", "codigo", "nombre", "descripcion", "precioMensual", "moneda",
@@ -9,7 +10,7 @@ INSERT INTO "planes" (
 )
 VALUES
   (
-    gen_random_uuid(), 'basico', 'Basico', 'Para empresas pequeñas',
+    gen_random_uuid(), 'basico', 'Básico', 'Para empresas pequeñas',
     60000, 'COP', 5, 1, 5, 15, true, CURRENT_TIMESTAMP
   ),
   (

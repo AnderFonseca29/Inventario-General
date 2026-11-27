@@ -157,14 +157,17 @@ deploy corresponde al commit más reciente y ejecuta de nuevo la verificación.
 ### "El plan de prueba no está configurado"
 
 El registro busca el plan `pro` en la tabla `planes`. Si el seed nunca se
-ejecutó, esa tabla está vacía y el alta falla con `503`. Antes no había
-`prisma.seed` en `backend/package.json` y el contenedor de Render omite las
-devDependencies (`ts-node`), así que `prisma db seed` fallaba en silencio.
+ejecutó, esa tabla está vacía y el alta falla con `503`. El seed está declarado
+en `backend/prisma.config.ts`, pero `prisma/seed.ts` tenía cuatro errores
+`TS7006` (parámetros con tipo implícito `any`) y `npx ts-node` abortaba antes de
+tocar la BD; en Render además el CMD del contenedor lo silentaba con `|| true`.
 Ahora:
 
-- `backend/package.json` define `prisma.seed = "ts-node prisma/seed.ts"`.
+- `prisma/seed.ts` compila sin errores (`prisma validate` y el seed llegan a
+  conectarse a la BD; localmente falla solo porque no hay PostgreSQL).
 - La migración `20261127190000_catalogo_planes` inserta/actualiza los tres
-  planes de forma idempotente durante `prisma migrate deploy`.
+  planes de forma idempotente durante `prisma migrate deploy`, que sí se ejecuta
+  en el arranque de Render y en el build de Vercel.
 - `scripts/vercel-build.mjs` ejecuta el seed en cada build, sin condicionarlo a
   las credenciales del superadmin (solo crea el superadmin si se pasan).
 

@@ -124,7 +124,10 @@ async function main() {
 
     await prisma.planFuncionalidad.deleteMany({ where: { planId: creado.id } });
     await prisma.planFuncionalidad.createMany({
-      data: funcionalidades.map((f) => ({ planId: creado.id, funcionalidadId: f.id })),
+      data: funcionalidades.map((f: { id: string }) => ({
+        planId: creado.id,
+        funcionalidadId: f.id,
+      })),
     });
   }
   console.log(`Planes sincronizados: ${PLANES.length}`);
@@ -179,10 +182,10 @@ async function main() {
       where: { rolId: rolAdmin.id },
       select: { permisoId: true },
     });
-    const set = new Set(asignados.map((a) => a.permisoId));
+    const set = new Set(asignados.map((a: { permisoId: string }) => a.permisoId));
     const faltantes = todosPermisos
-      .filter((p) => !set.has(p.id))
-      .map((p) => ({ rolId: rolAdmin.id, permisoId: p.id }));
+      .filter((p: { id: string }) => !set.has(p.id))
+      .map((p: { id: string }) => ({ rolId: rolAdmin.id, permisoId: p.id }));
     if (faltantes.length > 0) {
       await prisma.rolPermiso.createMany({
         data: faltantes,
