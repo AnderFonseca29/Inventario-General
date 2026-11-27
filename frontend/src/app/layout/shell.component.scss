@@ -9,12 +9,15 @@
   .brand-text,
   .nav-seccion,
   .nav-label,
-  .pronto-tag {
+  .pronto-tag,
+  .premium-copy,
+  .premium-chevron {
     display: none;
   }
 
   .brand,
   .nav-item,
+  .premium-card,
   .sidebar-footer {
     justify-content: center;
     padding-left: 0;
@@ -168,6 +171,191 @@
   height: 16px;
   color: var(--brand-text-muted);
   flex-shrink: 0;
+}
+
+// ---- Acceso Premium (membresía de la plataforma) ----
+.premium-card {
+  width: calc(100% - 24px);
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--brand-ochre-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(
+    135deg,
+    var(--brand-ochre-soft) 0%,
+    var(--brand-terracotta-50) 100%
+  );
+  color: var(--brand-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.premium-card:hover {
+  border-color: var(--brand-ochre);
+  box-shadow: var(--brand-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.premium-card:focus-visible {
+  outline: none;
+  box-shadow: var(--brand-ring);
+}
+
+.premium-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--gradient-primary);
+  color: var(--brand-primary-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-primary);
+}
+
+.premium-icon app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.premium-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.premium-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-ochre-ink);
+  white-space: nowrap;
+}
+
+.premium-sub {
+  font-size: 11px;
+  color: var(--brand-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.premium-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-ochre-deep);
+  flex-shrink: 0;
+}
+
+// ---- Modal de planes Premium ----
+.premium-modal {
+  max-width: 880px;
+}
+
+.premium-intro {
+  margin: 0 0 18px;
+  color: var(--brand-text-muted);
+  font-size: 14px;
+}
+
+.premium-planes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.premium-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius);
+  background: var(--brand-surface);
+}
+
+.premium-plan--destacado {
+  border-color: var(--brand-terracotta-300);
+  background: var(--brand-terracotta-50);
+  box-shadow: var(--brand-shadow-sm);
+}
+
+.premium-plan__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.premium-plan__hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-terracotta-700);
+}
+
+.premium-plan h4 {
+  margin: 0;
+  font-family: var(--brand-font-serif);
+  font-size: 17px;
+  color: var(--brand-text);
+}
+
+.premium-plan__price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.premium-plan__price strong {
+  font-size: 20px;
+  color: var(--brand-primary-dark);
+}
+
+.premium-plan__price span {
+  font-size: 12px;
+  color: var(--brand-text-muted);
+}
+
+.premium-plan p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--brand-text-muted);
+}
+
+.premium-plan ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.premium-plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--brand-text-muted);
+}
+
+.premium-plan li app-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--brand-olive);
+  flex-shrink: 0;
+}
+
+.premium-note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--brand-text-muted);
 }
 
 // ---- Botón cerrar (solo móvil) ----
@@ -569,6 +757,10 @@
 
   .sidebar-footer {
     justify-content: center;
+  }
+
+  .premium-planes {
+    grid-template-columns: 1fr;
   }
 }
 

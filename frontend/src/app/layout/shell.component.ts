@@ -24,6 +24,7 @@ import { Modulo } from '../core/models/modulo.model';
 import { IconComponent } from '../shared/icons';
 import { CambiarContrasenaComponent } from '../features/auth/cambiar-contrasena.component';
 import { AceptacionLegalComponent } from '../features/legal/aceptacion-legal.component';
+import { PLANES } from '../features/landing/landing.data';
 
 interface NavItem {
   label: string;
@@ -74,14 +75,9 @@ const PERMISO_POR_CLAVE: Record<string, string | string[]> = {
   inventario: 'inventario.ver',
   cargues: ['cargues.ver.propios', 'cargues.ver.todos'],
   produccion: 'produccion.ver',
-  membresia: 'membresia.ver',
   reportes: 'reportes.ver',
   auditorias: 'auditoria.ver',
 };
-
-// Modulos reservados al dueno de la empresa: los demas usuarios no los ven en
-// el menu ni pueden abrirlos por URL (el backend tambien los rechaza).
-const MODULOS_SOLO_DUENO = new Set(['membresia']);
 
 // Preferencia del menu lateral:
 //  - 'auto': el menu se contrae solo al entrar a un formulario
@@ -147,6 +143,21 @@ function leerPreferencia(): PreferenciaMenu {
             }
           }
         </nav>
+
+        <button
+          class="premium-card"
+          type="button"
+          (click)="abrirPremium()"
+          [attr.aria-expanded]="premiumAbierto()"
+          aria-label="Ver planes Premium de Stockora"
+        >
+          <span class="premium-icon"><app-icon name="spark" /></span>
+          <span class="premium-copy">
+            <span class="premium-label">Stockora Premium</span>
+            <span class="premium-sub">Planes y beneficios</span>
+          </span>
+          <app-icon name="chevron" class="premium-chevron" />
+        </button>
 
         <div class="sidebar-footer">
           <app-icon name="bolt" />
@@ -277,6 +288,89 @@ function leerPreferencia(): PreferenciaMenu {
       }
     </div>
 
+    @if (premiumAbierto()) {
+      <div class="modal-backdrop" (click)="cerrarPremium()">
+        <div
+          class="modal premium-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="premium-title"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="modal-header">
+            <h3 id="premium-title">Tu membresía Stockora</h3>
+            <button class="icon-btn" (click)="cerrarPremium()" aria-label="Cerrar">
+              <app-icon name="close" />
+            </button>
+          </div>
+
+          <div class="modal-body premium-body">
+            <p class="premium-intro">
+              La suscripción de tu empresa desbloquea módulos y límites de uso.
+              Elige el plan que acompaña tu operación.
+            </p>
+
+            <div class="premium-planes">
+              @for (plan of planes; track plan.codigo) {
+                <article
+                  class="premium-plan"
+                  [class.premium-plan--destacado]="plan.destacado"
+                >
+                  <div class="premium-plan__top">
+                    <span
+                      class="badge"
+                      [class.badge-warn]="plan.destacado"
+                      [class.badge-muted]="!plan.destacado"
+                    >
+                      {{ plan.etiqueta }}
+                    </span>
+                    @if (plan.destacado) {
+                      <span class="premium-plan__hint">Recomendado</span>
+                    }
+                  </div>
+
+                  <h4>{{ plan.nombre }}</h4>
+                  <div class="premium-plan__price">
+                    <strong class="brand-tabular">{{ plan.precio }}</strong>
+                    <span>{{ plan.periodo }}</span>
+                  </div>
+                  <p>{{ plan.descripcion }}</p>
+
+                  <ul>
+                    @for (feature of plan.incluye; track feature) {
+                      <li>
+                        <app-icon name="check" />
+                        <span>{{ feature }}</span>
+                      </li>
+                    }
+                  </ul>
+                </article>
+              }
+            </div>
+
+            <p class="premium-note">
+              Precios mensuales en pesos colombianos (COP). Para cambiar de plan,
+              escribe al equipo de Stockora desde tu correo corporativo.
+            </p>
+          </div>
+
+          <div class="modal-footer">
+            <a
+              class="btn btn-primary"
+              routerLink="/"
+              fragment="planes"
+              target="_blank"
+              rel="noopener"
+              (click)="cerrarPremium()"
+            >
+              Ver planes completos
+            </a>
+            <button class="btn btn-ghost" (click)="cerrarPremium()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    }
+
     <app-cambiar-contrasena [(abierto)]="modalContrasena" />
     <app-aceptacion-legal />
   `,
@@ -297,6 +391,10 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   readonly movilAbierto = signal(false);
   readonly busqueda = signal('');
   readonly modalContrasena = signal(false);
+  readonly premiumAbierto = signal(false);
+
+  // Planes de la suscripción a la plataforma, con la misma fuente que la landing.
+  readonly planes = PLANES;
 
   // El usuario operativo (vendedor) solo ve Inicio: se oculta toda la seccion
   // de operación. Para el resto se filtra cada módulo por su permiso.
@@ -309,9 +407,6 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
       .menu()
       .filter((modulo) => {
         if (modulo.tipo !== 'SISTEMA') return true;
-        if (MODULOS_SOLO_DUENO.has(modulo.clave) && !this.auth.esPropietario()) {
-          return false;
-        }
         const permiso = PERMISO_POR_CLAVE[modulo.clave];
         if (!permiso) return false;
         return Array.isArray(permiso)
@@ -521,6 +616,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   cerrarMenus(): void {
     this.userAbierto.set(false);
     this.notifAbierto.set(false);
+    this.premiumAbierto.set(false);
   }
 
   alBuscar(event: Event): void {
@@ -531,6 +627,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   @HostListener('window:keydown.escape')
   onEscape(): void {
     if (this.movilAbierto()) this.cerrarDrawer();
+    if (this.premiumAbierto()) this.cerrarPremium();
     if (this.userAbierto() || this.notifAbierto()) this.cerrarMenus();
   }
 
@@ -547,6 +644,16 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   abrirCambioContrasena(): void {
     this.cerrarMenus();
     this.modalContrasena.set(true);
+  }
+
+  abrirPremium(): void {
+    this.userAbierto.set(false);
+    this.notifAbierto.set(false);
+    this.premiumAbierto.set(true);
+  }
+
+  cerrarPremium(): void {
+    this.premiumAbierto.set(false);
   }
 }
 

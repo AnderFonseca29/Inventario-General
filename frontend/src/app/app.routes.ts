@@ -4,7 +4,6 @@ import {
   permisoAlgunoGuard,
   permisoGuard,
   permisoOSuperAdminGuard,
-  propietarioGuard,
   superAdminGuard,
 } from './core/guards/auth.guards';
 
@@ -99,13 +98,12 @@ export const routes: Routes = [
           ),
         canActivate: [permisoGuard('produccion.ver')],
       },
+      // La membresía de la plataforma ya no es una pantalla: vive como acceso
+      // Premium en el shell. La ruta antigua solo redirige al panel.
       {
         path: 'membresia',
-        loadComponent: () =>
-          import('./features/membresia/membresia.component').then(
-            (m) => m.MembresiaComponent,
-          ),
-        canActivate: [permisoGuard('membresia.ver'), propietarioGuard],
+        redirectTo: '/app/dashboard',
+        pathMatch: 'full',
       },
       {
         path: 'reportes',
