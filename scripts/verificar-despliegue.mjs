@@ -80,6 +80,11 @@ async function verificar() {
     lista.respuesta.status === 200 && lista.cuerpo?.baseDatos === 'ok',
     `HTTP ${lista.respuesta.status} ${JSON.stringify(lista.cuerpo ?? {})}`,
   );
+  registrar(
+    'Plan de prueba de 7 días disponible',
+    lista.cuerpo?.planPrueba === 'ok',
+    `planPrueba=${lista.cuerpo?.planPrueba ?? 'ausente'}`,
+  );
 
   const login = await json('/api/auth/login', {
     method: 'POST',
