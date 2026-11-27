@@ -12,7 +12,7 @@
 }
 
 .stat-card {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -72,6 +72,6 @@
 // Tints de color reutilizables
 .tint-primary { background: var(--color-primary-light); color: var(--color-primary); }
 .tint-accent { background: var(--color-accent-light); color: var(--color-info); }
-.tint-success { background: var(--color-success-bg); color: #047857; }
-.tint-warn { background: var(--color-warn-bg); color: #b45309; }
-.tint-danger { background: var(--color-danger-bg); color: #b91c1c; }
+.tint-success { background: var(--color-success-bg); color: var(--brand-success); }
+.tint-warn { background: var(--color-warn-bg); color: var(--brand-warn); }
+.tint-danger { background: var(--color-danger-bg); color: var(--brand-danger); }

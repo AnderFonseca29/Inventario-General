@@ -15,7 +15,7 @@
   font-weight: 600;
   line-height: 1.4;
   margin-bottom: 7px;
-  color: #344054;
+  color: var(--color-text);
 }
 
 /* Un check dentro de un form-group no debe heredar el label de bloque. */
@@ -55,7 +55,7 @@ textarea.form-control {
 }
 
 .form-control::placeholder {
-  color: #98a2b3;
+  color: var(--brand-neutral-500);
 }
 
 .form-control:focus {
@@ -67,7 +67,7 @@ textarea.form-control {
 }
 
 .form-control.is-invalid:focus {
-  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+  box-shadow: 0 0 0 4px rgba(161, 47, 43, 0.14);
 }
 
 .control-icon {
@@ -81,7 +81,7 @@ textarea.form-control {
   transform: translateY(-50%);
   width: 18px;
   height: 18px;
-  color: #98a2b3;
+  color: var(--brand-neutral-500);
   pointer-events: none;
 }
 
@@ -128,7 +128,7 @@ textarea.form-control {
 .form-grid .check {
   font-size: 13.5px;
   font-weight: 600;
-  color: #344054;
+  color: var(--color-text);
 }
 
 @media (max-width: 640px) {
@@ -156,13 +156,13 @@ textarea.form-control {
 }
 
 .check:hover {
-  background: #f8fafc;
-  border-color: #c7ceded;
+  background: var(--color-surface-2);
+  border-color: var(--brand-neutral-300);
 }
 
 .check:has(input:checked) {
   background: var(--color-primary-light);
-  border-color: #c7d2fe;
+  border-color: var(--brand-terracotta-300);
 }
 
 .check input {

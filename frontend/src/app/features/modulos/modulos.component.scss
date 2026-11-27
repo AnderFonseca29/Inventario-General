@@ -12,7 +12,7 @@
 .empresa-selector > label {
   font-size: 13px;
   font-weight: 700;
-  color: #344054;
+  color: var(--color-text);
   white-space: nowrap;
 }
 
@@ -48,7 +48,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: #eef1f6;
+  background: var(--brand-neutral-100);
   color: var(--color-primary);
   flex-shrink: 0;
 }

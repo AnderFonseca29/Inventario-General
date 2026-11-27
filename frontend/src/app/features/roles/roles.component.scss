@@ -13,7 +13,7 @@
 .permiso-head > label {
   font-size: 13px;
   font-weight: 700;
-  color: #344054;
+  color: var(--color-text);
 }
 
 .permiso-acciones {
@@ -35,14 +35,14 @@
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
-  background: #f9fafc;
+  background: var(--color-surface-2);
   border: none;
   cursor: pointer;
   text-align: left;
 }
 
 .grupo-head:hover {
-  background: #f4f6fb;
+  background: var(--brand-neutral-100);
 }
 
 .grupo-titulo {
@@ -58,7 +58,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--color-text-muted);
-  background: #eef1f6;
+  background: var(--brand-neutral-100);
   padding: 2px 9px;
   border-radius: 999px;
 }

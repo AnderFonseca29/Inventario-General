@@ -1,61 +1,82 @@
 // =============================================================================
 // Design tokens (variables CSS globales)
 // =============================================================================
+// La app autenticada usa la misma paleta «Otoño suave» que la página pública.
+// Las variables --brand-* se declaran en _brand.scss, que se carga antes en
+// _index.scss; aquí solo las reexportamos con los nombres que ya usaban los
+// componentes internos. Así no hay dos temas distintos dentro del proyecto.
+//
+// No declarar colores literales de marca en este archivo: _brand.scss es la
+// única fuente autorizada (misma regla que para landing, navegación y login).
 
 :root {
   // Marca
-  --color-primary: #4f46e5;
-  --color-primary-dark: #4338ca;
-  --color-primary-light: #eef2ff;
-  --color-accent: #0ea5e9;
-  --color-accent-light: #e0f2fe;
+  --color-primary: var(--brand-terracotta-600);
+  --color-primary-dark: var(--brand-terracotta-700);
+  --color-primary-light: var(--brand-primary-soft);
+  --color-accent: var(--brand-ochre-deep);
+  --color-accent-light: var(--brand-ochre-soft);
 
   // Superficies
-  --color-bg: #f4f6fc;
-  --color-surface: #ffffff;
-  --color-surface-2: #fafbff;
-  --color-border: #e3e7f1;
-  --color-border-strong: #cfd6e6;
-  --color-text: #101828;
-  --color-text-muted: #5f6b80;
+  --color-bg: var(--brand-bg);
+  --color-surface: var(--brand-surface);
+  --color-surface-2: var(--brand-surface-warm);
+  --color-border: var(--brand-border);
+  --color-border-strong: var(--brand-neutral-300);
+  --color-text: var(--brand-text);
+  --color-text-muted: var(--brand-text-muted);
 
-  // Sidebar
-  --color-sidebar: #0b1220;
-  --color-sidebar-soft: #131c30;
-  --color-sidebar-hover: #1c2740;
+  // Sidebar: espresso con reflejo terracota, como el pie de la landing.
+  --color-sidebar: var(--brand-espresso);
+  --color-sidebar-soft: var(--brand-terracotta-900);
+  --color-sidebar-hover: var(--brand-terracotta-800);
 
   // Estados
-  --color-success: #059669;
-  --color-success-bg: #d1fae5;
-  --color-warn: #d97706;
-  --color-warn-bg: #fef3c7;
-  --color-danger: #dc2626;
-  --color-danger-bg: #fee2e2;
-  --color-info: #0284c7;
-  --color-info-bg: #e0f2fe;
+  --color-success: var(--brand-success);
+  --color-success-bg: var(--brand-success-soft);
+  --color-warn: var(--brand-warn);
+  --color-warn-bg: var(--brand-warn-soft);
+  --color-danger: var(--brand-danger);
+  --color-danger-bg: var(--brand-danger-soft);
+  --color-info: var(--brand-info);
+  --color-info-bg: var(--brand-info-soft);
 
   // Gradientes
-  --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-  --gradient-dark: linear-gradient(160deg, #0b1220 0%, #1e293b 60%, #0f172a 100%);
-  --gradient-hero: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0ea5e9 100%);
+  --gradient-primary: linear-gradient(
+    135deg,
+    var(--brand-terracotta-500) 0%,
+    var(--brand-terracotta-700) 100%
+  );
+  --gradient-dark: linear-gradient(
+    160deg,
+    var(--brand-espresso) 0%,
+    var(--brand-neutral-900) 58%,
+    var(--brand-terracotta-950) 100%
+  );
+  --gradient-hero: linear-gradient(
+    135deg,
+    var(--brand-terracotta-500) 0%,
+    var(--brand-terracotta-700) 52%,
+    var(--brand-ochre-deep) 100%
+  );
 
   // Radios
-  --radius-lg: 14px;
-  --radius: 11px;
-  --radius-sm: 8px;
+  --radius-lg: var(--brand-radius-lg);
+  --radius: var(--brand-radius);
+  --radius-sm: var(--brand-radius-sm);
 
-  // Sombras
-  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
-  --shadow-md: 0 8px 24px -8px rgba(16, 24, 40, 0.18), 0 2px 6px -2px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 28px 60px -16px rgba(16, 24, 40, 0.28);
-  --shadow-primary: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+  // Sombras cálidas (espresso en vez de azul)
+  --shadow-xs: 0 1px 2px rgba(42, 31, 24, 0.06);
+  --shadow-sm: 0 1px 2px rgba(42, 31, 24, 0.06), 0 1px 3px rgba(42, 31, 24, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(42, 31, 24, 0.18), 0 2px 6px -2px rgba(42, 31, 24, 0.06);
+  --shadow-lg: 0 28px 60px -16px rgba(42, 31, 24, 0.28);
+  --shadow-primary: 0 8px 20px -6px rgba(156, 68, 38, 0.45);
 
   // Foco accesible
-  --ring: 0 0 0 4px rgba(79, 70, 229, 0.16);
+  --ring: 0 0 0 4px rgba(156, 68, 38, 0.18);
 
   // Tipografía
-  --font: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font: var(--brand-font-sans);
   --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Menlo,
     Consolas, 'Liberation Mono', monospace;
 }

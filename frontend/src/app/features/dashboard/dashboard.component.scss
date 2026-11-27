@@ -30,7 +30,7 @@
 
 // ---- Aviso de conciliaciones pendientes (resumen del vendedor) ----
 .info-line.warn {
-  color: #b54708;
+  color: var(--brand-warn);
   font-weight: 600;
 }
 

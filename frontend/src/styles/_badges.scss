@@ -23,30 +23,30 @@
 
 .badge-success {
   background: var(--color-success-bg);
-  color: #065f46;
+  color: var(--brand-success);
 }
 
 .badge-warn {
   background: var(--color-warn-bg);
-  color: #92400e;
+  color: var(--brand-warn);
 }
 
 .badge-danger {
   background: var(--color-danger-bg);
-  color: #991b1b;
+  color: var(--brand-danger);
 }
 
 .badge-muted {
-  background: #eef1f6;
-  color: #475467;
+  background: var(--brand-neutral-100);
+  color: var(--brand-text-muted);
 }
 
 .badge-primary {
   background: var(--color-primary-light);
-  color: #3730a3;
+  color: var(--brand-primary-dark);
 }
 
 .badge-info {
   background: var(--color-info-bg);
-  color: #075985;
+  color: var(--brand-info);
 }

@@ -46,19 +46,19 @@
 }
 
 .btn-primary:not(:disabled):hover {
-  box-shadow: 0 12px 26px -6px rgba(79, 70, 229, 0.62);
+  box-shadow: 0 12px 26px -6px rgba(156, 68, 38, 0.55);
   transform: translateY(-1px);
 }
 
 .btn-ghost {
-  background: #fff;
+  background: var(--color-surface);
   border-color: var(--color-border-strong);
-  color: #344054;
+  color: var(--color-text);
 }
 
 .btn-ghost:not(:disabled):hover {
-  background: #f8fafc;
-  border-color: #b9c2d4;
+  background: var(--color-surface-2);
+  border-color: var(--brand-neutral-300);
 }
 
 .btn-soft {
@@ -67,7 +67,7 @@
 }
 
 .btn-soft:not(:disabled):hover {
-  background: #e0e7ff;
+  background: var(--brand-terracotta-100);
 }
 
 .btn-danger {
@@ -76,7 +76,7 @@
 }
 
 .btn-danger:not(:disabled):hover {
-  background: #b91c1c;
+  background: var(--brand-terracotta-700);
   transform: translateY(-1px);
 }
 

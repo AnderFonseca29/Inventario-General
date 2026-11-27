@@ -26,15 +26,15 @@
 }
 
 .qty.neg {
-  color: #991b1b;
+  color: var(--brand-danger);
 }
 
 .code-pill {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: #eef1f6;
-  color: #344054;
+  background: var(--brand-neutral-100);
+  color: var(--color-text);
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   font-weight: 600;
@@ -59,13 +59,13 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #667085;
+  color: var(--brand-text-muted);
 }
 
 .obs {
   margin: 0 0 14px;
   font-size: 13.5px;
-  color: #475467;
+  color: var(--brand-text-muted);
 }
 
 .lineas-head {
@@ -78,7 +78,7 @@
 .lineas-head label {
   font-size: 13px;
   font-weight: 700;
-  color: #344054;
+  color: var(--color-text);
 }
 
 .table-sm td,
@@ -99,21 +99,21 @@
   min-height: 38px;
   padding: 0 12px;
   border-radius: 8px;
-  background: #ecfdf3;
-  color: #067647;
+  background: var(--brand-success-soft);
+  color: var(--brand-success);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
 .ajuste-diferencia.neg {
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--brand-danger-soft);
+  color: var(--brand-danger);
 }
 
 .ajuste-ayuda {
   margin: -4px 0 14px;
   font-size: 12.5px;
-  color: #667085;
+  color: var(--brand-text-muted);
 }
 
 .lineas {

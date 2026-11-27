@@ -24,7 +24,10 @@
 }
 
 .hero h1 {
-  font-size: 26px;
+  font-family: var(--brand-font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
   margin-bottom: 6px;
 }
 

@@ -35,7 +35,7 @@
 
 .aud-detalle dt {
   font-weight: 600;
-  color: #475467;
+  color: var(--brand-text-muted);
   font-size: 13px;
 }
 
@@ -48,8 +48,8 @@
   margin-top: 6px;
   padding: 12px;
   border-radius: 8px;
-  background: #f8fafc;
-  border: 1px solid #eaecf0;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   white-space: pre-wrap;

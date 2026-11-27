@@ -15,8 +15,8 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: 6px;
-  background: #eef1f6;
-  color: #344054;
+  background: var(--brand-neutral-100);
+  color: var(--color-text);
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   font-weight: 600;
