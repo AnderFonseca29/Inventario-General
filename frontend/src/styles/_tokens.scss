@@ -26,10 +26,10 @@
   --color-text: var(--brand-text);
   --color-text-muted: var(--brand-text-muted);
 
-  // Sidebar: espresso con reflejo terracota, como el pie de la landing.
-  --color-sidebar: var(--brand-espresso);
-  --color-sidebar-soft: var(--brand-terracotta-900);
-  --color-sidebar-hover: var(--brand-terracotta-800);
+  // Sidebar: el mismo beige del menú público, con terracota en el activo.
+  --color-sidebar: var(--brand-bg);
+  --color-sidebar-soft: var(--brand-terracotta-100);
+  --color-sidebar-hover: var(--brand-surface-warm);
 
   // Estados
   --color-success: var(--brand-success);
