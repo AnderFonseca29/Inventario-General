@@ -12,6 +12,14 @@ export interface AppEnv {
   EMAIL_ENABLED: string;
   TURNSTILE_ENABLED: string;
   TURNSTILE_SECRET_KEY?: string;
+  // Wompi. Las llaves no se versionan: llegan como variables de entorno del
+  // servicio. Sin todas las necesarias los endpoints de pago responden 503.
+  WOMPI_ENV?: string;
+  WOMPI_PUBLIC_KEY?: string;
+  WOMPI_PRIVATE_KEY?: string;
+  WOMPI_INTEGRITY_SECRET?: string;
+  WOMPI_EVENTS_SECRET?: string;
+  APP_URL?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): AppEnv {
@@ -45,15 +53,12 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
     JWT_EXPIRES_IN: (config.JWT_EXPIRES_IN as string) ?? '15m',
     JWT_REFRESH_EXPIRES_IN: (config.JWT_REFRESH_EXPIRES_IN as string) ?? '7d',
     CORS_ORIGINS:
-      (config.CORS_ORIGINS as string) ??
-      'http://localhost:4200,https://anderfonseca29.github.io',
+      (config.CORS_ORIGINS as string) ?? 'http://localhost:4200,https://anderfonseca29.github.io',
     // En produccion se activa solo. En staging HTTPS (NODE_ENV distinto de
     // production) hay que definir COOKIE_SECURE=true para usar cookies Secure
     // y SameSite=None.
     COOKIE_SECURE: (config.COOKIE_SECURE as string) ?? 'false',
-    PERMISOS_CACHE_TTL_SEGUNDOS: Number(
-      config.PERMISOS_CACHE_TTL_SEGUNDOS ?? 60,
-    ),
+    PERMISOS_CACHE_TTL_SEGUNDOS: Number(config.PERMISOS_CACHE_TTL_SEGUNDOS ?? 60),
     // Banderas de integraciones opcionales: por defecto apagadas para no
     // dar por hecho un servicio que no está configurado.
     EMAIL_ENABLED: (config.EMAIL_ENABLED as string) ?? 'false',

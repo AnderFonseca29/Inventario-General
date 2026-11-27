@@ -211,13 +211,13 @@ model PlanFuncionalidad {
 }
 
 model Empresa {
-  id          String        @id @default(uuid()) @db.Uuid
-  nit         String?       @unique
-  nombre      String
-  razonSocial String?
-  email       String?
-  telefono    String?
-  direccion   String?
+  id            String        @id @default(uuid()) @db.Uuid
+  nit           String?       @unique
+  nombre        String
+  razonSocial   String?
+  email         String?
+  telefono      String?
+  direccion     String?
   // Datos que el cliente ingresa en el registro y alimentan el contrato de
   // tratamiento de datos y el pie del sitio.
   ciudad        String?
@@ -226,9 +226,9 @@ model Empresa {
   matricula     String?
   correoDatos   String?
   sitioWeb      String?
-  estado      EstadoEmpresa @default(ACTIVA)
-  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+  estado        EstadoEmpresa @default(ACTIVA)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
 
   usuarios             Usuario[]
   roles                Rol[]
@@ -303,18 +303,19 @@ model HistorialSuscripcion {
 }
 
 model Pago {
-  id              String     @id @default(uuid()) @db.Uuid
-  empresaId       String     @db.Uuid
-  suscripcionId   String?    @db.Uuid
-  monto           Decimal    @db.Decimal(18, 4)
-  moneda          Moneda     @default(COP)
-  metodo          String?
-  referencia      String?
-  estado          EstadoPago @default(PENDIENTE)
-  fechaPago       DateTime?  @db.Timestamptz(3)
-  registradoPorId String?    @db.Uuid
-  createdAt       DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime   @updatedAt @db.Timestamptz(3)
+  id                 String     @id @default(uuid()) @db.Uuid
+  empresaId          String     @db.Uuid
+  suscripcionId      String?    @db.Uuid
+  monto              Decimal    @db.Decimal(18, 4)
+  moneda             Moneda     @default(COP)
+  metodo             String?
+  referencia         String?    @unique
+  wompiTransaccionId String?
+  estado             EstadoPago @default(PENDIENTE)
+  fechaPago          DateTime?  @db.Timestamptz(3)
+  registradoPorId    String?    @db.Uuid
+  createdAt          DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime   @updatedAt @db.Timestamptz(3)
 
   empresa     Empresa      @relation(fields: [empresaId], references: [id])
   suscripcion Suscripcion? @relation(fields: [suscripcionId], references: [id])
@@ -326,23 +327,23 @@ model Pago {
 // ============================== ACCESO ======================================
 
 model Usuario {
-  id           String    @id @default(uuid()) @db.Uuid
-  empresaId    String?   @db.Uuid
-  nombre       String
-  email        String    @unique
-  passwordHash String
-  activo       Boolean   @default(true)
-  esSuperAdmin Boolean   @default(false)
+  id              String    @id @default(uuid()) @db.Uuid
+  empresaId       String?   @db.Uuid
+  nombre          String
+  email           String    @unique
+  passwordHash    String
+  activo          Boolean   @default(true)
+  esSuperAdmin    Boolean   @default(false)
   // Dueno de la empresa: unica cuenta autorizada para ver y administer el
   // modulo de membresias (pago de la suscripcion) y los reportes del modulo.
-  esPropietario Boolean  @default(false)
+  esPropietario   Boolean   @default(false)
   // Se pone en false cuando EMAIL_ENABLED=true y la cuenta debe confirmar el
   // correo antes de operar. Sin proveedor de correo configurado queda en true
   // para no bloquear a los usuarios reales.
-  emailVerificado Boolean @default(true)
-  ultimoLogin  DateTime? @db.Timestamptz(3)
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  emailVerificado Boolean   @default(true)
+  ultimoLogin     DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
 
   empresa Empresa? @relation(fields: [empresaId], references: [id])
 
@@ -425,17 +426,17 @@ model UsuarioRol {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid()) @db.Uuid
-  usuarioId String   @db.Uuid
-  tokenHash String   @unique
-  expiresAt DateTime @db.Timestamptz(3)
-  revocado  Boolean  @default(false)
+  id         String    @id @default(uuid()) @db.Uuid
+  usuarioId  String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revocado   Boolean   @default(false)
   // Momento de la rotacion. Permite distinguir un refresh concurrente
   // legitimo (dos pestanas) de la reutilizacion de un token robado.
   revocadoEn DateTime? @db.Timestamptz(3)
-  userAgent String?
-  ip        String?
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
@@ -671,10 +672,10 @@ model MovimientoInventario {
 }
 
 model DocumentoInventario {
-  id            String          @id @default(uuid()) @db.Uuid
-  empresaId     String          @db.Uuid
-  tipo          TipoMovimiento
-  consecutivo   String
+  id              String          @id @default(uuid()) @db.Uuid
+  empresaId       String          @db.Uuid
+  tipo            TipoMovimiento
+  consecutivo     String
   estado          EstadoDocumento @default(BORRADOR)
   bodegaId        String?         @db.Uuid
   bodegaDestinoId String?         @db.Uuid
@@ -1045,16 +1046,16 @@ model PlanMembresia {
 }
 
 model MembresiaCliente {
-  id           String          @id @default(uuid()) @db.Uuid
-  empresaId    String          @db.Uuid
-  clienteId    String          @db.Uuid
-  planId       String          @db.Uuid
-  estado       EstadoMembresia @default(ACTIVA)
-  fechaInicio  DateTime        @default(now()) @db.Timestamptz(3)
-  fechaFin     DateTime        @db.Timestamptz(3)
-  creadoPorId  String          @db.Uuid
-  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime        @updatedAt @db.Timestamptz(3)
+  id          String          @id @default(uuid()) @db.Uuid
+  empresaId   String          @db.Uuid
+  clienteId   String          @db.Uuid
+  planId      String          @db.Uuid
+  estado      EstadoMembresia @default(ACTIVA)
+  fechaInicio DateTime        @default(now()) @db.Timestamptz(3)
+  fechaFin    DateTime        @db.Timestamptz(3)
+  creadoPorId String          @db.Uuid
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
 
   empresa   Empresa       @relation(fields: [empresaId], references: [id])
   cliente   Cliente       @relation(fields: [clienteId], references: [id])

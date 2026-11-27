@@ -33,6 +33,21 @@ services:
       # dominio ajeno inventario-general.vercel.app en cuanto el dominio exista.
       - key: CORS_ORIGINS
         value: https://anderfonseca29.github.io,https://inventario-general-delta.vercel.app
+      # Wompi: las llaves se completan en el dashboard de Render (sync: false)
+      # y nunca se versionan. Sin ellas el modal de membresía avisa que el
+      # cobro no está configurado, pero el resto de la app sigue funcionando.
+      - key: WOMPI_ENV
+        value: production
+      - key: APP_URL
+        value: https://inventario-general-delta.vercel.app
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_PRIVATE_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
 
 databases:
   - name: inventario-db

@@ -98,8 +98,17 @@ export const routes: Routes = [
           ),
         canActivate: [permisoGuard('produccion.ver')],
       },
-      // La membresía de la plataforma ya no es una pantalla: vive como acceso
-      // Premium en el shell. La ruta antigua solo redirige al panel.
+      // Wompi devuelve al usuario aquí con ?id=<transacción>. Se declara antes
+      // que la ruta antigua para que Angular no la redirija al panel.
+      {
+        path: 'membresia/resultado',
+        loadComponent: () =>
+          import(
+            './features/membresia-resultado/membresia-resultado.component'
+          ).then((m) => m.MembresiaResultadoComponent),
+      },
+      // El alta de la membresía ya no es un módulo: vive como acceso Premium
+      // en el shell. La ruta antigua solo redirige al panel.
       {
         path: 'membresia',
         redirectTo: '/app/dashboard',

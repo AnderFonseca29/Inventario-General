@@ -1,0 +1,283 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { PrismaService } from '../prisma/prisma.service';
+import { WompiService, WompiTransaction } from './wompi.service';
+
+export interface PlanPlataforma {
+  id: string;
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  precioMensual: number;
+  moneda: string;
+  periodo: string;
+  etiqueta: string;
+  destacado: boolean;
+  incluye: string[];
+}
+
+export interface CheckoutCreado {
+  checkoutUrl: string;
+  referencia: string;
+  suscripcionId: string;
+  pagoId: string;
+  montoCentavos: number;
+}
+
+export interface ResultadoPago {
+  estado: 'aprobado' | 'pendiente' | 'fallido';
+  mensaje: string;
+  referencia: string;
+  plan: string;
+  monto: number;
+  moneda: string;
+}
+
+@Injectable()
+export class SuscripcionesPagosService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly wompi: WompiService,
+  ) {}
+
+  /** Planes reales de la base de datos: la interfaz no repite precios quemados. */
+  async listarPlanes(): Promise<PlanPlataforma[]> {
+    const planes = await this.prisma.plan.findMany({
+      where: { activo: true },
+      orderBy: { precioMensual: 'asc' },
+      include: {
+        funcionalidades: { include: { funcionalidad: true } },
+      },
+    });
+
+    return planes.map((plan) => {
+      const incluye = [
+        ...plan.funcionalidades.map((rel) => rel.funcionalidad.nombre),
+        plan.maxUsuarios === null ? 'Usuarios sin límite' : `Hasta ${plan.maxUsuarios} usuarios`,
+        plan.maxBodegas === null ? 'Bodegas sin límite' : `Hasta ${plan.maxBodegas} bodegas`,
+        plan.maxReportes === null ? 'Reportes sin límite' : `Hasta ${plan.maxReportes} reportes`,
+      ];
+
+      return {
+        id: plan.id,
+        codigo: plan.codigo,
+        nombre: plan.nombre,
+        descripcion: plan.descripcion ?? '',
+        precioMensual: Number(plan.precioMensual.toString()),
+        moneda: plan.moneda,
+        periodo: 'mes',
+        etiqueta: this.etiqueta(plan.codigo),
+        destacado: plan.codigo === 'pro',
+        incluye,
+      };
+    });
+  }
+
+  private etiqueta(codigo: string): string {
+    if (codigo === 'basico') return 'Inicio';
+    if (codigo === 'pro') return 'Más elegido';
+    return 'Completo';
+  }
+
+  async crearCheckout(
+    empresaId: string,
+    usuarioId: string,
+    planId: string,
+  ): Promise<CheckoutCreado> {
+    const plan = await this.prisma.plan.findFirst({
+      where: { id: planId, activo: true },
+    });
+    if (!plan) {
+      throw new NotFoundException('El plan solicitado no está disponible');
+    }
+
+    const montoCentavos = this.aCentavos(plan.precioMensual);
+    const referencia = `STK-${empresaId.slice(0, 8)}-${plan.codigo}-${Date.now()}-${randomUUID().slice(0, 6)}`;
+    const firma = this.wompi.firmar(referencia, montoCentavos);
+    const checkoutUrl = this.wompi.urlCheckout(referencia, montoCentavos, firma);
+
+    const [suscripcion, pago] = await this.prisma.$transaction(async (tx) => {
+      const suscripcionCreada = await tx.suscripcion.create({
+        data: {
+          empresaId,
+          planId: plan.id,
+          estado: 'PENDIENTE',
+          diasGracia: plan.diasGracia,
+        },
+      });
+
+      const pagoCreado = await tx.pago.create({
+        data: {
+          empresaId,
+          suscripcionId: suscripcionCreada.id,
+          monto: plan.precioMensual,
+          moneda: plan.moneda,
+          metodo: 'WOMPI',
+          referencia,
+          estado: 'PENDIENTE',
+          registradoPorId: usuarioId,
+        },
+      });
+
+      return [suscripcionCreada, pagoCreado] as const;
+    });
+
+    return {
+      checkoutUrl,
+      referencia,
+      suscripcionId: suscripcion.id,
+      pagoId: pago.id,
+      montoCentavos,
+    };
+  }
+
+  /** Valida el evento, confirma la transacción con Wompi y actualiza la BD. */
+  async procesarEvento(
+    evento: Record<string, unknown>,
+    cabeceraChecksum?: string,
+  ): Promise<{ procesado: boolean; referencia?: string }> {
+    this.wompi.validarEvento(evento, cabeceraChecksum);
+
+    if (evento.event !== 'transaction.updated') {
+      return { procesado: false };
+    }
+
+    const datos = evento.data as { transaction?: WompiTransaction };
+    if (!datos?.transaction?.id) {
+      throw new BadRequestException('El evento de Wompi no trae transacción');
+    }
+
+    // La firma del evento no cubre la referencia: se confirma contra la API
+    // antes de cambiar el estado de una suscripción.
+    const transaccion = await this.wompi.consultarTransaccion(datos.transaction.id);
+    await this.aplicarTransaccion(transaccion);
+    return { procesado: true, referencia: transaccion.reference };
+  }
+
+  async resultado(empresaId: string, transactionId: string): Promise<ResultadoPago> {
+    const transaccion = await this.wompi.consultarTransaccion(transactionId);
+    const pago = await this.prisma.pago.findUnique({
+      where: { referencia: transaccion.reference },
+      include: { suscripcion: { include: { plan: true } } },
+    });
+
+    if (!pago || pago.empresaId !== empresaId || !pago.suscripcion) {
+      throw new NotFoundException('No encontramos esta transacción');
+    }
+
+    const actualizado = await this.aplicarTransaccion(transaccion);
+    const estado =
+      actualizado.estado === 'PAGADO'
+        ? 'aprobado'
+        : actualizado.estado === 'PENDIENTE'
+          ? 'pendiente'
+          : 'fallido';
+
+    const mensajes: Record<ResultadoPago['estado'], string> = {
+      aprobado: 'Tu membresía quedó activa. Ya puedes usar todos tus módulos.',
+      pendiente: 'Wompi todavía está procesando el pago. Vuelve a consultar en unos segundos.',
+      fallido: 'El pago no fue aprobado. Puedes intentar con otro método.',
+    };
+
+    return {
+      estado,
+      mensaje: mensajes[estado],
+      referencia: actualizado.referencia ?? '',
+      plan: pago.suscripcion.plan.nombre,
+      monto: Number(actualizado.monto.toString()),
+      moneda: actualizado.moneda,
+    };
+  }
+
+  private async aplicarTransaccion(transaccion: WompiTransaction) {
+    if (transaccion.currency !== 'COP') {
+      throw new BadRequestException('Moneda de transacción no esperada');
+    }
+
+    const pago = await this.prisma.pago.findUnique({
+      where: { referencia: transaccion.reference },
+      include: { suscripcion: true },
+    });
+
+    if (!pago || !pago.suscripcion) {
+      throw new NotFoundException('Referencia de Wompi desconocida');
+    }
+
+    const esperado = this.aCentavos(pago.monto);
+    if (
+      transaccion.amount_in_cents !== esperado ||
+      (pago.wompiTransaccionId && pago.wompiTransaccionId !== transaccion.id)
+    ) {
+      throw new BadRequestException('La transacción no coincide con la orden');
+    }
+
+    if (transaccion.status === 'PENDING') return pago;
+    if (pago.estado !== 'PENDIENTE') return pago;
+
+    const aprobado = transaccion.status === 'APPROVED';
+    const suscripcionAnterior = pago.suscripcion;
+    const ahora = new Date();
+    const estadoPago = aprobado ? 'PAGADO' : 'FALLIDO';
+    const estadoSuscripcion = aprobado ? 'ACTIVA' : 'CANCELADA';
+    const motivo = `Wompi ${transaccion.status}${
+      transaccion.status_message ? `: ${transaccion.status_message}` : ''
+    }`;
+
+    return this.prisma.$transaction(async (tx) => {
+      if (aprobado) {
+        await tx.suscripcion.updateMany({
+          where: {
+            empresaId: pago.empresaId,
+            id: { not: pago.suscripcionId! },
+            estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+          },
+          data: { estado: 'CANCELADA', fechaFin: ahora },
+        });
+      }
+
+      const suscripcion = await tx.suscripcion.update({
+        where: { id: pago.suscripcionId! },
+        data: {
+          estado: estadoSuscripcion,
+          fechaInicio: aprobado ? ahora : undefined,
+          fechaFin: aprobado ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000) : ahora,
+        },
+      });
+
+      const pagoActualizado = await tx.pago.update({
+        where: { id: pago.id },
+        data: {
+          estado: estadoPago,
+          wompiTransaccionId: transaccion.id,
+          fechaPago: aprobado ? ahora : undefined,
+          metodo: transaccion.payment_method_type ?? 'WOMPI',
+        },
+      });
+
+      await tx.historialSuscripcion.create({
+        data: {
+          empresaId: pago.empresaId,
+          suscripcionId: suscripcion.id,
+          estadoAnterior: suscripcionAnterior.estado,
+          estadoNuevo: estadoSuscripcion,
+          motivo,
+        },
+      });
+
+      return pagoActualizado;
+    });
+  }
+
+  private aCentavos(valor: { toString(): string }): number {
+    const centavos = Math.round(Number(valor.toString()) * 100);
+    if (!Number.isSafeInteger(centavos) || centavos <= 0) {
+      throw new ServiceUnavailableException('El precio del plan no es válido para Wompi');
+    }
+    return centavos;
+  }
+}

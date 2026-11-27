@@ -17,14 +17,16 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
+import { SuscripcionesService } from '../core/services/suscripciones.service';
+import { ToastService } from '../core/services/toast.service';
 import { Modulo } from '../core/models/modulo.model';
+import { PlanPlataforma } from '../core/models/suscripcion.model';
 import { IconComponent } from '../shared/icons';
 import { CambiarContrasenaComponent } from '../features/auth/cambiar-contrasena.component';
 import { AceptacionLegalComponent } from '../features/legal/aceptacion-legal.component';
-import { PLANES } from '../features/landing/landing.data';
 
 interface NavItem {
   label: string;
@@ -307,64 +309,72 @@ function leerPreferencia(): PreferenciaMenu {
           <div class="modal-body premium-body">
             <p class="premium-intro">
               La suscripción de tu empresa desbloquea módulos y límites de uso.
-              Elige el plan que acompaña tu operación.
+              Elige un plan y continua al cobro seguro de Wompi.
             </p>
 
-            <div class="premium-planes">
-              @for (plan of planes; track plan.codigo) {
-                <article
-                  class="premium-plan"
-                  [class.premium-plan--destacado]="plan.destacado"
-                >
-                  <div class="premium-plan__top">
-                    <span
-                      class="badge"
-                      [class.badge-warn]="plan.destacado"
-                      [class.badge-muted]="!plan.destacado"
-                    >
-                      {{ plan.etiqueta }}
-                    </span>
-                    @if (plan.destacado) {
-                      <span class="premium-plan__hint">Recomendado</span>
-                    }
-                  </div>
+            @if (cargandoPlanes()) {
+              <p class="premium-estado">Cargando planes disponibles…</p>
+            } @else if (errorPlanes()) {
+              <p class="premium-estado premium-estado--error">{{ errorPlanes() }}</p>
+            } @else {
+              <div class="premium-planes">
+                @for (plan of planes(); track plan.id) {
+                  <button
+                    type="button"
+                    class="premium-plan"
+                    [class.premium-plan--destacado]="plan.destacado"
+                    [class.premium-plan--seleccionado]="planSeleccionado() === plan.id"
+                    [attr.aria-pressed]="planSeleccionado() === plan.id"
+                    (click)="seleccionarPlan(plan.id)"
+                  >
+                    <div class="premium-plan__top">
+                      <span
+                        class="badge"
+                        [class.badge-warn]="plan.destacado"
+                        [class.badge-muted]="!plan.destacado"
+                      >
+                        {{ plan.etiqueta }}
+                      </span>
+                      @if (plan.destacado) {
+                        <span class="premium-plan__hint">Recomendado</span>
+                      }
+                    </div>
 
-                  <h4>{{ plan.nombre }}</h4>
-                  <div class="premium-plan__price">
-                    <strong class="brand-tabular">{{ plan.precio }}</strong>
-                    <span>{{ plan.periodo }}</span>
-                  </div>
-                  <p>{{ plan.descripcion }}</p>
+                    <h4>{{ plan.nombre }}</h4>
+                    <div class="premium-plan__price">
+                      <strong class="brand-tabular">{{ formatoPrecio(plan) }}</strong>
+                      <span>{{ plan.moneda }} / {{ plan.periodo }}</span>
+                    </div>
+                    <p>{{ plan.descripcion }}</p>
 
-                  <ul>
-                    @for (feature of plan.incluye; track feature) {
-                      <li>
-                        <app-icon name="check" />
-                        <span>{{ feature }}</span>
-                      </li>
-                    }
-                  </ul>
-                </article>
-              }
-            </div>
+                    <ul>
+                      @for (feature of plan.incluye; track feature) {
+                        <li>
+                          <app-icon name="check" />
+                          <span>{{ feature }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </button>
+                }
+              </div>
+            }
 
             <p class="premium-note">
-              Precios mensuales en pesos colombianos (COP). Para cambiar de plan,
-              escribe al equipo de Stockora desde tu correo corporativo.
+              Precios reales de tu cuenta, cobrados en pesos colombianos. El pago
+              se procesa en Wompi; Stockora nunca ve los datos de tu tarjeta.
             </p>
           </div>
 
           <div class="modal-footer">
-            <a
+            <button
               class="btn btn-primary"
-              routerLink="/"
-              fragment="planes"
-              target="_blank"
-              rel="noopener"
-              (click)="cerrarPremium()"
+              type="button"
+              [disabled]="!planSeleccionado() || procesandoPago()"
+              (click)="pagar()"
             >
-              Ver planes completos
-            </a>
+              {{ procesandoPago() ? 'Abriendo Wompi…' : 'Pagar con Wompi' }}
+            </button>
             <button class="btn btn-ghost" (click)="cerrarPremium()">Cerrar</button>
           </div>
         </div>
@@ -380,6 +390,8 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly modulosState = inject(ModulosStateService);
+  private readonly suscripciones = inject(SuscripcionesService);
+  private readonly toast = inject(ToastService);
 
   readonly user = this.auth.user;
   readonly esSuperAdmin = this.auth.isSuperAdmin;
@@ -393,8 +405,13 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   readonly modalContrasena = signal(false);
   readonly premiumAbierto = signal(false);
 
-  // Planes de la suscripción a la plataforma, con la misma fuente que la landing.
-  readonly planes = PLANES;
+  // La membresía se consulta a la API: precios y beneficios vienen de la BD,
+  // no de una copia en el frontend.
+  readonly planes = signal<PlanPlataforma[]>([]);
+  readonly planSeleccionado = signal<string | null>(null);
+  readonly cargandoPlanes = signal(false);
+  readonly errorPlanes = signal<string | null>(null);
+  readonly procesandoPago = signal(false);
 
   // El usuario operativo (vendedor) solo ve Inicio: se oculta toda la seccion
   // de operación. Para el resto se filtra cada módulo por su permiso.
@@ -650,10 +667,66 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     this.userAbierto.set(false);
     this.notifAbierto.set(false);
     this.premiumAbierto.set(true);
+    void this.cargarPlanes();
   }
 
   cerrarPremium(): void {
     this.premiumAbierto.set(false);
+  }
+
+  seleccionarPlan(planId: string): void {
+    this.planSeleccionado.set(planId);
+  }
+
+  formatoPrecio(plan: PlanPlataforma): string {
+    try {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: plan.moneda || 'COP',
+        maximumFractionDigits: 0,
+      }).format(plan.precioMensual);
+    } catch {
+      return `${plan.precioMensual.toLocaleString('es-CO')} ${plan.moneda}`;
+    }
+  }
+
+  private async cargarPlanes(): Promise<void> {
+    this.cargandoPlanes.set(true);
+    this.errorPlanes.set(null);
+    try {
+      const planes = await firstValueFrom(this.suscripciones.listarPlanes());
+      this.planes.set(planes);
+      const seleccionado = this.planSeleccionado();
+      if (!planes.some((plan) => plan.id === seleccionado)) {
+        this.planSeleccionado.set(null);
+      }
+    } catch {
+      this.errorPlanes.set(
+        'No pudimos cargar los planes. Intenta de nuevo en unos segundos.',
+      );
+    } finally {
+      this.cargandoPlanes.set(false);
+    }
+  }
+
+  async pagar(): Promise<void> {
+    const planId = this.planSeleccionado();
+    if (!planId || this.procesandoPago()) return;
+
+    this.procesandoPago.set(true);
+    try {
+      const checkout = await firstValueFrom(
+        this.suscripciones.crearCheckout(planId),
+      );
+      window.location.assign(checkout.checkoutUrl);
+    } catch (error) {
+      const mensaje =
+        (error as { error?: { message?: string } })?.error?.message ??
+        'No se pudo iniciar el pago con Wompi.';
+      this.toast.error(mensaje);
+    } finally {
+      this.procesandoPago.set(false);
+    }
   }
 }
 

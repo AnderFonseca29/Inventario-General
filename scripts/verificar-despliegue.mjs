@@ -119,6 +119,24 @@ async function verificar() {
     `HTTP ${logout.respuesta.status}`,
   );
 
+  const planes = await json('/api/suscripciones/planes');
+  registrar(
+    'GET /api/suscripciones/planes (ruta de la membresía)',
+    planes.respuesta.status === 401,
+    `HTTP ${planes.respuesta.status}`,
+  );
+
+  const webhook = await json('/api/suscripciones/wompi/webhook', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin },
+    body: JSON.stringify({}),
+  });
+  registrar(
+    'POST /api/suscripciones/wompi/webhook sin CSRF',
+    webhook.respuesta.status !== 403,
+    `HTTP ${webhook.respuesta.status}`,
+  );
+
   const preflight = await pedir('/api/auth/login', {
     method: 'OPTIONS',
     headers: {
