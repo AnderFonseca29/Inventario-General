@@ -174,6 +174,16 @@ Ahora:
 Tras el deploy, `POST /api/auth/registro` debe devolver errores de validación
 (`400`) con un body vacío, no `503`.
 
+### Acceso total del creador de la empresa
+
+El creador sale del registro con `esPropietario: true` y con los roles
+`Propietario` y `Administrador`, ambos con los 37 permisos del catálogo. No se
+le da `esSuperAdmin`: ese flag es solo de plataforma y permitiría actuar sobre
+otras empresas. La migración `20261127193000_propietario_acceso_total` repara
+además las empresas ya creadas cuando el seed fallaba y dejaba los roles sin
+permisos. `/api/health/ready` reporta `catalogoPermisos: "ok"` cuando el
+catálogo está completo.
+
 El puente a Render se ha restaurado como medida provisional para que el alta
 de la prueba de 7 días vuelva a funcionar. Para completar la migración a la API
 NestJS en Vercel + Neon hay que cambiar el **Root Directory** del proyecto a la

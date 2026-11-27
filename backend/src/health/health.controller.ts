@@ -1,4 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { CATALOGO_PERMISOS } from '../common/constants/permisos';
 import { Public } from '../common/decorators/public.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -51,10 +52,24 @@ export class HealthController {
       // Si la tabla no existe, readiness sigue respondiendo pero lo reporta.
     }
 
+    // Un seed fallido deja el rol Administrador sin permisos reales.
+    let catalogoPermisos: 'ok' | 'incompleto' = 'incompleto';
+    try {
+      const filas = await this.prisma.$queryRaw<Array<{ total: number }>>`
+        SELECT COUNT(*)::int AS total FROM "permisos"
+      `;
+      if (Number(filas[0]?.total ?? 0) >= CATALOGO_PERMISOS.length) {
+        catalogoPermisos = 'ok';
+      }
+    } catch {
+      // Igual que arriba: se reporta, no se derriba el health check.
+    }
+
     return {
       status: 'ok',
       baseDatos: 'ok',
       planPrueba,
+      catalogoPermisos,
       latenciaMs: Date.now() - inicio,
       timestamp: new Date().toISOString(),
     };

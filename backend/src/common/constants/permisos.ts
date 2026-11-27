@@ -243,6 +243,7 @@ export const CATALOGO_PERMISOS: PermisoDefinicion[] = [
 ];
 
 export const ROLES_SISTEMA = {
+  PROPIETARIO: 'Propietario',
   ADMINISTRADOR: 'Administrador',
   VENDEDOR: 'Vendedor',
   BODEGA: 'Bodega',
@@ -250,6 +251,9 @@ export const ROLES_SISTEMA = {
 } as const;
 
 export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
+  // Quien crea la empresa entra con el rol mas alto dentro de ella: acceso
+  // completo, pero sin esSuperAdmin (eso seria acceso a otras empresas).
+  [ROLES_SISTEMA.PROPIETARIO]: Object.values(PERMISOS),
   [ROLES_SISTEMA.ADMINISTRADOR]: Object.values(PERMISOS),
   [ROLES_SISTEMA.VENDEDOR]: [
     PERMISOS.CARGUES_VER_PROPIOS,

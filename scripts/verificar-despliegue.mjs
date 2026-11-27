@@ -85,6 +85,11 @@ async function verificar() {
     lista.cuerpo?.planPrueba === 'ok',
     `planPrueba=${lista.cuerpo?.planPrueba ?? 'ausente'}`,
   );
+  registrar(
+    'Catálogo de permisos completo',
+    lista.cuerpo?.catalogoPermisos === 'ok',
+    `catalogoPermisos=${lista.cuerpo?.catalogoPermisos ?? 'ausente'}`,
+  );
 
   const login = await json('/api/auth/login', {
     method: 'POST',

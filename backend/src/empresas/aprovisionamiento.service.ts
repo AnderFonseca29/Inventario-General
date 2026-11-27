@@ -1,6 +1,10 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PERMISOS_POR_ROL_SISTEMA, ROLES_SISTEMA } from '../common/constants/permisos';
+import {
+  CATALOGO_PERMISOS,
+  PERMISOS_POR_ROL_SISTEMA,
+  ROLES_SISTEMA,
+} from '../common/constants/permisos';
 import { MODULOS_SISTEMA } from '../common/constants/modulos';
 
 /** Plan y duración de la prueba gratuita acordada (7 días, plan Medio). */
@@ -72,11 +76,6 @@ export class AprovisionamientoService {
     await this.crearRolesSistema(tx, nueva.id);
     await this.crearModulosSistema(tx, nueva.id);
 
-    const rolAdmin = await tx.rol.findFirst({
-      where: { empresaId: nueva.id, nombre: ROLES_SISTEMA.ADMINISTRADOR },
-      select: { id: true },
-    });
-
     const admin = await tx.usuario.create({
       data: {
         empresaId: nueva.id,
@@ -92,9 +91,26 @@ export class AprovisionamientoService {
       select: { id: true, email: true },
     });
 
-    if (rolAdmin) {
-      await tx.usuarioRol.create({
-        data: { usuarioId: admin.id, rolId: rolAdmin.id },
+    // El creador recibe el rol mas alto de la empresa (Propietario) y tambien
+    // Administrador, que tiene el mismo catalogo completo. Así no depende de
+    // que el seed global haya corrido: ambos roles se crean con los permisos
+    // vigentes en esta misma transacción.
+    const rolesDueno = await tx.rol.findMany({
+      where: {
+        empresaId: nueva.id,
+        nombre: {
+          in: [ROLES_SISTEMA.PROPIETARIO, ROLES_SISTEMA.ADMINISTRADOR],
+        },
+      },
+      select: { id: true },
+    });
+    if (rolesDueno.length > 0) {
+      await tx.usuarioRol.createMany({
+        data: rolesDueno.map((rol) => ({
+          usuarioId: admin.id,
+          rolId: rol.id,
+        })),
+        skipDuplicates: true,
       });
     }
 
@@ -149,6 +165,21 @@ export class AprovisionamientoService {
   }
 
   private async crearRolesSistema(tx: Prisma.TransactionClient, empresaId: string) {
+    // El seed global puede no haberse ejecutado nunca; garantizamos el
+    // catalogo aquí para que los roles de sistema nazcan con todos los
+    // permisos, sin depender de un proceso externo al registro.
+    for (const permiso of CATALOGO_PERMISOS) {
+      await tx.permiso.upsert({
+        where: { codigo: permiso.codigo },
+        update: { nombre: permiso.nombre, modulo: permiso.modulo },
+        create: {
+          codigo: permiso.codigo,
+          nombre: permiso.nombre,
+          modulo: permiso.modulo,
+        },
+      });
+    }
+
     const permisos = await tx.permiso.findMany({
       select: { id: true, codigo: true },
     });

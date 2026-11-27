@@ -1,6 +1,9 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { AprovisionamientoService, DIAS_PRUEBA } from './aprovisionamiento.service';
-import { PERMISOS_POR_ROL_SISTEMA } from '../common/constants/permisos';
+import {
+  CATALOGO_PERMISOS,
+  PERMISOS_POR_ROL_SISTEMA,
+} from '../common/constants/permisos';
 
 type Datos = Record<string, unknown>;
 
@@ -26,6 +29,7 @@ function crearTx(opciones: { conPlan?: boolean } = {}) {
       }),
     },
     permiso: {
+      upsert: jest.fn(() => Promise.resolve({ id: 'perm-1' })),
       findMany: jest.fn(() => Promise.resolve([{ id: 'perm-1', codigo: 'usuarios.ver' }])),
     },
     rol: {
@@ -33,7 +37,9 @@ function crearTx(opciones: { conPlan?: boolean } = {}) {
         void argumentos;
         return Promise.resolve({});
       }),
-      findFirst: jest.fn(() => Promise.resolve({ id: 'rol-admin' })),
+      findMany: jest.fn(() =>
+        Promise.resolve([{ id: 'rol-propietario' }, { id: 'rol-admin' }]),
+      ),
     },
     modulo: {
       createMany: jest.fn(() => Promise.resolve({ count: 1 })),
@@ -45,10 +51,7 @@ function crearTx(opciones: { conPlan?: boolean } = {}) {
       }),
     },
     usuarioRol: {
-      create: jest.fn((argumentos: { data: Datos }) => {
-        void argumentos;
-        return Promise.resolve({});
-      }),
+      createMany: jest.fn(() => Promise.resolve({ count: 2 })),
     },
     plan: {
       findUnique: jest.fn(() =>
@@ -104,20 +107,25 @@ describe('AprovisionamientoService', () => {
     expect(data.representante).toBe('María Fernanda Gómez');
   });
 
-  it('crea todos los roles del sistema y asigna Administrador al propietario', async () => {
+  it('crea todos los roles del sistema y da al creador acceso total sin ser superadmin', async () => {
     const tx = crearTx();
     const servicio = new AprovisionamientoService();
 
     await servicio.crear(tx as never, empresa, admin);
 
+    expect(tx.permiso.upsert).toHaveBeenCalledTimes(CATALOGO_PERMISOS.length);
     expect(tx.rol.create).toHaveBeenCalledTimes(Object.keys(PERMISOS_POR_ROL_SISTEMA).length);
     expect(tx.usuario.create.mock.calls[0][0].data).toMatchObject({
       esPropietario: true,
       esSuperAdmin: false,
       email: 'ana@empresa.com',
     });
-    expect(tx.usuarioRol.create).toHaveBeenCalledWith({
-      data: { usuarioId: 'usr-1', rolId: 'rol-admin' },
+    expect(tx.usuarioRol.createMany).toHaveBeenCalledWith({
+      data: [
+        { usuarioId: 'usr-1', rolId: 'rol-propietario' },
+        { usuarioId: 'usr-1', rolId: 'rol-admin' },
+      ],
+      skipDuplicates: true,
     });
   });
 
