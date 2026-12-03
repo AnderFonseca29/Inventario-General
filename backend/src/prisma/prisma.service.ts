@@ -5,6 +5,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import { ajustarDatabaseUrl } from '../common/utils/database-url';
 
 @Injectable()
 export class PrismaService
@@ -12,6 +13,13 @@ export class PrismaService
   implements OnModuleInit, OnModuleDestroy
 {
   private readonly logger = new Logger(PrismaService.name);
+
+  constructor() {
+    const url = process.env.DATABASE_URL;
+    super(
+      url ? { datasources: { db: { url: ajustarDatabaseUrl(url) ?? url } } } : undefined,
+    );
+  }
 
   async onModuleInit(): Promise<void> {
     // No abortamos el arranque si la base de datos no responde: el proceso debe

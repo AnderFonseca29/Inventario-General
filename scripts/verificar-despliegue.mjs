@@ -91,6 +91,17 @@ async function verificar() {
     `catalogoPermisos=${lista.cuerpo?.catalogoPermisos ?? 'ausente'}`,
   );
 
+  // Wompi debe estar configurado en el servidor para poder cobrar. El estado
+  // se reporta sin llaves desde /api/health/ready.
+  const wompi = lista.cuerpo?.wompi;
+  registrar(
+    'Wompi configurado',
+    wompi?.configurado === true,
+    wompi
+      ? `entorno=${wompi.entorno}; faltan=${(wompi.faltan ?? []).join(',') || 'ninguna'}`
+      : 'el servidor no reporta estado de Wompi (build anterior)',
+  );
+
   const login = await json('/api/auth/login', {
     method: 'POST',
     headers: {
@@ -131,10 +142,13 @@ async function verificar() {
     headers: { 'content-type': 'application/json', origin },
     body: JSON.stringify({}),
   });
+  // Sin firma, el webhook debe responder 401 si Wompi está configurado (y 503
+  // si faltan llaves). Un 403 significaría que CSRF está bloqueando a Wompi.
+  const webhookEsperado = wompi?.configurado === true ? 401 : 503;
   registrar(
-    'POST /api/suscripciones/wompi/webhook sin CSRF',
-    webhook.respuesta.status !== 403,
-    `HTTP ${webhook.respuesta.status}`,
+    'POST /api/suscripciones/wompi/webhook sin firma',
+    webhook.respuesta.status === webhookEsperado,
+    `HTTP ${webhook.respuesta.status}; esperado ${webhookEsperado}`,
   );
 
   const preflight = await pedir('/api/auth/login', {

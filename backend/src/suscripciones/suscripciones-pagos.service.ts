@@ -125,7 +125,7 @@ export class SuscripcionesPagosService {
       });
 
       return [suscripcionCreada, pagoCreado] as const;
-    });
+    }, { maxWait: 10_000, timeout: 15_000 });
 
     return {
       checkoutUrl,
@@ -209,10 +209,12 @@ export class SuscripcionesPagosService {
     }
 
     const esperado = this.aCentavos(pago.monto);
-    if (
-      transaccion.amount_in_cents !== esperado ||
-      (pago.wompiTransaccionId && pago.wompiTransaccionId !== transaccion.id)
-    ) {
+    if (transaccion.amount_in_cents !== esperado) {
+      throw new BadRequestException(
+        'El monto de la transacción no coincide con la orden',
+      );
+    }
+    if (pago.wompiTransaccionId && pago.wompiTransaccionId !== transaccion.id) {
       throw new BadRequestException('La transacción no coincide con la orden');
     }
 
@@ -220,7 +222,6 @@ export class SuscripcionesPagosService {
     if (pago.estado !== 'PENDIENTE') return pago;
 
     const aprobado = transaccion.status === 'APPROVED';
-    const suscripcionAnterior = pago.suscripcion;
     const ahora = new Date();
     const estadoPago = aprobado ? 'PAGADO' : 'FALLIDO';
     const estadoSuscripcion = aprobado ? 'ACTIVA' : 'CANCELADA';
@@ -228,49 +229,70 @@ export class SuscripcionesPagosService {
       transaccion.status_message ? `: ${transaccion.status_message}` : ''
     }`;
 
-    return this.prisma.$transaction(async (tx) => {
-      if (aprobado) {
-        await tx.suscripcion.updateMany({
-          where: {
-            empresaId: pago.empresaId,
-            id: { not: pago.suscripcionId! },
-            estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+    return this.prisma.$transaction(
+      async (tx) => {
+        // Reclamo atómico: si dos webhooks (o el redirect y el webhook) llegan
+        // a la vez, solo uno pasa de PENDIENTE a final. Así no se duplica el
+        // historial ni se reactiva dos veces la suscripción.
+        const reclamado = await tx.pago.updateMany({
+          where: { id: pago.id, estado: 'PENDIENTE' },
+          data: {
+            estado: estadoPago,
+            wompiTransaccionId: transaccion.id,
+            fechaPago: aprobado ? ahora : undefined,
+            metodo: transaccion.payment_method_type ?? 'WOMPI',
           },
-          data: { estado: 'CANCELADA', fechaFin: ahora },
         });
-      }
 
-      const suscripcion = await tx.suscripcion.update({
-        where: { id: pago.suscripcionId! },
-        data: {
-          estado: estadoSuscripcion,
-          fechaInicio: aprobado ? ahora : undefined,
-          fechaFin: aprobado ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000) : ahora,
-        },
-      });
+        const actual = await tx.pago.findUniqueOrThrow({ where: { id: pago.id } });
+        if (reclamado.count === 0) {
+          if (actual.wompiTransaccionId && actual.wompiTransaccionId !== transaccion.id) {
+            throw new BadRequestException('La transacción no coincide con la orden');
+          }
+          return actual;
+        }
 
-      const pagoActualizado = await tx.pago.update({
-        where: { id: pago.id },
-        data: {
-          estado: estadoPago,
-          wompiTransaccionId: transaccion.id,
-          fechaPago: aprobado ? ahora : undefined,
-          metodo: transaccion.payment_method_type ?? 'WOMPI',
-        },
-      });
+        if (aprobado) {
+          await tx.suscripcion.updateMany({
+            where: {
+              empresaId: pago.empresaId,
+              id: { not: pago.suscripcionId! },
+              estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+            },
+            data: { estado: 'CANCELADA', fechaFin: ahora },
+          });
+        }
 
-      await tx.historialSuscripcion.create({
-        data: {
-          empresaId: pago.empresaId,
-          suscripcionId: suscripcion.id,
-          estadoAnterior: suscripcionAnterior.estado,
-          estadoNuevo: estadoSuscripcion,
-          motivo,
-        },
-      });
+        const suscripcionAnterior = await tx.suscripcion.findUniqueOrThrow({
+          where: { id: pago.suscripcionId! },
+          select: { estado: true },
+        });
 
-      return pagoActualizado;
-    });
+        const suscripcion = await tx.suscripcion.update({
+          where: { id: pago.suscripcionId! },
+          data: {
+            estado: estadoSuscripcion,
+            fechaInicio: aprobado ? ahora : undefined,
+            fechaFin: aprobado
+              ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000)
+              : ahora,
+          },
+        });
+
+        await tx.historialSuscripcion.create({
+          data: {
+            empresaId: pago.empresaId,
+            suscripcionId: suscripcion.id,
+            estadoAnterior: suscripcionAnterior.estado,
+            estadoNuevo: estadoSuscripcion,
+            motivo,
+          },
+        });
+
+        return actual;
+      },
+      { maxWait: 10_000, timeout: 15_000 },
+    );
   }
 
   private aCentavos(valor: { toString(): string }): number {

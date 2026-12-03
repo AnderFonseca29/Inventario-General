@@ -17,6 +17,10 @@ type Peticion = {
 
 type Respuesta = {
   once?: (evento: string, callback: () => void) => void;
+  statusCode?: number;
+  setHeader?: (nombre: string, valor: string) => void;
+  end?: (cuerpo?: string) => void;
+  headersSent?: boolean;
   [clave: string]: unknown;
 };
 
@@ -45,8 +49,36 @@ function obtenerAplicacion(): Promise<Aplicacion> {
   return aplicacion;
 }
 
+function responderError(res: Respuesta, error: unknown): void {
+  if (res.headersSent || typeof res.end !== 'function') {
+    throw error;
+  }
+  const mensaje =
+    error instanceof Error ? error.message : 'No se pudo iniciar la API';
+  // No exponemos la cadena de conexión ni llaves: solo el motivo de arranque.
+  console.error(`[api] arranque fallido: ${mensaje}`);
+  res.statusCode = 503;
+  res.setHeader?.('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader?.('Cache-Control', 'no-store');
+  res.end?.(
+    JSON.stringify({
+      statusCode: 503,
+      message: 'La API no está disponible temporalmente',
+      error: 'SERVICE_UNAVAILABLE',
+    }),
+  );
+}
+
 export default async function handler(req: Peticion, res: Respuesta): Promise<void> {
-  const app = await obtenerAplicacion();
+  res.setHeader?.('Cache-Control', 'no-store');
+
+  let app: Aplicacion;
+  try {
+    app = await obtenerAplicacion();
+  } catch (error) {
+    responderError(res, error);
+    return;
+  }
 
   // El global prefix de Nest es `/api`. Vercel normalmente entrega la ruta
   // completa, pero segun el tipo de rewrite puede entregarla sin el prefijo;

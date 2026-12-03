@@ -36,6 +36,40 @@ describe('WompiService', () => {
     );
   });
 
+  it('elige sandbox automáticamente cuando no se declara WOMPI_ENV', () => {
+    const sandbox = new WompiService({
+      get: (clave: string) =>
+        ({
+          WOMPI_PUBLIC_KEY: 'pub_test_prueba',
+          WOMPI_PRIVATE_KEY: 'prv_test_prueba',
+          WOMPI_INTEGRITY_SECRET: 'integridad_prueba',
+          APP_URL: 'https://ejemplo.test',
+        })[clave],
+    } as ConfigService);
+
+    expect(sandbox.estadoConfiguracion()).toMatchObject({
+      entorno: 'sandbox',
+      faltan: ['WOMPI_EVENTS_SECRET'],
+      configurado: false,
+    });
+    // El Checkout no necesita el secreto de eventos.
+    expect(sandbox.firmar('STK-1', 6000000)).toHaveLength(64);
+  });
+
+  it('rechaza llaves del otro entorno con un mensaje claro', () => {
+    const mixto = new WompiService({
+      get: (clave: string) =>
+        ({
+          WOMPI_ENV: 'sandbox',
+          WOMPI_PUBLIC_KEY: 'pub_prod_prueba',
+        })[clave],
+    } as ConfigService);
+
+    expect(() => mixto.firmar('STK-1', 100)).toThrow(
+      /WOMPI_PUBLIC_KEY no corresponde al entorno sandbox/,
+    );
+  });
+
   it('valida la firma dinámica de un evento', () => {
     const evento = {
       event: 'transaction.updated',

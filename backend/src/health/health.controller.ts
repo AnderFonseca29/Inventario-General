@@ -2,17 +2,21 @@ import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { CATALOGO_PERMISOS } from '../common/constants/permisos';
 import { Public } from '../common/decorators/public.decorator';
 import { PrismaService } from '../prisma/prisma.service';
+import { WompiService } from '../suscripciones/wompi.service';
 
 /**
  * Health checks (hallazgo M).
  *  - GET /api/health        -> liveness: el proceso responde (no toca la BD).
  *  - GET /api/health/ready  -> readiness: la base de datos responde.
  * Son publicos (sin JWT) porque los usan Render, el monitor de disponibilidad
- * y las pruebas de humo. No exponen ningun dato de negocio.
+ * y las pruebas de humo. No exponen ningun dato de negocio ni llaves.
  */
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly wompi: WompiService,
+  ) {}
 
   @Public()
   @Get()
@@ -28,48 +32,43 @@ export class HealthController {
   @Get('ready')
   async readiness() {
     const inicio = Date.now();
-    try {
-      await this.prisma.$queryRaw`SELECT 1`;
-    } catch {
-      throw new ServiceUnavailableException({
-        status: 'error',
-        baseDatos: 'no disponible',
-      });
-    }
 
-    // El alta de la prueba busca el plan 'pro'. Exponer su presencia aquí
-    // permite diagnosticar el error "El plan de prueba no está configurado"
-    // sin crear datos de prueba. No revela información de negocio.
-    let planPrueba: 'ok' | 'no configurado' = 'no configurado';
+    // UNA sola consulta: el ping `SELECT 1` sobraba cuando la comprobación de
+    // seed ya viaja a Neon. Antes eran tres viajes secuenciales por sondeo; con
+    // el pool de Prisma limitado, cada conexión extra encolaba peticiones y
+    // multiplicaba la latencia. Si faltan tablas se reporta, pero no se cae.
+    let datos: Array<{ plan: boolean; permisos: number }> = [];
     try {
-      const filas = await this.prisma.$queryRaw<Array<{ ok: boolean }>>`
-        SELECT EXISTS(
-          SELECT 1 FROM "planes" WHERE "codigo" = 'pro' AND "activo" = true
-        ) AS ok
+      datos = await this.prisma.$queryRaw<Array<{ plan: boolean; permisos: number }>>`
+        SELECT
+          EXISTS(
+            SELECT 1 FROM "planes" WHERE "codigo" = 'pro' AND "activo" = true
+          ) AS plan,
+          (SELECT COUNT(*)::int FROM "permisos") AS permisos
       `;
-      if (filas[0]?.ok) planPrueba = 'ok';
     } catch {
-      // Si la tabla no existe, readiness sigue respondiendo pero lo reporta.
-    }
-
-    // Un seed fallido deja el rol Administrador sin permisos reales.
-    let catalogoPermisos: 'ok' | 'incompleto' = 'incompleto';
-    try {
-      const filas = await this.prisma.$queryRaw<Array<{ total: number }>>`
-        SELECT COUNT(*)::int AS total FROM "permisos"
-      `;
-      if (Number(filas[0]?.total ?? 0) >= CATALOGO_PERMISOS.length) {
-        catalogoPermisos = 'ok';
+      try {
+        await this.prisma.$queryRaw`SELECT 1`;
+      } catch {
+        throw new ServiceUnavailableException({
+          status: 'error',
+          baseDatos: 'no disponible',
+        });
       }
-    } catch {
-      // Igual que arriba: se reporta, no se derriba el health check.
     }
+
+    const planPrueba = datos[0]?.plan ? 'ok' : 'no configurado';
+    const catalogoPermisos =
+      Number(datos[0]?.permisos ?? 0) >= CATALOGO_PERMISOS.length
+        ? 'ok'
+        : 'incompleto';
 
     return {
       status: 'ok',
       baseDatos: 'ok',
       planPrueba,
       catalogoPermisos,
+      wompi: this.wompi.estadoConfiguracion(),
       latenciaMs: Date.now() - inicio,
       timestamp: new Date().toISOString(),
     };

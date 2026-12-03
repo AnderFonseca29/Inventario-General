@@ -1,9 +1,9 @@
 # Despliegue en Neon + Vercel
 
-Estado anterior: Vercel publicaba solo el frontend y reescribía `/api/*` al
-backend de Render. La integración de Neon en Vercel no era usada por la API.
-Con este cambio, **frontend y API viven en el mismo proyecto de Vercel** y la
-base de datos es **Neon**.
+Arquitectura objetivo: **frontend y API viven en el mismo proyecto de Vercel**
+y la base de datos es **Neon**. La API es la function nativa `api/[...path].ts`;
+`vercel.json` ya **no** reescribe `/api/*` a Render y el build rechaza ese proxy
+para que las variables de Wompi configuradas en Vercel sí se usen.
 
 ```
 navegador ──> Vercel (Angular + /api/*) ──> Neon PostgreSQL
@@ -16,7 +16,9 @@ navegador ──> Vercel (Angular + /api/*) ──> Neon PostgreSQL
 2. Copia dos cadenas de conexión:
    - **Pooled** (la que termina en `-pooler.neon.tech`) → `DATABASE_URL`.
    - **Directa** → `DATABASE_URL_MIGRATIONS` (recomendada para DDL/seed).
-   - Ambas deben incluir `sslmode=require`.
+   - Ambas deben incluir `sslmode=require`. Si omites la directa,
+     `scripts/neon-url.mjs` la deriva de la pooled quitando `-pooler` y los
+     parámetros de pgbouncer antes de migrar.
 3. No es necesario abrir IP específicas: Neon acepta las salidas de Vercel por
    defecto.
 
@@ -37,6 +39,16 @@ quieres probar). Nunca las subas a Git.
 | `CORS_ORIGINS` | `https://anderfonseca29.github.io` | Solo si mantienes el frontend de Pages. |
 | `COOKIE_SECURE` | `true` | Solo si el frontend queda en Pages (origen distinto): cookies `Secure; SameSite=None`. En Vercel same-origin no hace falta. |
 | `SEED_SUPERADMIN_EMAIL` / `SEED_SUPERADMIN_PASSWORD` | credenciales del superadmin | Opcional; el build aplica el seed solo si ambas existen. |
+| `WOMPI_ENV` | `production` o `sandbox` | Si falta, se detecta por el prefijo `pub_prod_` / `pub_test_`. |
+| `WOMPI_PUBLIC_KEY` | `pub_prod_…` o `pub_test_…` | Obligatoria para generar el Checkout. |
+| `WOMPI_PRIVATE_KEY` | `prv_prod_…` o `prv_test_…` | Obligatoria para consultar transacciones. |
+| `WOMPI_INTEGRITY_SECRET` | `prod_integrity_…` | Firma la referencia y el monto del Checkout. |
+| `WOMPI_EVENTS_SECRET` | `prod_events_…` | Valida la firma de los webhooks. |
+| `APP_URL` | `https://inventario-general-delta.vercel.app` | URL de retorno tras pagar. |
+
+`/api/health/ready` reporta `wompi: { configurado, entorno, faltan }` sin
+exponer las llaves. Un webhook sin firma debe responder `401` cuando Wompi está
+configurado (nunca `403`: CSRF no debe bloquear a Wompi).
 
 Las variables deben estar disponibles en **build** porque `scripts/vercel-build.mjs`
 ejecuta `prisma generate` y `prisma migrate deploy` durante el despliegue.
@@ -81,16 +93,20 @@ APP_URL=https://tu-app.vercel.app npm run verificar:despliegue -- --sin-render
 Antes de cortar Render, confirma también un login real y un refresh desde el
 navegador; la prueba automática no crea cuentas.
 
-## 5. Cambio controlado desde Render
+## 5. Corte de Render
 
-1. Despliega este commit en Vercel con las variables anteriores.
-2. Ejecuta la verificación. La API seguirá respondiendo desde Render hasta que
-   el nuevo deploy esté listo; por eso `--sin-render` debe fallar antes del
-   corte y pasar después.
-3. Cuando pase, actualiza `environment.pages.ts` si usas otro dominio de Vercel
-   y desactiva el servicio de Render. Guarda el último deploy de Render para
-   rollback.
-4. Si el frontend de Pages queda activo, mantén su origen en `CORS_ORIGINS`.
+Mientras el proyecto de Vercel siga conectado al proxy de Render, `/api/*`
+seguirá respondiendo con `X-Render-Origin-Server: Render` y las llaves de Wompi
+de Vercel no se usarán. Para completar el corte:
+
+1. Configura en Vercel todas las variables de §2 (incluidas las de Wompi).
+2. Despliega `main`. El build valida que `/api/*` no apunte a un host externo.
+3. Ejecuta `node scripts/verificar-despliegue.mjs --sin-render`; debe pasar
+   también la comprobación «Wompi configurado» y no debe aparecer la cabecera
+   de Render.
+4. Confirma un login real, un refresh y un Checkout de Wompi desde el navegador.
+5. Desactiva el servicio de Render y guarda su último deploy para rollback.
+6. Si el frontend de Pages queda activo, mantén su origen en `CORS_ORIGINS`.
 
 ## 6. Pruebas locales completas
 
@@ -108,10 +124,46 @@ node scripts/verificar-despliegue.mjs --sin-render
 ```
 
 En Windows con PowerShell, `npm.ps1` puede estar bloqueado: usa `cmd /c npm` o
-`npm.cmd`. Resultados de la última ejecución local: backend 32 suites / 159
-pruebas, frontend 24 archivos / 110 pruebas, `tsc` del handler sin errores y
-encoding correcto. `scripts/vercel-build.mjs` valida el rewrite SPA antes de
-compilar para que una configuración rota no se publique silenciosamente.
+`npm.cmd`. Resultados de la última ejecución local: backend 36 suites / 172
+pruebas, 4 suites e2e / 12 pruebas contra PostgreSQL real, frontend 24 archivos
+/ 110 pruebas, build de producción de Angular y `nest build` sin errores, y
+encoding correcto.
+`scripts/vercel-build.mjs` valida que el fallback SPA sea el último rewrite,
+que `/api/*` no apunte a un host externo y que exista la function nativa.
+
+### Velocidad y saturación
+
+`scripts/prueba-carga.mjs` mide p50/p90/p95/p99, RPS, distribución de estados y
+tasa de error sin dependencias externas. Ejemplos:
+
+```bash
+node scripts/prueba-carga.mjs --url http://localhost:3001/api/health \
+  --peticiones 500 --concurrencia 25 --ip-aleatoria
+node scripts/prueba-carga.mjs --url https://tu-app.vercel.app/ \
+  --peticiones 100 --concurrencia 10
+```
+
+`--ip-aleatoria` solo sirve en local para aislar el límite de 120 req/min por
+IP; no lo uses contra producción. Login y registro tienen límites más estrictos
+(10 y 5 por minuto) y bloqueo progresivo por correo, así que un `429` en esas
+rutas es el comportamiento esperado, no un fallo de capacidad.
+
+No añadas `pgbouncer=true` a la cadena del pooler de Neon. Medido contra este
+proyecto, esa opción multiplica por ~5 la latencia de cada consulta (≈85 ms →
+≈424 ms en `SELECT 1`; 63 → 11 `findMany`/s con 10 conexiones) porque renuncia
+a las sentencias preparadas. El pooler de Neon sí las soporta. `ajustarDatabaseUrl`
+solo limita `connection_limit=5` y respeta `pgbouncer` si la cadena ya lo trae.
+
+Resultados con la optimización (backend local contra Neon, sin caché):
+
+| Ruta | Antes | Después |
+|---|---|---|
+| `GET /api/health/ready`, concurrencia 1 | p50 433 ms · 2.2 req/s | p50 90 ms · 9.7 req/s |
+| `POST /api/auth/login` (401), 12 concurrentes | p50 5201 ms · 2.1 req/s | p50 639 ms · 16.8 req/s |
+
+El login también pasó de 5 a 3 viajes a la base por intento (una sola consulta
+de intentos recientes) y el hash ficticio ahora es un argon2id válido: antes
+`argon2.verify` fallaba en microsegundos y permitía enumerar correos por tiempo.
 
 `npm run lint` del backend usa `eslint --fix` y el repo tiene violaciones de
 formato preexistentes en archivos no tocados por este cambio; para revisar solo

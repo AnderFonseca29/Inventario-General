@@ -10,18 +10,20 @@
  * mientras la API usa la cadena pooler en `DATABASE_URL`.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { hostDe, urlDirectaNeon } from './neon-url.mjs';
 
 const raiz = resolve(import.meta.dirname, '..');
 const backend = resolve(raiz, 'backend');
 const frontend = resolve(raiz, 'frontend');
 
 /**
- * El fallback SPA (`/(.*) -> /index.html`) se traga `/api/*` si no hay una
- * regla explicita antes: GET devuelve HTML y POST da 405, asi que el registro
- * falla "con error del servidor" sin que haya fallo en Nest. Fallar aqui evita
- * publicar Silenciosamente una API inalcanzable.
+ * La API es una function nativa de Vercel (`api/[...path].ts`). Vercel resuelve
+ * el sistema de archivos antes que los rewrites, así que el fallback SPA no la
+ * tapa. Lo que no se permite es volver a proxyar `/api/*` a otro host (Render):
+ * eso desactivaba la function, añadía un salto de red y las llaves de Wompi
+ * configurables en Vercel nunca se usaban.
  */
 function validarRewrites() {
   const config = JSON.parse(readFileSync(resolve(raiz, 'vercel.json'), 'utf8'));
@@ -30,18 +32,23 @@ function validarRewrites() {
   if (indiceSpa === -1) {
     throw new Error('vercel.json: falta el rewrite SPA a /index.html');
   }
-  const indicesApi = rewrites
-    .map((r, i) => (r.source === '/api' || r.source === '/api/:path*' ? i : -1))
-    .filter((i) => i !== -1);
-  if (indicesApi.length === 0) {
+  if (indiceSpa !== rewrites.length - 1) {
+    throw new Error('vercel.json: el fallback SPA debe ser el último rewrite');
+  }
+
+  const externos = rewrites.filter(
+    (r) =>
+      (r.source === '/api' || r.source === '/api/:path*') &&
+      /^https?:\/\//i.test(String(r.destination)),
+  );
+  if (externos.length > 0) {
     throw new Error(
-      'vercel.json: falta un rewrite explicito para /api/* antes del fallback SPA',
+      'vercel.json: /api/* no debe apuntar a un host externo; usa la function api/[...path].ts',
     );
   }
-  if (indicesApi.some((i) => i > indiceSpa)) {
-    throw new Error(
-      'vercel.json: el rewrite de /api/* debe ir ANTES del fallback SPA',
-    );
+
+  if (!existsSync(resolve(raiz, 'api', '[...path].ts'))) {
+    throw new Error('Falta la function api/[...path].ts que sirve /api/*');
   }
 }
 
@@ -66,7 +73,14 @@ function ejecutar(comando, argumentos, cwd, entorno = process.env) {
 }
 
 const urlMigraciones =
-  process.env.DATABASE_URL_MIGRATIONS || process.env.DATABASE_URL;
+  process.env.DATABASE_URL_MIGRATIONS ||
+  urlDirectaNeon(process.env.DATABASE_URL);
+
+if (process.env.DATABASE_URL && !process.env.DATABASE_URL_MIGRATIONS) {
+  console.log(
+    `Migraciones contra host directo: ${hostDe(urlMigraciones) || 'desconocido'}`,
+  );
+}
 
 // `--include=dev` evita que un NODE_ENV=production del build omita Prisma CLI,
 // TypeScript y Angular CLI (necesarios para compilar y migrar).

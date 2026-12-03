@@ -18,6 +18,15 @@ export interface WompiTransaction {
   status_message?: string;
 }
 
+export interface EstadoWompi {
+  configurado: boolean;
+  entorno: 'sandbox' | 'production';
+  faltan: string[];
+  error?: string;
+}
+
+type OperacionWompi = 'checkout' | 'consulta' | 'evento' | 'completa';
+
 interface ConfiguracionWompi {
   entorno: 'sandbox' | 'production';
   entornoEvento: 'test' | 'prod';
@@ -30,65 +39,135 @@ interface ConfiguracionWompi {
   urlApp: string;
 }
 
+const REQUERIDOS: Record<OperacionWompi, string[]> = {
+  checkout: ['WOMPI_PUBLIC_KEY', 'WOMPI_INTEGRITY_SECRET'],
+  consulta: ['WOMPI_PRIVATE_KEY'],
+  evento: ['WOMPI_EVENTS_SECRET'],
+  completa: [
+    'WOMPI_PUBLIC_KEY',
+    'WOMPI_PRIVATE_KEY',
+    'WOMPI_INTEGRITY_SECRET',
+    'WOMPI_EVENTS_SECRET',
+  ],
+};
+
 /**
  * Todo lo que habla con Wompi vive aquí: firmas, URL de Checkout, consulta de
  * transacciones y validación de webhooks. Ninguna llave sale del servidor ni
  * llega al navegador.
+ *
+ * Cada operación exige solo las llaves que necesita: con public + integrity se
+ * puede generar el Checkout aunque el secreto de eventos todavía no esté
+ * configurado, y el webhook puede validarse sin la llave privada.
  */
 @Injectable()
 export class WompiService {
   constructor(private readonly config: ConfigService) {}
 
-  private configuracion(): ConfiguracionWompi {
-    const entorno =
-      this.config.get<string>('WOMPI_ENV')?.toLowerCase() === 'sandbox' ? 'sandbox' : 'production';
-    const llavePublica = this.config.get<string>('WOMPI_PUBLIC_KEY');
-    const llavePrivada = this.config.get<string>('WOMPI_PRIVATE_KEY');
-    const secretoIntegridad = this.config.get<string>('WOMPI_INTEGRITY_SECRET');
-    const secretoEventos = this.config.get<string>('WOMPI_EVENTS_SECRET');
+  private llaves(): {
+    entorno: 'sandbox' | 'production';
+    publica?: string;
+    privada?: string;
+    integridad?: string;
+    eventos?: string;
+  } {
+    const publica = this.config.get<string>('WOMPI_PUBLIC_KEY') || undefined;
+    const privada = this.config.get<string>('WOMPI_PRIVATE_KEY') || undefined;
+    const integridad =
+      this.config.get<string>('WOMPI_INTEGRITY_SECRET') || undefined;
+    const eventos = this.config.get<string>('WOMPI_EVENTS_SECRET') || undefined;
+    const explicito = this.config.get<string>('WOMPI_ENV')?.toLowerCase();
 
-    const faltan = [
-      ['WOMPI_PUBLIC_KEY', llavePublica],
-      ['WOMPI_PRIVATE_KEY', llavePrivada],
-      ['WOMPI_INTEGRITY_SECRET', secretoIntegridad],
-      ['WOMPI_EVENTS_SECRET', secretoEventos],
-    ]
-      .filter(([, valor]) => !valor)
-      .map(([nombre]) => nombre);
+    let entorno: 'sandbox' | 'production';
+    if (explicito === 'sandbox' || explicito === 'production') {
+      entorno = explicito;
+    } else {
+      const referencia = publica ?? privada ?? '';
+      entorno =
+        referencia.startsWith('pub_test_') || referencia.startsWith('prv_test_')
+          ? 'sandbox'
+          : 'production';
+    }
+
+    const prefijoPublico = entorno === 'sandbox' ? 'pub_test_' : 'pub_prod_';
+    const prefijoPrivado = entorno === 'sandbox' ? 'prv_test_' : 'prv_prod_';
+    if (publica && !publica.startsWith(prefijoPublico)) {
+      throw new ServiceUnavailableException(
+        `WOMPI_PUBLIC_KEY no corresponde al entorno ${entorno}`,
+      );
+    }
+    if (privada && !privada.startsWith(prefijoPrivado)) {
+      throw new ServiceUnavailableException(
+        `WOMPI_PRIVATE_KEY no corresponde al entorno ${entorno}`,
+      );
+    }
+
+    return { entorno, publica, privada, integridad, eventos };
+  }
+
+  /** Estado sin secretos, útil para /api/health/ready y diagnósticos. */
+  estadoConfiguracion(): EstadoWompi {
+    try {
+      const llaves = this.llaves();
+      const faltan: string[] = [];
+      if (!llaves.publica) faltan.push('WOMPI_PUBLIC_KEY');
+      if (!llaves.privada) faltan.push('WOMPI_PRIVATE_KEY');
+      if (!llaves.integridad) faltan.push('WOMPI_INTEGRITY_SECRET');
+      if (!llaves.eventos) faltan.push('WOMPI_EVENTS_SECRET');
+      return { configurado: faltan.length === 0, entorno: llaves.entorno, faltan };
+    } catch (error) {
+      return {
+        configurado: false,
+        entorno: 'production',
+        faltan: [],
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  private configuracion(operacion: OperacionWompi = 'completa'): ConfiguracionWompi {
+    const llaves = this.llaves();
+    const valores: Record<string, string | undefined> = {
+      WOMPI_PUBLIC_KEY: llaves.publica,
+      WOMPI_PRIVATE_KEY: llaves.privada,
+      WOMPI_INTEGRITY_SECRET: llaves.integridad,
+      WOMPI_EVENTS_SECRET: llaves.eventos,
+    };
+    const faltan = REQUERIDOS[operacion].filter((nombre) => !valores[nombre]);
 
     if (faltan.length > 0) {
       throw new ServiceUnavailableException(
         `Wompi no está configurado: faltan ${faltan.join(', ')}`,
       );
     }
-    if (!llavePublica || !llavePrivada || !secretoIntegridad || !secretoEventos) {
-      throw new ServiceUnavailableException('Wompi no está configurado');
-    }
 
-    const prefijo = entorno === 'sandbox' ? 'pub_test_' : 'pub_prod_';
-    if (!llavePublica?.startsWith(prefijo)) {
-      throw new ServiceUnavailableException(
-        `La llave pública de Wompi no corresponde al entorno ${entorno}`,
-      );
+    const urlApp = this.config.get<string>('APP_URL') ?? 'https://inventario-general-delta.vercel.app';
+    try {
+      const parsed = new URL(urlApp);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+    } catch {
+      throw new ServiceUnavailableException('APP_URL no es válida');
     }
 
     return {
-      entorno,
-      entornoEvento: entorno === 'sandbox' ? 'test' : 'prod',
+      entorno: llaves.entorno,
+      entornoEvento: llaves.entorno === 'sandbox' ? 'test' : 'prod',
       apiBase:
-        entorno === 'sandbox' ? 'https://sandbox.wompi.co/v1' : 'https://production.wompi.co/v1',
+        llaves.entorno === 'sandbox'
+          ? 'https://sandbox.wompi.co/v1'
+          : 'https://production.wompi.co/v1',
       checkoutBase: 'https://checkout.wompi.co/p/',
-      llavePublica,
-      llavePrivada,
-      secretoIntegridad,
-      secretoEventos,
-      urlApp: this.config.get<string>('APP_URL') ?? 'https://inventario-general-delta.vercel.app',
+      llavePublica: llaves.publica!,
+      llavePrivada: llaves.privada!,
+      secretoIntegridad: llaves.integridad!,
+      secretoEventos: llaves.eventos!,
+      urlApp,
     };
   }
 
   /** SHA-256(reference + amount + COP + integritySecret). El monto va en centavos. */
   firmar(referencia: string, montoCentavos: number): string {
-    const { secretoIntegridad } = this.configuracion();
+    const { secretoIntegridad } = this.configuracion('checkout');
     if (!Number.isInteger(montoCentavos) || montoCentavos <= 0) {
       throw new ServiceUnavailableException('El monto de la membresía no es válido para Wompi');
     }
@@ -98,7 +177,7 @@ export class WompiService {
   }
 
   urlCheckout(referencia: string, montoCentavos: number, firma: string): string {
-    const cfg = this.configuracion();
+    const cfg = this.configuracion('checkout');
     const url = new URL(cfg.checkoutBase);
     url.searchParams.set('public-key', cfg.llavePublica);
     url.searchParams.set('currency', 'COP');
@@ -110,21 +189,17 @@ export class WompiService {
   }
 
   private urlResultado(urlApp: string): string {
-    try {
-      const url = new URL('/app/membresia/resultado', urlApp);
-      return url.toString();
-    } catch {
-      throw new ServiceUnavailableException('APP_URL no es válida');
-    }
+    return new URL('/app/membresia/resultado', urlApp).toString();
   }
 
   async consultarTransaccion(id: string): Promise<WompiTransaction> {
-    const cfg = this.configuracion();
+    const cfg = this.configuracion('consulta');
     const respuesta = await fetch(`${cfg.apiBase}/transactions/${encodeURIComponent(id)}`, {
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${cfg.llavePrivada}`,
       },
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!respuesta.ok) {
@@ -145,7 +220,7 @@ export class WompiService {
    * Nunca asumimos una lista fija: se recorre `signature.properties`.
    */
   validarEvento(evento: Record<string, unknown>, cabeceraChecksum?: string): void {
-    const cfg = this.configuracion();
+    const cfg = this.configuracion('evento');
     const firma = evento.signature as { properties?: unknown; checksum?: unknown } | undefined;
     const datos = evento.data as Record<string, unknown> | undefined;
 

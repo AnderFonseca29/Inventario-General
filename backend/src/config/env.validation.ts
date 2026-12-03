@@ -14,6 +14,9 @@ export interface AppEnv {
   TURNSTILE_SECRET_KEY?: string;
   // Wompi. Las llaves no se versionan: llegan como variables de entorno del
   // servicio. Sin todas las necesarias los endpoints de pago responden 503.
+  // Es importante devolverlas desde validateEnv: @nestjs/config usa el objeto
+  // validado como configuración y, si se omiten aquí, ConfigService las ve
+  // como ausentes aunque estén en el .env.
   WOMPI_ENV?: string;
   WOMPI_PUBLIC_KEY?: string;
   WOMPI_PRIVATE_KEY?: string;
@@ -64,5 +67,11 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
     EMAIL_ENABLED: (config.EMAIL_ENABLED as string) ?? 'false',
     TURNSTILE_ENABLED: (config.TURNSTILE_ENABLED as string) ?? 'false',
     TURNSTILE_SECRET_KEY: config.TURNSTILE_SECRET_KEY as string | undefined,
+    WOMPI_ENV: config.WOMPI_ENV as string | undefined,
+    WOMPI_PUBLIC_KEY: config.WOMPI_PUBLIC_KEY as string | undefined,
+    WOMPI_PRIVATE_KEY: config.WOMPI_PRIVATE_KEY as string | undefined,
+    WOMPI_INTEGRITY_SECRET: config.WOMPI_INTEGRITY_SECRET as string | undefined,
+    WOMPI_EVENTS_SECRET: config.WOMPI_EVENTS_SECRET as string | undefined,
+    APP_URL: config.APP_URL as string | undefined,
   };
 }

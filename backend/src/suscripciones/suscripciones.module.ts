@@ -7,6 +7,6 @@ import { WompiService } from './wompi.service';
 @Module({
   controllers: [SuscripcionesController],
   providers: [SuscripcionesService, SuscripcionesPagosService, WompiService],
-  exports: [SuscripcionesService],
+  exports: [SuscripcionesService, WompiService],
 })
 export class SuscripcionesModule {}

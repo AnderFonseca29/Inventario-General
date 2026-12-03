@@ -11,6 +11,7 @@ import type { JwtSignOptions } from '@nestjs/jwt';
 import { Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import * as argon2 from 'argon2';
+import { obtenerHashFicticio } from './hash-ficticio';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { PermisosCacheService } from '../common/cache/permisos-cache.service';
@@ -54,16 +55,16 @@ export class AuthService {
   }
 
   /**
-   * Hash ficticio (mismo algoritmo y parametros que el real) para consumir el
+   * Hash ficticio (mismo algoritmo y parámetros que el real) para consumir el
    * mismo tiempo cuando el correo no existe (hallazgo D: evita enumerar
-   * usuarios por diferencia de tiempos).
+   * usuarios por diferencia de tiempos). Se precalienta al arrancar para que
+   * la primera petición no pague también la generación del hash.
    */
-  private hashFicticio =
-    '$argon2id$v=19$m=65536,t=3,p=4$c2FsdGZha2VzYWx0$0000000000000000000000000000000000000000000000';
+  private readonly hashFicticio = obtenerHashFicticio();
 
   private async consumirTiempoDeHash(password: string): Promise<void> {
     try {
-      await argon2.verify(this.hashFicticio, password);
+      await argon2.verify(await this.hashFicticio, password);
     } catch {
       // El hash ficticio nunca válida: solo consume tiempo comparable.
     }
@@ -73,23 +74,40 @@ export class AuthService {
 
   private ventanaBloqueoMs = 15 * 60 * 1000;
 
-  /** Numero de intentos fallidos recientes por correo o por IP. */
-  private async fallosRecientes(
+  /**
+   * Intentos fallidos recientes por correo o por IP en UNA sola consulta.
+   * Antes eran tres viajes secuenciales por login (dos `count` y un
+   * `findFirst`); contra Neon cada viaje cuesta ~85 ms y se nota en la ruta
+   * más caliente. El tope de 100 filas no debilita el bloqueo: con 5 fallos ya
+   * se aplica la espera.
+   */
+  private async intentosRecientes(
     email: string,
     ip?: string,
-  ): Promise<{ porEmail: number; porIp: number }> {
+  ): Promise<{ porEmail: number; porIp: number; ultimoEmail?: Date }> {
     const desde = new Date(Date.now() - this.ventanaBloqueoMs);
-    const [porEmail, porIp] = await Promise.all([
-      this.prisma.intentoLogin.count({
-        where: { email, exito: false, creadoEn: { gte: desde } },
-      }),
-      ip
-        ? this.prisma.intentoLogin.count({
-            where: { ip, exito: false, creadoEn: { gte: desde } },
-          })
-        : Promise.resolve(0),
-    ]);
-    return { porEmail, porIp };
+    const filas = await this.prisma.intentoLogin.findMany({
+      where: {
+        exito: false,
+        creadoEn: { gte: desde },
+        OR: ip ? [{ email }, { ip }] : [{ email }],
+      },
+      orderBy: { creadoEn: 'desc' },
+      select: { email: true, ip: true, creadoEn: true },
+      take: 100,
+    });
+
+    let porEmail = 0;
+    let porIp = 0;
+    let ultimoEmail: Date | undefined;
+    for (const fila of filas) {
+      if (fila.email === email) {
+        porEmail += 1;
+        ultimoEmail ??= fila.creadoEn;
+      }
+      if (ip && fila.ip === ip) porIp += 1;
+    }
+    return { porEmail, porIp, ultimoEmail };
   }
 
   /**
@@ -114,18 +132,16 @@ export class AuthService {
   }
 
   private async exigirSinBloqueo(email: string, ip?: string): Promise<void> {
-    const { porEmail, porIp } = await this.fallosRecientes(email, ip);
-    const ultimo = await this.prisma.intentoLogin.findFirst({
-      where: { email, exito: false },
-      orderBy: { creadoEn: 'desc' },
-      select: { creadoEn: true },
-    });
+    const { porEmail, porIp, ultimoEmail } = await this.intentosRecientes(
+      email,
+      ip,
+    );
     const esperaMs = Math.max(
       this.esperaBloqueo(porEmail),
       this.esperaBloqueo(porIp),
     );
-    if (esperaMs === 0 || !ultimo) return;
-    const transcurrido = Date.now() - ultimo.creadoEn.getTime();
+    if (esperaMs === 0 || !ultimoEmail) return;
+    const transcurrido = Date.now() - ultimoEmail.getTime();
     if (transcurrido < esperaMs) {
       const segundos = Math.ceil((esperaMs - transcurrido) / 1000);
       throw new HttpException(
