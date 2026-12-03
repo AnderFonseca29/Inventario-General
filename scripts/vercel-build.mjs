@@ -72,6 +72,39 @@ function ejecutar(comando, argumentos, cwd, entorno = process.env) {
   }
 }
 
+/** Espera sincrónica (el script no es async y se ejecuta en cadena). */
+function dormir(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/**
+ * `prisma migrate deploy` toma un advisory lock de 10 s. Mientras Render siga
+ * vivo, su arranque ejecuta la misma migración contra Neon y puede ganarle la
+ * carrera al build de Vercel (P1002). Reintentar es suficiente y evita que un
+ * deploy sano falle por esa colisión transitoria.
+ */
+function ejecutarConReintentos(
+  comando,
+  argumentos,
+  cwd,
+  entorno,
+  { intentos = 6, esperaMs = 15_000 } = {},
+) {
+  for (let intento = 1; intento <= intentos; intento += 1) {
+    try {
+      ejecutar(comando, argumentos, cwd, entorno);
+      return;
+    } catch (error) {
+      if (intento === intentos) throw error;
+      console.warn(
+        `\nIntento ${intento}/${intentos} falló. Reintentando en ${esperaMs / 1000}s ` +
+          '(otra instancia puede tener el lock de migraciones de Neon).',
+      );
+      dormir(esperaMs);
+    }
+  }
+}
+
 const urlMigraciones =
   process.env.DATABASE_URL_MIGRATIONS ||
   urlDirectaNeon(process.env.DATABASE_URL);
@@ -88,7 +121,7 @@ ejecutar(bin('npm'), ['ci', '--include=dev'], backend);
 ejecutar(bin('npx'), ['prisma', 'generate'], backend);
 
 if (urlMigraciones) {
-  ejecutar(bin('npx'), ['prisma', 'migrate', 'deploy'], backend, {
+  ejecutarConReintentos(bin('npx'), ['prisma', 'migrate', 'deploy'], backend, {
     ...process.env,
     DATABASE_URL: urlMigraciones,
   });
@@ -97,10 +130,16 @@ if (urlMigraciones) {
   // para el alta de la prueba) y solo crea el superadmin si se indican
   // credenciales. NO condicionarlo a esas credenciales: sin planes el registro
   // falla con "El plan de prueba no está configurado".
-  ejecutar(bin('npx'), ['prisma', 'db', 'seed'], backend, {
-    ...process.env,
-    DATABASE_URL: urlMigraciones,
-  });
+  ejecutarConReintentos(
+    bin('npx'),
+    ['prisma', 'db', 'seed'],
+    backend,
+    {
+      ...process.env,
+      DATABASE_URL: urlMigraciones,
+    },
+    { intentos: 3, esperaMs: 10_000 },
+  );
 } else {
   console.warn(
     'DATABASE_URL no definida: se omiten migraciones y seed. La API no funcionará hasta configurarla.',
