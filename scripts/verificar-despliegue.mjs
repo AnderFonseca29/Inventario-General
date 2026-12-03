@@ -61,6 +61,14 @@ async function verificar() {
     raiz.headers.get('x-content-type-options') === 'nosniff' &&
       raiz.headers.get('x-frame-options') === 'SAMEORIGIN',
   );
+  // Solo la config de la raíz define Permissions-Policy. Si falta, el proyecto
+  // tiene Root Directory = frontend/ y está ignorando `vercel.json`, la API
+  // nativa y las variables de Wompi.
+  registrar(
+    'Config de raíz aplicada (Root Directory)',
+    (raiz.headers.get('permissions-policy') ?? '').includes('camera=()'),
+    `permissions-policy=${raiz.headers.get('permissions-policy') ?? 'ausente'}`,
+  );
 
   for (const ruta of ['/login', '/registro', '/legal', '/legal/cookies']) {
     const respuesta = await pedir(ruta);

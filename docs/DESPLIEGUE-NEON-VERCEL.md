@@ -55,7 +55,12 @@ ejecuta `prisma generate` y `prisma migrate deploy` durante el despliegue.
 
 ## 3. Proyecto de Vercel
 
-- **Root Directory:** raíz del repositorio (no `frontend/`).
+- **Root Directory:** raíz del repositorio (no `frontend/`). Si apunta a
+  `frontend/`, Vercel ignora `vercel.json`, `api/[...path].ts` y las variables
+  de Wompi, y `/api/*` sigue saliendo por Render. El antiguo
+  `frontend/vercel.json` se eliminó para que ese error no pase inadvertido.
+  `node scripts/vercel-configurar.mjs --dry-run` revisa el estado y, con
+  `VERCEL_TOKEN`, corrige Root Directory y variables por API.
 - **Framework Preset:** Angular (se detecta por `vercel.json`).
 - **Build Command / Output Directory:** los toma `vercel.json`; no los cambies a
   mano. El build instala backend y frontend, genera Prisma, migra Neon y compila
@@ -185,25 +190,25 @@ disponible, por lo que `/api/health/ready` devolvió 503 como diseño).
 
 ## 7. Diagnóstico: `/api/*` devuelve `index.html` o `405`
 
-Si `GET /api/health` devuelve HTML y `POST /api/auth/registro` devuelve `405`,
-el fallback SPA (`/(.*) → /index.html`) está capturando la API. La solución es
-poner reglas **explícitas para `/api/*` antes del catch-all**, que es como
-funcionaba el despliegue anterior:
+Vercel resuelve el sistema de archivos antes que los rewrites, así que la
+function `api/[...path].ts` atiende `/api/*` sin necesidad de reglas explícitas.
+Si `GET /api/health` devuelve HTML, `POST /api/auth/registro` devuelve `405` o
+`/api/*` sigue mostrando `X-Render-Origin-Server`, revisa primero el **Root
+Directory** del proyecto: debe ser la raíz del repo. Con `frontend/`, Vercel
+nunca ve `vercel.json` ni la function.
 
-```json
-"rewrites": [
-  { "source": "/api", "destination": "https://inventario-backend-gsd7.onrender.com/api" },
-  { "source": "/api/:path*", "destination": "https://inventario-backend-gsd7.onrender.com/api/:path*" },
-  { "source": "/(.*)", "destination": "/index.html" }
-]
-```
+1. Confirma que existe `api/[...path].ts` y que el build lo incluyó.
+2. Revisa que `vercel.json` **no** tenga un rewrite de `/api` hacia un host
+   externo: eso desactivaría la function y volvería al proxy de Render.
+3. Comprueba que el último rewrite es el fallback SPA a `/index.html`.
 
-Los patrones con lookahead anónimo (`/((?!api/).*)`) no son válidos para el
-`path-to-regexp` de Vercel: se descartan y dejan el fallback SPA al descubierto.
-`scripts/vercel-build.mjs` comprueba el orden de las reglas antes de compilar.
+`scripts/vercel-build.mjs` valida esos tres puntos antes de compilar y aborta el
+build si falta la function o si `/api/*` apunta a un host externo. Los patrones
+con lookahead anónimo (`/((?!api/).*)`) no son válidos para el `path-to-regexp`
+de Vercel: se descartan y dejan el fallback SPA al descubierto.
 
-Después de corregirlo hay que **redesplegar**: un push a `main` no publica en
-Vercel si el proyecto no está conectado a Git. Confirma en el dashboard que el
+Después de corregirlo hay que **redesplegar**: un push a `main` solo publica en
+Vercel si el proyecto está conectado a Git. Confirma en el dashboard que el
 deploy corresponde al commit más reciente y ejecuta de nuevo la verificación.
 
 ### "El plan de prueba no está configurado"
@@ -218,8 +223,8 @@ Ahora:
 - `prisma/seed.ts` compila sin errores (`prisma validate` y el seed llegan a
   conectarse a la BD; localmente falla solo porque no hay PostgreSQL).
 - La migración `20261127190000_catalogo_planes` inserta/actualiza los tres
-  planes de forma idempotente durante `prisma migrate deploy`, que sí se ejecuta
-  en el arranque de Render y en el build de Vercel.
+  planes de forma idempotente durante `prisma migrate deploy`, que se ejecuta en
+  cada build de Vercel.
 - `scripts/vercel-build.mjs` ejecuta el seed en cada build, sin condicionarlo a
   las credenciales del superadmin (solo crea el superadmin si se pasan).
 
@@ -236,10 +241,10 @@ además las empresas ya creadas cuando el seed fallaba y dejaba los roles sin
 permisos. `/api/health/ready` reporta `catalogoPermisos: "ok"` cuando el
 catálogo está completo.
 
-El puente a Render se ha restaurado como medida provisional para que el alta
-de la prueba de 7 días vuelva a funcionar. Para completar la migración a la API
-NestJS en Vercel + Neon hay que cambiar el **Root Directory** del proyecto a la
-raíz del repositorio y desplegar con las variables de entorno de Neon (ver §2).
+La API corre en la function nativa de Vercel contra Neon. El **Root Directory**
+del proyecto debe ser la raíz del repositorio y las variables de §2 deben estar
+cargadas en Vercel; si faltan, `/api/health/ready` responderá `503` y la
+function devolverá el motivo de arranque sin exponer secretos.
 
 ## 8. Notas
 

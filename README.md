@@ -174,8 +174,13 @@ y usa **Neon PostgreSQL** como base de datos. La guía completa está en
   `DATABASE_URL_MIGRATIONS` (cadena directa), `JWT_SECRET`,
   `JWT_REFRESH_SECRET`, `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `NODE_ENV`
   y `CORS_ORIGINS` si conservas GitHub Pages.
-- Root Directory = raíz del repositorio. `frontend/vercel.json` solo aplica si
-  importas `frontend/` como proyecto independiente (en ese caso no incluye API).
+- Root Directory = raíz del repositorio. Si el proyecto apunta a `frontend/`,
+  Vercel ignora `vercel.json`, la function de la API y las variables de Wompi, y
+  `/api/*` vuelve a Render. Para evitar esa regresión se eliminó
+  `frontend/vercel.json`; no lo reintroduzcas.
+- `node scripts/vercel-configurar.mjs` (con `VERCEL_TOKEN`) deja el Root
+  Directory y las variables de entorno en su sitio vía API y sin imprimir
+  secretos. Admite `--dry-run`.
 - Verificación tras desplegar:
   `npm run verificar:despliegue -- --sin-render`.
 

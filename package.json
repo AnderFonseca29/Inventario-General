@@ -8,6 +8,7 @@
   },
   "scripts": {
     "vercel-build": "node scripts/vercel-build.mjs",
+    "configurar:vercel": "node scripts/vercel-configurar.mjs",
     "verificar:despliegue": "node scripts/verificar-despliegue.mjs"
   }
 }
