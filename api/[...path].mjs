@@ -2,10 +2,34 @@
  * Entrada HTTP de Vercel. Se usa UNA sola instancia de Nest por contenedor:
  * crearla en cada peticion agotaria el pool de Neon y dispararia los cold starts.
  *
- * ESM a propósito: el backend compilado es CJS y depende de paquetes ESM
- * (@nestjs/config v12). Cargarlo con import() desde ESM evita el ERR_REQUIRE_ESM
- * que ocurre cuando Vercel ejecuta la function como CJS.
+ * ESM a prop?sito: el backend compilado es CJS y depende de paquetes ESM
+ * (@nestjs/config v12). Cargarlo con import() no basta porque el bundle CJS
+ * hace require('@nestjs/config'); precargamos esos m?dulos ESM y los servimos
+ * desde el cache de require para evitar ERR_REQUIRE_ESM en Node 26.
  */
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { resolve as resolvePath } from 'node:path';
+
+const requireBackend = createRequire(new URL('../backend/package.json', import.meta.url));
+const Module = requireBackend('module');
+
+const precargar = ['@nestjs/config'];
+const esmCache = {};
+for (const nombre of precargar) {
+  // Resolvemos desde backend/ (donde est? instalado) y lo importamos como ESM.
+  const entry = requireBackend.resolve(nombre);
+  esmCache[nombre] = await import(pathToFileURL(entry).href);
+}
+
+const originalLoad = Module._load;
+Module._load = function patchedLoad(request, parent, isMain) {
+  if (Object.prototype.hasOwnProperty.call(esmCache, request)) {
+    return esmCache[request];
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+
 let aplicacion = null;
 
 function obtenerAplicacion() {
@@ -32,7 +56,7 @@ function responderError(res, error) {
   }
   const mensaje =
     error instanceof Error ? error.message : 'No se pudo iniciar la API';
-  // No exponemos la cadena de conexión ni llaves: solo el motivo de arranque.
+  // No exponemos la cadena de conexi?n ni llaves: solo el motivo de arranque.
   console.error(`[api] arranque fallido: ${mensaje}`);
   res.statusCode = 503;
   res.setHeader?.('Content-Type', 'application/json; charset=utf-8');
@@ -40,7 +64,7 @@ function responderError(res, error) {
   res.end?.(
     JSON.stringify({
       statusCode: 503,
-      message: 'La API no está disponible temporalmente',
+      message: 'La API no est? disponible temporalmente',
       error: 'SERVICE_UNAVAILABLE',
     }),
   );
