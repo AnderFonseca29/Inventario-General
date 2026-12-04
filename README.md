@@ -8,8 +8,8 @@ El proyecto es un **monorepo** con dos aplicaciones:
 
 | Carpeta     | Descripción                         | Stack                                            |
 | ----------- | ----------------------------------- | ------------------------------------------------ |
-| `backend/`  | API REST (nunca se accede a la BD desde el cliente) | NestJS 11 · PostgreSQL 18 · Prisma 6 · JWT · argon2 |
-| `frontend/` | Aplicación web SPA                  | Angular 22 (standalone + signals) · SCSS         |
+| `crud/`  | API REST (nunca se accede a la BD desde el cliente) | NestJS 11 · PostgreSQL 18 · Prisma 6 · JWT · argon2 |
+| `cliente/` | Aplicación web SPA                  | Angular 22 (standalone + signals) · SCSS         |
 
 ---
 
@@ -56,7 +56,7 @@ El proyecto es un **monorepo** con dos aplicaciones:
 ### 1. Backend
 
 ```bash
-cd backend
+cd crud
 npm install
 
 # Configura las variables de entorno
@@ -73,12 +73,12 @@ npm run start:dev         # http://localhost:3001/api
 ### 2. Frontend
 
 ```bash
-cd frontend
+cd cliente
 npm install
 npm start                 # http://localhost:4200
 ```
 
-La URL de la API se configura en `frontend/src/environments/environment.ts`.
+La URL de la API se configura en `cliente/src/environments/environment.ts`.
 
 > **Credenciales de desarrollo** (creadas por el seed del backend): revisa el
 > `subject`/`email` del superadmin en `backend/prisma/seed.ts`. Cámbialas siempre
@@ -88,7 +88,7 @@ La URL de la API se configura en `frontend/src/environments/environment.ts`.
 
 ## Variables de entorno (backend)
 
-Definidas en `backend/.env` (no se versiona — ver `backend/.env.example`):
+Definidas en `crud/.env` (no se versiona — ver `crud/.env.example`):
 
 | Variable                | Descripción                                          |
 | ----------------------- | ---------------------------------------------------- |
@@ -105,7 +105,7 @@ Definidas en `backend/.env` (no se versiona — ver `backend/.env.example`):
 
 ## Scripts útiles
 
-### Backend (`backend/`)
+### Backend (`crud/`)
 
 | Script                  | Acción                                        |
 | ----------------------- | --------------------------------------------- |
@@ -116,7 +116,7 @@ Definidas en `backend/.env` (no se versiona — ver `backend/.env.example`):
 | `npm test`              | Tests unitarios (Jest)                        |
 | `npm run prisma:generate` / `prisma:migrate` / `prisma:deploy` / `prisma:seed` | Prisma |
 
-### Frontend (`frontend/`)
+### Frontend (`cliente/`)
 
 | Script          | Acción                                        |
 | --------------- | --------------------------------------------- |
@@ -127,6 +127,12 @@ Definidas en `backend/.env` (no se versiona — ver `backend/.env.example`):
 ---
 
 ## Estructura
+
+- `cliente/`: frontend Angular.
+- `mid/`: capa intermedia (function Vercel) que conecta cliente con CRUD.
+- `crud/`: API NestJS + Prisma (base de datos).
+
+## Estructura (detalle)
 
 ```
 Inventario-General/
@@ -174,7 +180,7 @@ y usa **Neon PostgreSQL** como base de datos. La guía completa está en
   `DATABASE_URL_MIGRATIONS` (cadena directa), `JWT_SECRET`,
   `JWT_REFRESH_SECRET`, `JWT_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, `NODE_ENV`
   y `CORS_ORIGINS` si conservas GitHub Pages.
-- Root Directory = raíz del repositorio. Si el proyecto apunta a `frontend/`,
+- Root Directory = raíz del repositorio. Si el proyecto apunta a `cliente/`,
   Vercel ignora `vercel.json`, la function de la API y las variables de Wompi, y
   `/api/*` vuelve a Render. Para evitar esa regresión se eliminó
   `frontend/vercel.json`; no lo reintroduzcas.
@@ -190,7 +196,7 @@ El workflow `.github/workflows/deploy-pages.yml` publica la SPA en
 **https://anderfonseca29.github.io/Inventario-General/**. Requiere configurar
 *Settings → Pages → Build and deployment → Source: GitHub Actions*.
 
-Pages no puede hacer de proxy: `frontend/src/environments/environment.pages.ts`
+Pages no puede hacer de proxy: `cliente/src/environments/environment.pages.ts`
 apunta a la API pública de Vercel. Por eso las cookies son de terceros y
 Safari/Firefox pueden bloquearlas. Para producción prefiere el frontend de
 Vercel, donde `/api` es same-origin.
@@ -205,7 +211,7 @@ nuevo `vercel.json` y vuelve a verificar.
 ### Alternativas de hosting estático
 
 ```bash
-cd frontend
+cd cliente
 npm run build           # salida en dist/frontend/browser
 ```
 

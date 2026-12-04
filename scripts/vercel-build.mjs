@@ -4,7 +4,7 @@
  * - Instala y compila la API NestJS.
  * - Genera el cliente Prisma con los binarios de Linux (runtime de Vercel).
  * - Aplica las migraciones a Neon antes de publicar la funcion.
- * - Compila el frontend Angular.
+ * - Compila el cliente Angular.
  *
  * `DATABASE_URL_MIGRATIONS` permite usar la cadena DIRECTA de Neon para DDL
  * mientras la API usa la cadena pooler en `DATABASE_URL`.
@@ -15,11 +15,11 @@ import { resolve } from 'node:path';
 import { hostDe, urlDirectaNeon } from './neon-url.mjs';
 
 const raiz = resolve(import.meta.dirname, '..');
-const backend = resolve(raiz, 'backend');
-const frontend = resolve(raiz, 'frontend');
+const crud = resolve(raiz, 'crud');
+const cliente = resolve(raiz, 'cliente');
 
 /**
- * La API es una function nativa de Vercel (`api/[...path].ts`). Vercel resuelve
+ * El MID es una function nativa de Vercel (`api/[...path].mjs` -> `mid/handler.mjs`). Vercel resuelve
  * el sistema de archivos antes que los rewrites, así que el fallback SPA no la
  * tapa. Lo que no se permite es volver a proxyar `/api/*` a otro host (Render):
  * eso desactivaba la function, añadía un salto de red y las llaves de Wompi
@@ -43,7 +43,7 @@ function validarRewrites() {
   );
   if (externos.length > 0) {
     throw new Error(
-      'vercel.json: /api/* no debe apuntar a un host externo; usa la function api/[...path].mjs',
+      'vercel.json: /api/* no debe apuntar a un host externo; usa la function mid/[...path].mjs',
     );
   }
 
@@ -54,8 +54,8 @@ function validarRewrites() {
     throw new Error('vercel.json: el fallback SPA captura /api/*; excluye "api" en el source del rewrite.');
   }
 
-  if (!existsSync(resolve(raiz, 'api', '[...path].mjs')) && !existsSync(resolve(raiz, 'api', '[...path].ts'))) {
-    throw new Error('Falta la function api/[...path].mjs que sirve /api/*');
+  if (!existsSync(resolve(raiz, 'api', '[...path].mjs')) || !existsSync(resolve(raiz, 'mid', 'handler.mjs'))) {
+    throw new Error('Falta el entrypoint api/[...path].mjs o mid/handler.mjs para /api/*');
   }
 }
 
@@ -111,12 +111,12 @@ function liberarLockMigraciones(entorno) {
     ).then(r => { console.log(JSON.stringify(r)); return p.$disconnect(); })
      .catch(e => { console.error(e.message); return p.$disconnect().finally(() => process.exit(1)); });
   `;
-  const r = resultadoDe(bin('node'), ['-e', script], backend, entorno);
+  const r = resultadoDe(bin('node'), ['-e', script], crud, entorno);
   if (r.salida.trim()) console.log(`lock migraciones: ${r.salida.trim()}`);
 }
 
 function migracionesAlDia(entorno) {
-  const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'status'], backend, entorno);
+  const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'status'], crud, entorno);
   const salida = r.salida.toLowerCase();
   return salida.includes('database schema is up to date') || salida.includes('no pending migrations');
 }
@@ -129,8 +129,8 @@ function migracionesAlDia(entorno) {
  */
 function ejecutarMigraciones(entorno, { intentos = 8, esperaMs = 15_000 } = {}) {
   for (let intento = 1; intento <= intentos; intento += 1) {
-    console.log(`\n==> npx prisma migrate deploy  [${backend}] (intento ${intento}/${intentos})`);
-    const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'deploy'], backend, entorno);
+    console.log(`\n==> npx prisma migrate deploy  [${crud}] (intento ${intento}/${intentos})`);
+    const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'deploy'], crud, entorno);
     if (r.salida.trim()) console.log(r.salida.trimEnd());
     if (r.error) throw r.error;
     if (r.ok) return;
@@ -168,8 +168,8 @@ if (process.env.DATABASE_URL && !process.env.DATABASE_URL_MIGRATIONS) {
 
 // `--include=dev` evita que un NODE_ENV=production del build omita Prisma CLI,
 // TypeScript y Angular CLI (necesarios para compilar y migrar).
-ejecutar(bin('npm'), ['ci', '--include=dev'], backend);
-ejecutar(bin('npx'), ['prisma', 'generate'], backend);
+ejecutar(bin('npm'), ['ci', '--include=dev'], crud);
+ejecutar(bin('npx'), ['prisma', 'generate'], crud);
 
 if (urlMigraciones) {
   const entornoMigracion = { ...process.env, DATABASE_URL: urlMigraciones };
@@ -179,19 +179,19 @@ if (urlMigraciones) {
   // para el alta de la prueba) y solo crea el superadmin si se indican
   // credenciales. NO condicionarlo a esas credenciales: sin planes el registro
   // falla con "El plan de prueba no está configurado".
-  ejecutar(bin('npx'), ['prisma', 'db', 'seed'], backend, entornoMigracion);
+  ejecutar(bin('npx'), ['prisma', 'db', 'seed'], crud, entornoMigracion);
 } else {
   console.warn(
     'DATABASE_URL no definida: se omiten migraciones y seed. La API no funcionará hasta configurarla.',
   );
 }
 
-ejecutar(bin('npm'), ['run', 'build'], backend);
-ejecutar(bin('npm'), ['ci', '--include=dev'], frontend);
+ejecutar(bin('npm'), ['run', 'build'], crud);
+ejecutar(bin('npm'), ['ci', '--include=dev'], cliente);
 ejecutar(
   bin('npm'),
   ['run', 'build', '--', '--configuration', 'production'],
-  frontend,
+  cliente,
 );
 
 console.log('\nBuild de Vercel terminado correctamente.');

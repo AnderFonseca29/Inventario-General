@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "strict": false,
     "noEmit": true,
-    "typeRoots": ["./backend/node_modules/@types"]
+    "typeRoots": ["./crud/node_modules/@types"]
   },
-  "include": ["api/**/*.ts"]
+  "include": ["api/**/*.ts", "mid/**/*.mjs", "mid/**/*.ts"]
 }

@@ -2,7 +2,7 @@
   "name": "inventario-general",
   "version": "1.0.0",
   "private": true,
-  "description": "Monorepo: frontend Angular + API NestJS desplegados en Vercel con PostgreSQL en Neon",
+  "description": "Monorepo: cliente (Angular) + mid (API Vercel) + crud (NestJS/Prisma) desplegados en Vercel con PostgreSQL en Neon",
   "engines": {
     "node": ">=22"
   },

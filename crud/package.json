@@ -1,7 +1,7 @@
 {
-  "name": "backend",
+  "name": "crud",
   "version": "0.0.1",
-  "description": "",
+  "description": "CRUD/API NestJS + Prisma (capa de datos)",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

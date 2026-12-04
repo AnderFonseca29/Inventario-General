@@ -2,13 +2,13 @@
 # 1) Sube este repositorio a GitHub y crea un "Blueprint" en Render apuntando a el.
 # 2) Render crea la base de datos y el servicio web, e inyecta DATABASE_URL.
 # 3) Copia la URL publica del servicio y usala en
-#    frontend/src/environments/environment.prod.ts (apiUrl) y en CORS_ORIGINS.
+#    cliente/src/environments/environment.prod.ts (apiUrl) y en CORS_ORIGINS.
 services:
   - type: web
     name: inventario-backend
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerfilePath: ./crud/Dockerfile
+    dockerContext: ./crud
     plan: free
     region: ohio
     autoDeploy: true

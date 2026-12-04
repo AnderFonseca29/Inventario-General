@@ -30,9 +30,9 @@ if (!token) {
 const equipoBuscado = process.env.VERCEL_TEAM_SLUG ?? 'stockora';
 const proyectoBuscado = process.env.VERCEL_PROJECT_NAME ?? 'inventario-general';
 
-/** Lee `backend/.env` sin dependencias ni volcado de valores. */
+/** Lee `crud/.env` sin dependencias ni volcado de valores. */
 function leerEnvLocal() {
-  const texto = readFileSync(resolve(raiz, 'backend', '.env'), 'utf8');
+  const texto = readFileSync(resolve(raiz, 'crud', '.env'), 'utf8');
   const mapa = {};
   for (const linea of texto.split(/\r?\n/)) {
     const limpia = linea.trim();
@@ -89,7 +89,7 @@ function variablesDeseadas(env) {
   const obligatorias = ['DATABASE_URL', 'JWT_SECRET', 'JWT_REFRESH_SECRET'];
   const faltan = obligatorias.filter((clave) => !env[clave]);
   if (faltan.length > 0) {
-    throw new Error(`backend/.env no tiene: ${faltan.join(', ')}`);
+    throw new Error(`crud/.env no tiene: ${faltan.join(', ')}`);
   }
 
   const variables = {
@@ -117,7 +117,7 @@ function variablesDeseadas(env) {
     .filter(([, valor]) => !valor)
     .map(([clave]) => clave);
   if (sinValor.length > 0) {
-    throw new Error(`Variables sin valor en backend/.env: ${sinValor.join(', ')}`);
+    throw new Error(`Variables sin valor en crud/.env: ${sinValor.join(', ')}`);
   }
   return variables;
 }
