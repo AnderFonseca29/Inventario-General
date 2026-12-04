@@ -5,7 +5,7 @@
   "outputDirectory": "frontend/dist/frontend/browser",
   "installCommand": "echo skip",
   "functions": {
-    "api/[...path].ts": {
+    "api/[...path].mjs": {
       "maxDuration": 30,
       "memory": 1024
     }

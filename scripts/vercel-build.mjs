@@ -43,12 +43,19 @@ function validarRewrites() {
   );
   if (externos.length > 0) {
     throw new Error(
-      'vercel.json: /api/* no debe apuntar a un host externo; usa la function api/[...path].ts',
+      'vercel.json: /api/* no debe apuntar a un host externo; usa la function api/[...path].mjs',
     );
   }
 
-  if (!existsSync(resolve(raiz, 'api', '[...path].ts'))) {
-    throw new Error('Falta la function api/[...path].ts que sirve /api/*');
+  // El fallback SPA debe excluir /api o la function nunca recibir? peticiones.
+  const spa = rewrites[indiceSpa];
+  const fuenteSpa = String(spa.source ?? '');
+  if (!fuenteSpa.includes('api')) {
+    throw new Error('vercel.json: el fallback SPA captura /api/*; excluye "api" en el source del rewrite.');
+  }
+
+  if (!existsSync(resolve(raiz, 'api', '[...path].mjs')) && !existsSync(resolve(raiz, 'api', '[...path].ts'))) {
+    throw new Error('Falta la function api/[...path].mjs que sirve /api/*');
   }
 }
 

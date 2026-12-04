@@ -1,45 +1,22 @@
-// Se importa el JS compilado por `nest build`, no el .ts: esbuild no emite
-// `emitDecoratorMetadata` y la inyección de dependencias de Nest se rompería.
-import { crearAplicacion } from '../backend/dist/serverless/app-factory';
-
 /**
  * Entrada HTTP de Vercel. Se usa UNA sola instancia de Nest por contenedor:
  * crearla en cada peticion agotaria el pool de Neon y dispararia los cold starts.
+ *
+ * ESM a propósito: el backend compilado es CJS y depende de paquetes ESM
+ * (@nestjs/config v12). Cargarlo con import() desde ESM evita el ERR_REQUIRE_ESM
+ * que ocurre cuando Vercel ejecuta la function como CJS.
  */
-type Aplicacion = Awaited<ReturnType<typeof crearAplicacion>>;
+let aplicacion = null;
 
-type Peticion = {
-  url?: string;
-  originalUrl?: string;
-  method?: string;
-  [clave: string]: unknown;
-};
-
-type Respuesta = {
-  once?: (evento: string, callback: () => void) => void;
-  statusCode?: number;
-  setHeader?: (nombre: string, valor: string) => void;
-  end?: (cuerpo?: string) => void;
-  headersSent?: boolean;
-  [clave: string]: unknown;
-};
-
-type ExpressApp = (
-  req: Peticion,
-  res: Respuesta,
-  next: (error?: unknown) => void,
-) => void;
-
-let aplicacion: Promise<Aplicacion> | null = null;
-
-function obtenerAplicacion(): Promise<Aplicacion> {
+function obtenerAplicacion() {
   if (!aplicacion) {
-    aplicacion = crearAplicacion({ shutdownHooks: false })
-      .then(async (app) => {
+    aplicacion = import('../backend/dist/serverless/app-factory.js')
+      .then(async ({ crearAplicacion }) => {
+        const app = await crearAplicacion({ shutdownHooks: false });
         await app.init();
         return app;
       })
-      .catch((error: unknown) => {
+      .catch((error) => {
         // No cachear un arranque fallido: la siguiente invocacion debe poder
         // reintentar cuando Neon vuelva o se corrija una variable de entorno.
         aplicacion = null;
@@ -49,7 +26,7 @@ function obtenerAplicacion(): Promise<Aplicacion> {
   return aplicacion;
 }
 
-function responderError(res: Respuesta, error: unknown): void {
+function responderError(res, error) {
   if (res.headersSent || typeof res.end !== 'function') {
     throw error;
   }
@@ -69,10 +46,10 @@ function responderError(res: Respuesta, error: unknown): void {
   );
 }
 
-export default async function handler(req: Peticion, res: Respuesta): Promise<void> {
+export default async function handler(req, res) {
   res.setHeader?.('Cache-Control', 'no-store');
 
-  let app: Aplicacion;
+  let app;
   try {
     app = await obtenerAplicacion();
   } catch (error) {
@@ -89,11 +66,11 @@ export default async function handler(req: Peticion, res: Respuesta): Promise<vo
     req.originalUrl = req.url;
   }
 
-  const expressApp = app.getHttpAdapter().getInstance() as ExpressApp;
+  const expressApp = app.getHttpAdapter().getInstance();
 
-  await new Promise<void>((resolve, reject) => {
+  await new Promise((resolve, reject) => {
     let terminado = false;
-    const finalizar = (error?: unknown): void => {
+    const finalizar = (error) => {
       if (terminado) return;
       terminado = true;
       if (error) reject(error);
