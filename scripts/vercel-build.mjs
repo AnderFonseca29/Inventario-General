@@ -77,31 +77,75 @@ function dormir(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+function resultadoDe(comando, argumentos, cwd, entorno = process.env) {
+  const linea = [comando, ...argumentos].join(' ');
+  const resultado = spawnSync(comando, argumentos, {
+    cwd,
+    env: entorno,
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
+  const salida = `${resultado.stdout ?? ''}\n${resultado.stderr ?? ''}`;
+  return { ok: !resultado.error && resultado.status === 0, salida, linea, error: resultado.error };
+}
+
+function liberarLockMigraciones(entorno) {
+  // Si otra instancia (p. ej. Render arrancando) dejó una sesión idle con el
+  // advisory lock de Prisma migrate (72707369), el build de Vercel se queda
+  // esperando hasta agotar el timeout. Solo se termina la sesión si está idle:
+  // nunca una migración activa.
+  const script = `
+    const { PrismaClient } = require('@prisma/client');
+    const p = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
+    p.$queryRawUnsafe(
+      "SELECT pid, pg_terminate_backend(pid) AS terminado FROM pg_locks " +
+      "JOIN pg_stat_activity USING (pid) " +
+      "WHERE locktype='advisory' AND objid=72707369 AND pid <> pg_backend_pid() AND state='idle'"
+    ).then(r => { console.log(JSON.stringify(r)); return p.$disconnect(); })
+     .catch(e => { console.error(e.message); return p.$disconnect().finally(() => process.exit(1)); });
+  `;
+  const r = resultadoDe(bin('node'), ['-e', script], backend, entorno);
+  if (r.salida.trim()) console.log(`lock migraciones: ${r.salida.trim()}`);
+}
+
+function migracionesAlDia(entorno) {
+  const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'status'], backend, entorno);
+  const salida = r.salida.toLowerCase();
+  return salida.includes('database schema is up to date') || salida.includes('no pending migrations');
+}
+
 /**
  * `prisma migrate deploy` toma un advisory lock de 10 s. Mientras Render siga
  * vivo, su arranque ejecuta la misma migración contra Neon y puede ganarle la
- * carrera al build de Vercel (P1002). Reintentar es suficiente y evita que un
- * deploy sano falle por esa colisión transitoria.
+ * carrera al build de Vercel (P1002). Reintenta, libera locks huérfanos idle y,
+ * si otro deploy ya aplicó todo, continúa en vez de tumbar el build.
  */
-function ejecutarConReintentos(
-  comando,
-  argumentos,
-  cwd,
-  entorno,
-  { intentos = 6, esperaMs = 15_000 } = {},
-) {
+function ejecutarMigraciones(entorno, { intentos = 8, esperaMs = 15_000 } = {}) {
   for (let intento = 1; intento <= intentos; intento += 1) {
-    try {
-      ejecutar(comando, argumentos, cwd, entorno);
-      return;
-    } catch (error) {
-      if (intento === intentos) throw error;
-      console.warn(
-        `\nIntento ${intento}/${intentos} falló. Reintentando en ${esperaMs / 1000}s ` +
-          '(otra instancia puede tener el lock de migraciones de Neon).',
-      );
-      dormir(esperaMs);
+    console.log(`\n==> npx prisma migrate deploy  [${backend}] (intento ${intento}/${intentos})`);
+    const r = resultadoDe(bin('npx'), ['prisma', 'migrate', 'deploy'], backend, entorno);
+    if (r.salida.trim()) console.log(r.salida.trimEnd());
+    if (r.error) throw r.error;
+    if (r.ok) return;
+
+    const esLock =
+      r.salida.includes('P1002') ||
+      r.salida.includes('advisory lock') ||
+      r.salida.includes('pg_advisory_lock');
+
+    if (esLock) {
+      liberarLockMigraciones(entorno);
+      if (migracionesAlDia(entorno)) {
+        console.log('Las migraciones ya están aplicadas por otra instancia; continúo.');
+        return;
+      }
     }
+
+    if (intento === intentos) {
+      throw new Error(`Falló: npx prisma migrate deploy (código ${r.ok ? 0 : 1})`);
+    }
+    console.warn(`\nReintentando en ${esperaMs / 1000}s (otra instancia puede tener el lock de Neon).`);
+    dormir(esperaMs);
   }
 }
 
@@ -121,25 +165,14 @@ ejecutar(bin('npm'), ['ci', '--include=dev'], backend);
 ejecutar(bin('npx'), ['prisma', 'generate'], backend);
 
 if (urlMigraciones) {
-  ejecutarConReintentos(bin('npx'), ['prisma', 'migrate', 'deploy'], backend, {
-    ...process.env,
-    DATABASE_URL: urlMigraciones,
-  });
+  const entornoMigracion = { ...process.env, DATABASE_URL: urlMigraciones };
+  ejecutarMigraciones(entornoMigracion);
 
   // El seed es idempotente: siempre sincroniza permisos y planes (necesarios
   // para el alta de la prueba) y solo crea el superadmin si se indican
   // credenciales. NO condicionarlo a esas credenciales: sin planes el registro
   // falla con "El plan de prueba no está configurado".
-  ejecutarConReintentos(
-    bin('npx'),
-    ['prisma', 'db', 'seed'],
-    backend,
-    {
-      ...process.env,
-      DATABASE_URL: urlMigraciones,
-    },
-    { intentos: 3, esperaMs: 10_000 },
-  );
+  ejecutar(bin('npx'), ['prisma', 'db', 'seed'], backend, entornoMigracion);
 } else {
   console.warn(
     'DATABASE_URL no definida: se omiten migraciones y seed. La API no funcionará hasta configurarla.',
