@@ -2,24 +2,68 @@
  * Entrada HTTP de Vercel. Se usa UNA sola instancia de Nest por contenedor:
  * crearla en cada peticion agotaria el pool de Neon y dispararia los cold starts.
  *
- * ESM a prop?sito: el backend compilado es CJS y depende de paquetes ESM
- * (@nestjs/config v12). Cargarlo con import() no basta porque el bundle CJS
- * hace require('@nestjs/config'); precargamos esos m?dulos ESM y los servimos
- * desde el cache de require para evitar ERR_REQUIRE_ESM en Node 26.
+ * ESM a prop?sito: el backend compilado es CJS y depende de paquetes Nest v11/v12
+ * que son ESM-only. Cargar el bundle con import() no basta porque el CJS hace
+ * require('@nestjs/...'); precargamos esos m?dulos ESM y los servimos desde
+ * Module._load para evitar ERR_REQUIRE_ESM en Node 26.
  */
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { resolve as resolvePath } from 'node:path';
+import fs from 'node:fs';
 
 const requireBackend = createRequire(new URL('../backend/package.json', import.meta.url));
 const Module = requireBackend('module');
 
-const precargar = ['@nestjs/config'];
+function esEsmPackage(nombre) {
+  try {
+    const pkgPath = requireBackend.resolve(`${nombre}/package.json`);
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (pkg.type === 'module') return true;
+    const dot = pkg.exports?.['.'];
+    if (dot && typeof dot === 'object' && dot.import && !dot.require) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function precargarNestEsm() {
+  const pkg = JSON.parse(
+    fs.readFileSync(new URL('../backend/package.json', import.meta.url), 'utf8'),
+  );
+  const nombres = Object.keys(pkg.dependencies || {}).filter((n) =>
+    n.startsWith('@nestjs/'),
+  );
+  // Fallback por si el package.json no trae alguna dependencia transitiva cr?tica.
+  for (const extra of ['@nestjs/config', '@nestjs/jwt', '@nestjs/passport']) {
+    if (!nombres.includes(extra)) nombres.push(extra);
+  }
+
+  const esmCache = {};
+  for (const nombre of nombres) {
+    if (!esEsmPackage(nombre)) continue;
+    try {
+      const entry = requireBackend.resolve(nombre);
+      // Nota: top-level await en m?dulo ESM.
+      esmCache[nombre] = null;
+      esmCache.__entries ??= [];
+      esmCache.__entries.push([nombre, entry]);
+    } catch {
+      // no instalado / no resoluble: ignorar
+    }
+  }
+  return esmCache.__entries ?? [];
+}
+
+const entradasEsm = precargarNestEsm();
 const esmCache = {};
-for (const nombre of precargar) {
-  // Resolvemos desde backend/ (donde est? instalado) y lo importamos como ESM.
-  const entry = requireBackend.resolve(nombre);
-  esmCache[nombre] = await import(pathToFileURL(entry).href);
+for (const [nombre, entry] of entradasEsm) {
+  try {
+    esmCache[nombre] = await import(pathToFileURL(entry).href);
+  } catch {
+    // Si falla la importaci?n ESM, no lo inyectamos: el require original dar?
+    // el error real y no enmascaramos problemas.
+  }
 }
 
 const originalLoad = Module._load;
