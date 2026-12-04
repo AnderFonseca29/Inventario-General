@@ -1,6 +1,7 @@
 import {
   Component,
   ElementRef,
+  HostListener,
   computed,
   effect,
   inject,
@@ -30,6 +31,8 @@ export class AceptacionLegalComponent {
   private readonly auth = inject(AuthService);
   private readonly checkRef =
     viewChild<ElementRef<HTMLInputElement>>('checkAceptacion');
+  private readonly modalRef =
+    viewChild<ElementRef<HTMLElement>>('modalLegal');
 
   readonly pendientes = signal<DocumentoLegalPendiente[]>([]);
   readonly version = signal('');
@@ -70,6 +73,44 @@ export class AceptacionLegalComponent {
         document.body.style.overflow = anterior;
       });
     });
+  }
+
+  /**
+   * Mantiene el foco dentro del modal mientras esta abierto. El modal es
+   * bloqueante y `aria-modal="true"`, asi que Tab y Shift+Tab no deben llevar
+   * el foco a la aplicacion que queda detras.
+   */
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.visible() || event.key !== 'Tab') return;
+
+    const modal = this.modalRef()?.nativeElement;
+    if (!modal) return;
+
+    const focusables = Array.from(
+      modal.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (focusables.length === 0) return;
+
+    const primero = focusables[0];
+    const ultimo = focusables[focusables.length - 1];
+    const activo = document.activeElement;
+
+    if (!modal.contains(activo)) {
+      event.preventDefault();
+      primero.focus();
+      return;
+    }
+
+    if (event.shiftKey && activo === primero) {
+      event.preventDefault();
+      ultimo.focus();
+    } else if (!event.shiftKey && activo === ultimo) {
+      event.preventDefault();
+      primero.focus();
+    }
   }
 
   aceptar(): void {

@@ -145,27 +145,24 @@ export class ModulosController {
     user: AuthenticatedUser,
     empresaIdQuery?: string,
   ): string | null {
-    if (user.esSuperAdmin) {
-      return empresaIdQuery ?? null;
-    }
-    return user.empresaId ?? null;
+    return user.empresaId ?? empresaIdQuery ?? null;
   }
 
   private resolverEmpresaRequerida(
     user: AuthenticatedUser,
     empresaIdQuery?: string,
   ): string {
+    // EmpresaContextoGuard resuelve el empresaId del superadministrador desde
+    // la query y lo deja en user.empresaId; ademas elimina la query para que
+    // no interfiera con los DTO. Por eso se consulta primero al usuario.
+    const empresaId = user.empresaId ?? empresaIdQuery;
+    if (empresaId) return empresaId;
+
     if (user.esSuperAdmin) {
-      if (!empresaIdQuery) {
-        throw new BadRequestException(
-          'Debe indicar la empresa (empresaId) como propietario de plataforma',
-        );
-      }
-      return empresaIdQuery;
+      throw new BadRequestException(
+        'Debe indicar la empresa (empresaId) como propietario de plataforma',
+      );
     }
-    if (!user.empresaId) {
-      throw new ForbiddenException('El usuario no tiene una empresa asignada');
-    }
-    return user.empresaId;
+    throw new ForbiddenException('El usuario no tiene una empresa asignada');
   }
 }

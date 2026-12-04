@@ -1,4 +1,4 @@
-# Evidencia de despliegue de seguridad — 2 a 4 de noviembre de 2026
+# Evidencia de despliegue de seguridad — 2 a 5 de noviembre de 2026
 
 > **Evidencia técnica, no certificación legal.**
 > Repositorio: `AnderFonseca29/Inventario-General`
@@ -6,8 +6,8 @@
 > Commit del proxy same-origin: `1954ddc61e86b329f898c224903fe6f4792c0100`
 > Commit funcional del fix de refresco concurrente: `594e55a336bfffc7379dc119ec10bdf35e46b47d`
 > Commit de corrección de lint de la prueba: `d3c9fd4c9b9dba468436724b23c05a47b2cbe1d5`
-> Fecha de la verificación: 2, 3 y 4 de noviembre de 2026 (UTC)
-> Alcance: cookies httpOnly, CSRF, CORS, proxy `/api`, rutas públicas, pruebas de humo no destructivas en producción y E2E local con base desechable.
+> Fecha de la verificación: 2, 3, 4 y 5 de noviembre de 2026 (UTC)
+> Alcance: cookies httpOnly, CSRF, CORS, proxy `/api`, rutas públicas, pruebas de humo no destructivas en producción, E2E local con base desechable, navegador real, backup/restore local y sesión cross-origin.
 
 ## 1. Versiones desplegadas
 
@@ -151,10 +151,97 @@ Repetición total del 2026-11-04 UTC:
 - Producción: CI `41762011747` en `success` para `cc1a95c`; health y `health/ready` `200` directo y por Vercel; raíces de Vercel y Pages `200`; `/me` y refresh sin cookie `401`; logout `403/200`; cookies `HttpOnly; Secure; SameSite=None`; login inválido `401`; preflight CORS `204` con credenciales; cabeceras `X-Content-Type-Options` y `X-Frame-Options`.
 - Navegador: Vercel y Pages renderizan la landing e inician sesión; el login inválido muestra “Correo o contraseña incorrectos” en ambos frontends. En Pages la petición va directo a Render y el preflight CORS responde correctamente.
 
-## 6. Limitaciones y riesgos abiertos
+## 6. Verificación del 5 de noviembre de 2026
+
+### 6.1 Navegador real y modal legal
+
+El backend se levantó en `localhost:3001` con `NODE_ENV=test`, `COOKIE_SECURE=false`, `EMAIL_ENABLED=false`, `TURNSTILE_ENABLED=false` y la base desechable `inventario_e2e_20261103_220220`. El frontend se levantó en `localhost:4200`. Se inició sesión con el administrador ficticio `admin.e2e@example.invalid` y se borraron sus aceptaciones legales para forzar el modal.
+
+| Prueba | Resultado |
+|---|---|
+| Modal a 320×568 | El diálogo midió 296×544 px y quedó dentro del viewport. `scrollHeight` 663 px contra `clientHeight` 544 px: el contenido tiene scroll interno y el botón “Aceptar y continuar” quedó visible en el primer scroll. Sin desborde horizontal (`scrollWidth` = 320). |
+| Modal a 360 px | Configurado a 360 px (viewport efectivo 355 px por el borde del iframe). El diálogo midió 331.2×593.2 px, sin desborde horizontal (`scrollWidth` = 355) y con los dos botones a 299.2 px de ancho. |
+| Foco y teclado | El foco inicial quedó en el checkbox; Tab y Shift+Tab permanecieron dentro del modal; Escape no lo cerró; el fondo quedó bloqueado con `document.body.style.overflow = 'hidden'`. |
+| Aceptación a 320×568 | Se marcó el checkbox y se pulsó “Aceptar y continuar”. El modal desapareció, `body.overflow` se restauró y PostgreSQL registró 3 filas `PRIMER_LOGIN` (Términos, Privacidad y Uso Aceptable) para el administrador. |
+
+La geometría y el scroll se midieron con `getBoundingClientRect()`, `clientWidth/clientHeight`, `scrollWidth/scrollHeight` y `window.innerWidth/innerHeight`; no se usó solo una captura visual.
+
+### 6.2 Banner de cookies y almacenamiento
+
+| Prueba | Resultado |
+|---|---|
+| `/app/dashboard` con sesión válida | Banner ausente. `document.cookie` vacío; `localStorage` solo contenía `inv_user` e `inv_cookie_id`, sin access ni refresh token. |
+| `/legal/cookies` con la misma sesión | Banner visible, lo que confirma que la exclusión es por ruta privada y no por falta de consentimiento. |
+| Cookies de autenticación | `HttpOnly`; no accesibles desde JavaScript. El refresh concurrente en dos pestañas reales devolvió `200/200` y `/api/auth/me` posterior `200/200`. |
+
+### 6.3 Superadmin y módulos
+
+Con una sesión real de `superadmin.e2e@example.invalid` en la base desechable:
+
+| Prueba | Resultado |
+|---|---|
+| Login de superadmin | `200`; `esSuperAdmin: true`, `empresaId: null`. |
+| `/empresas` listar, crear, ver y cambiar estado | `200` / `201`; la empresa creada quedó `ACTIVA` y se pudo suspender y reactivar. |
+| `/derechos` listar, ver y responder | `200`; la solicitud pública apareció en el listado y se cerró con respuesta. |
+| Radicación y consulta pública | `201` / `200`; radicado `DER-AAAAMMDD-XXXXXXXX`. |
+| Administrador de empresa contra `/empresas` y `/derechos` | `403`. |
+| Sin sesión contra `/empresas` | `401`. |
+| `GET /modulos?empresaId=<id>` con superadmin | `200` y 7 módulos. |
+| `GET /modulos/gestion?empresaId=<id>` con superadmin | `200`; el guard consume la query y deja la empresa en `user.empresaId`. |
+| `GET /modulos/gestion` con superadmin y sin query | `400`, como se esperaba. |
+| `GET /modulos/gestion` con administrador de empresa | `200` con los módulos de su propia empresa. |
+
+El ajuste quedó en `backend/src/modulos/modulos.controller.ts`: `resolverEmpresaRequerida` consulta primero `user.empresaId` (resuelto por `EmpresaContextoGuard`) y luego la query. Antes, el superadmin recibía `400` en `/modulos/gestion?empresaId=…` porque la query ya había sido eliminada por el guard. La comprobación manual se repitió el 2026-11-05 después de reiniciar el backend.
+
+### 6.4 Sesión cross-origin local
+
+Se abrió el frontend en `http://127.0.0.1:4200` contra la API en `http://localhost:3001/api` para simular un frontend cross-origin:
+
+| Prueba | Resultado |
+|---|---|
+| Preflight CORS desde `http://127.0.0.1:4200` | `204` con `Access-Control-Allow-Origin` exacto y credenciales. |
+| `POST /api/auth/login` | `200` y `Set-Cookie` (valor redactado en la captura de red). |
+| `GET /api/auth/me` inmediato | `401`; la petición salió con `sec-fetch-site: cross-site` y sin cookies. |
+| `POST /api/auth/refresh` | `401`; tampoco envió la cookie de refresco. |
+| Mensaje de la interfaz | “No se pudo mantener la sesión. Habilita las cookies del navegador e intenta de nuevo.” |
+
+La causa es la política local `SameSite=Lax` (`COOKIE_SECURE=false`): `127.0.0.1` y `localhost` son sitios distintos y el navegador no adjunta la cookie en la petición cross-site. No es un fallo del guard ni del CORS. La arquitectura válida es same-origin (Vercel con `/api`) o HTTPS con `SameSite=None; Secure`. Pages sigue siendo cross-origin y conserva ese riesgo.
+
+Safari no está disponible en Windows; Firefox no se encontró instalado y Playwright no está instalado. Por eso no se repitieron estas pruebas en esos navegadores.
+
+### 6.5 Backup y restauración local
+
+Se ejecutó un ciclo completo contra la base desechable, sin tocar `inventario_saas_f5` ni producción:
+
+```text
+pg_dump -Fc inventario_e2e_20261103_220220  ->  146.358 bytes
+createdb inventario_e2e_restore_20261105
+pg_restore -d inventario_e2e_restore_20261105  ->  exit 0
+```
+
+| Entidad | Original | Restaurada |
+|---|---:|---:|
+| `_prisma_migrations` | 12 | 12 |
+| `usuarios` | 2 | 2 |
+| `empresas` | 1 | 1 |
+| `roles` | 4 | 4 |
+| `permisos` | 37 | 37 |
+| `aceptaciones_legales` | 0 | 0 |
+
+La base restaurada y la base accidental `=public` se eliminaron con `DROP DATABASE`. La prueba demuestra que el dump/restore es restaurable en un entorno aislado; no valida los backups automáticos de Render ni una restauración sobre producción.
+
+### 6.6 Verificación automática del 2026-11-05
+
+- Backend: `npm test -- --runInBand` -> 32 suites / 157 pruebas; `npm run lint` y `npm run build` verdes.
+- Frontend: `npm test -- --watch=false` -> 24 archivos / 110 pruebas; build de producción y build `pages` verdes.
+- E2E con PostgreSQL temporal: 3 suites / 11 pruebas ejecutadas, 0 omitidas.
+- `verificar:colores`, `verificar:planes`, `verificar:legal` y `scripts/check-encoding.mjs` verdes.
+- La verificación de documentos reportó 9 documentos y sus hashes; siguen en `0.2-borrador` con marcadores `[DATO PENDIENTE]`.
+
+## 7. Limitaciones y riesgos abiertos
 
 1. **Sin login exitoso ni dos pestañas en producción:** el E2E local cubrió registro, login, cookies, refresh, logout, CSRF, dos pestañas y la ventana de gracia, y se repitió el 2026-11-04 UTC, pero no sustituye una cuenta productiva. No se creó ninguna cuenta en producción porque no existe un mecanismo verificable para borrar la empresa y sus relaciones.
-2. **Pages sigue siendo cross-origin:** el proxy `/api` solo existe en Vercel. El frontend de Pages llama directamente a Render y puede sufrir bloqueo de cookies de terceros en Safari, Firefox o modos de privacidad. Vercel ya es same-origin, pero falta probarlo con una sesión real y en esos navegadores.
+2. **Pages sigue siendo cross-origin:** el proxy `/api` solo existe en Vercel. El frontend de Pages llama directamente a Render y puede sufrir bloqueo de cookies de terceros en Safari, Firefox o modos de privacidad. El 2026-11-05 se confirmó localmente que un origen distinto (`127.0.0.1:4200` contra `localhost:3001`) recibe `200` en el login pero pierde la sesión en `/me` y refresh por `SameSite=Lax`; Vercel ya es same-origin, pero falta probarlo con una sesión real y en esos navegadores.
 3. **IP detrás del proxy:** `backend/src/main.ts` usa `express.set('trust proxy', 1)`. Vercel añade un salto de proxy; no se verificó si `req.ip` sigue siendo la IP del cliente o pasa a ser la del edge de Vercel. Esto puede afectar el límite de peticiones, la auditoría y la ventana de gracia del refresh. No se cambió `trust proxy` sin evidencia.
 4. **GitHub Pages y rutas profundas:** el fallback `404.html` renderiza la aplicación, pero el HTTP sigue siendo `404` (y `/legal` responde `301`). Vercel responde `200` por sus rewrites. Para enlaces públicos definitivos conviene usar Vercel o un dominio propio; no se cambió el routing.
 5. **Sin CLI de despliegue:** no hay `render`, `vercel` ni `gh` instalados ni tokens. La API pública de Deployments de GitHub permitió confirmar el SHA y el estado de los deploys de Render y Vercel, pero no se pudieron leer logs de aplicación ni ejecutar rollback desde la terminal.
@@ -162,7 +249,8 @@ Repetición total del 2026-11-04 UTC:
 7. **Ventana de gracia de 10 s:** un refresh robado reutilizado dentro de esos 10 s y desde la misma IP/`User-Agent` puede obtener una sesión nueva sin disparar la revocación total. Es el costo de no cerrar las dos pestañas; el reuso fuera de la ventana sí revoca todas las sesiones. Se debe monitorear `auth.refresh_concurrente` y reducir o eliminar la ventana si aparece abuso.
 8. **Base local no migrada:** la base `inventario_saas_f5` del equipo sigue con un esquema anterior (le faltan columnas/tablas). La prueba usó una base desechable para no alterar esos datos; para desarrollo local hay que aplicar las migraciones pendientes en una copia o en una base nueva.
 9. **Migración de producción no inspeccionada:** el deploy ejecuta `prisma migrate deploy`, pero no se consultó el esquema de producción ni se hizo un refresh con una cuenta válida. La existencia de `revocadoEn` se infiere del arranque exitoso y del health check, no de una consulta directa.
+10. **Backup/restore solo local:** el ciclo `pg_dump`/`pg_restore` se verificó en una base desechable, no sobre los backups automáticos de Render ni sobre una copia de producción. La política de retención y la prueba de restauración real siguen pendientes.
 
-## 7. Conclusión
+## 8. Conclusión
 
 El proxy same-origin `/api` de Vercel está desplegado y responde para CSRF, cookies de borrado, refresh sin sesión y login inválido; las rutas públicas siguen funcionando en Vercel y Pages. El E2E local con base desechable verificó el ciclo completo de sesión, la rotación, el logout, la limpieza de cookies y el refresh concurrente de dos pestañas; el fix `594e55a` evita que la detección de reuso cierre una sesión legítima. Render desplegó `594e55a` con estado `success` y Vercel quedó en `success`; las pruebas posteriores al redeploy repitieron health, CSRF, cookies de borrado, refresh sin cookie y login inválido. El primer CI de `594e55a` falló solo por una asignación `any` en la prueba nueva, corregida en `d3c9fd4`; el CI `41746207100` de esa corrección y su deploy del código quedaron en `success`, y la verificación de las 00:25Z repitió los mismos resultados. El commit documental posterior (`d3be746`) pasó su CI y su autoDeploy, pero no modifica el runtime. La repetición total del 2026-11-04 UTC dejó el CI `41762011747` de `cc1a95c` en `success`, 32 suites / 157 pruebas backend, 24 archivos / 110 pruebas frontend, 3 suites / 11 pruebas E2E y el smoke de producción y navegador descrito arriba. La evidencia permite cerrar la verificación técnica del proxy, del despliegue y del flujo local, pero **no** el login exitoso en producción, la inspección directa de la migración, la compatibilidad Safari/Firefox, el comportamiento de Pages como frontend cross-origin, la IP real detrás de Vercel ni el cierre legal.

@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto';
 import { EstadoDocumento, Prisma, TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
+import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
 import { construirPaginado } from '../common/utils/paginacion';
 import { aInstanteUtc, finDelDiaUtc } from '../common/utils/fechas';
@@ -42,6 +43,7 @@ export class InventarioService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    private readonly notificaciones: NotificacionesService,
   ) {}
 
   /**
@@ -525,6 +527,14 @@ export class InventarioService {
       entidadId: documento.id,
       datosNuevos: { consecutivo: documento.consecutivo },
     });
+
+    // Alertas reales de stock bajo/agotado. No se espera a Telegram ni a la
+    // notificacion: si falla, el movimiento ya quedo confirmado.
+    void this.notificaciones.evaluarStock(
+      empresaId,
+      documento.detalles.map((detalle) => detalle.productoId),
+    );
+
     return documento;
   }
 

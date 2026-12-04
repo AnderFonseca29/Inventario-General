@@ -35,6 +35,14 @@ export class CsrfGuard implements CanActivate {
       return true;
     }
 
+    // El webhook de Telegram lo llama Telegram, no un navegador: no puede
+    // enviar la cabecera CSRF. Su autenticacion propia es el secreto
+    // compartido de la URL y la cabecera oficial
+    // `X-Telegram-Bot-Api-Secret-Token`, validados en el controlador.
+    if (req.path.startsWith('/api/telegram/webhook/')) {
+      return true;
+    }
+
     if (req.get('x-requested-with') !== 'XMLHttpRequest') {
       throw new ForbiddenException('Solicitud rechazada: falta la cabecera de protección CSRF');
     }

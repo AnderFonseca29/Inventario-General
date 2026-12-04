@@ -22,9 +22,12 @@ import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
 import { SuscripcionesService } from '../core/services/suscripciones.service';
 import { ToastService } from '../core/services/toast.service';
+import { NotificacionesService } from '../core/services/notificaciones.service';
 import { Modulo } from '../core/models/modulo.model';
 import { PlanPlataforma } from '../core/models/suscripcion.model';
+import { Notificacion } from '../core/models/integraciones.model';
 import { IconComponent } from '../shared/icons';
+import { AsistenteIaComponent } from '../shared/components/asistente-ia.component';
 import { CambiarContrasenaComponent } from '../features/auth/cambiar-contrasena.component';
 import { AceptacionLegalComponent } from '../features/legal/aceptacion-legal.component';
 
@@ -79,6 +82,8 @@ const PERMISO_POR_CLAVE: Record<string, string | string[]> = {
   produccion: 'produccion.ver',
   reportes: 'reportes.ver',
   auditorias: 'auditoria.ver',
+  'recepcion-iot': 'iot.ver',
+  mantenimiento: 'mantenimiento.ver',
 };
 
 // Preferencia del menu lateral:
@@ -102,6 +107,7 @@ function leerPreferencia(): PreferenciaMenu {
     RouterLink,
     RouterLinkActive,
     IconComponent,
+    AsistenteIaComponent,
     CambiarContrasenaComponent,
     AceptacionLegalComponent,
   ],
@@ -223,21 +229,71 @@ function leerPreferencia(): PreferenciaMenu {
               <span>{{ hora() }}</span>
             </div>
 
-            <div class="dropdown">
-              <button class="icon-btn bell" (click)="toggleNotif($event)" title="Notificaciones" aria-label="Notificaciones" [attr.aria-expanded]="notifAbierto()">
-                <app-icon name="bell" />
-                <span class="dot-badge"></span>
-              </button>
-              @if (notifAbierto()) {
-                <div class="dropdown-menu notif">
-                  <div class="notif-head">Notificaciones</div>
-                  <div class="empty-notif">
-                    <app-icon name="bell" />
-                    <span>Sin notificaciones por ahora</span>
+            @if (puedeVerNotificaciones()) {
+              <div class="dropdown">
+                <button class="icon-btn bell" (click)="toggleNotif($event)" title="Notificaciones" aria-label="Notificaciones" [attr.aria-expanded]="notifAbierto()">
+                  <app-icon name="bell" />
+                  @if (contadorNotif().noLeidas > 0) {
+                    <span
+                      class="dot-badge contador"
+                      [class.critico]="contadorNotif().criticasNoLeidas > 0"
+                    >{{ contadorNotif().noLeidas > 9 ? '9+' : contadorNotif().noLeidas }}</span>
+                  }
+                </button>
+                @if (notifAbierto()) {
+                  <div class="dropdown-menu notif">
+                    <div class="notif-head">
+                      <span>Notificaciones</span>
+                      <span
+                        class="notif-conexion"
+                        [class.activo]="conectadoNotif()"
+                        [title]="conectadoNotif() ? 'Tiempo real conectado' : 'Reconectando…'"
+                      >
+                        <span class="punto"></span>
+                        {{ conectadoNotif() ? 'En vivo' : 'Sin conexión' }}
+                      </span>
+                    </div>
+
+                    @if (notificaciones().length === 0) {
+                      <div class="empty-notif">
+                        <app-icon name="bell" />
+                        <span>Sin notificaciones por ahora</span>
+                      </div>
+                    } @else {
+                      <div class="notif-lista">
+                        @for (n of notificaciones().slice(0, 5); track n.id) {
+                          <a
+                            class="notif-item"
+                            [class.no-leida]="!n.leida"
+                            routerLink="/app/notificaciones"
+                            (click)="abrirNotificacion(n)"
+                          >
+                            <span [class]="'notif-punto prioridad-' + n.prioridad.toLowerCase()"></span>
+                            <span class="notif-cuerpo">
+                              <span class="notif-titulo">{{ n.titulo }}</span>
+                              <span class="notif-mensaje">{{ n.mensaje }}</span>
+                              <span class="notif-meta">{{ n.categoria }} · {{ hace(n.creadaEn) }}</span>
+                            </span>
+                          </a>
+                        }
+                      </div>
+                    }
+
+                    <div class="notif-footer">
+                      <button
+                        class="notif-accion"
+                        type="button"
+                        (click)="marcarTodasNotif($event)"
+                        [disabled]="contadorNotif().noLeidas === 0"
+                      >Marcar leídas</button>
+                      <a class="notif-ver" routerLink="/app/notificaciones" (click)="cerrarMenus()">
+                        Ver centro
+                      </a>
+                    </div>
                   </div>
-                </div>
-              }
-            </div>
+                }
+              </div>
+            }
 
             <div class="dropdown">
               <button class="user-btn" (click)="toggleUser($event)" aria-haspopup="menu" [attr.aria-expanded]="userAbierto()">
@@ -383,6 +439,9 @@ function leerPreferencia(): PreferenciaMenu {
 
     <app-cambiar-contrasena [(abierto)]="modalContrasena" />
     <app-aceptacion-legal />
+    @if (puedeUsarIa()) {
+      <app-asistente-ia />
+    }
   `,
   styleUrl: './shell.component.scss',
 })
@@ -392,11 +451,20 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   private readonly modulosState = inject(ModulosStateService);
   private readonly suscripciones = inject(SuscripcionesService);
   private readonly toast = inject(ToastService);
+  private readonly notificacionesSvc = inject(NotificacionesService);
 
   readonly user = this.auth.user;
   readonly esSuperAdmin = this.auth.isSuperAdmin;
   readonly esOperativo = this.auth.esOperativo;
   readonly puedeConfigEmpresa = () => this.auth.hasPermiso('empresa.configurar');
+  readonly puedeVerNotificaciones = () =>
+    this.auth.hasPermiso('notificaciones.ver');
+  readonly puedeUsarIa = () => this.auth.hasPermiso('ia.usar');
+
+  // Estado compartido con el centro de notificaciones: misma fuente en tiempo real.
+  readonly notificaciones = this.notificacionesSvc.items;
+  readonly contadorNotif = this.notificacionesSvc.contador;
+  readonly conectadoNotif = this.notificacionesSvc.conectado;
 
   readonly userAbierto = signal(false);
   readonly notifAbierto = signal(false);
@@ -436,6 +504,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
 
   private readonly url = signal(this.router.url);
   private readonly ahora = signal(new Date());
+  private reloj?: ReturnType<typeof setInterval>;
 
   readonly hora = computed(() =>
     this.ahora().toLocaleTimeString('es-CO', {
@@ -529,9 +598,15 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
         this.cerrarDrawer();
       });
 
-    setInterval(() => this.ahora.set(new Date()), 1000);
+    this.reloj = setInterval(() => this.ahora.set(new Date()), 1000);
 
     this.modulosState.cargar();
+
+    // Canal SSE unico para toda la sesion. Solo si el rol puede ver
+    // notificaciones: el backend rechaza el stream sin el permiso.
+    if (this.auth.hasPermiso('notificaciones.ver')) {
+      this.notificacionesSvc.iniciarTiempoReal();
+    }
   }
 
   ngAfterViewInit(): void {
@@ -548,6 +623,8 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     this.observador?.disconnect();
+    if (this.reloj) clearInterval(this.reloj);
+    this.notificacionesSvc.detenerTiempoReal();
   }
 
   private actualizarModal(): void {
@@ -634,6 +711,40 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     this.userAbierto.set(false);
     this.notifAbierto.set(false);
     this.premiumAbierto.set(false);
+  }
+
+  abrirNotificacion(notificacion: Notificacion): void {
+    if (!notificacion.leida) {
+      this.notificacionesSvc.marcarLeida(notificacion.id).subscribe({
+        next: () => undefined,
+        error: () => undefined,
+      });
+    }
+    this.cerrarMenus();
+  }
+
+  marcarTodasNotif(evento: Event): void {
+    evento.stopPropagation();
+    this.notificacionesSvc.marcarTodas().subscribe({
+      next: () => this.notificacionesSvc.refrescar(),
+      error: () => undefined,
+    });
+  }
+
+  /** Tiempo relativo breve para la bandeja del topbar. */
+  hace(fecha: string): string {
+    const segundos = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(fecha).getTime()) / 1000),
+    );
+    if (segundos < 60) return 'ahora';
+    const minutos = Math.floor(segundos / 60);
+    if (minutos < 60) return `hace ${minutos} min`;
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24) return `hace ${horas} h`;
+    const dias = Math.floor(horas / 24);
+    if (dias < 7) return `hace ${dias} d`;
+    return new Date(fecha).toLocaleDateString('es-CO');
   }
 
   alBuscar(event: Event): void {

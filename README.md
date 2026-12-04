@@ -31,6 +31,39 @@ El proyecto es un **monorepo** con dos aplicaciones:
 
 ---
 
+## Integraciones inteligentes
+
+Además del núcleo operativo, el sistema incorpora cuatro integraciones
+opcionales y apagadas por defecto. El detalle técnico está en
+[`docs/integraciones.md`](docs/integraciones.md).
+
+- **Asistente de IA de solo lectura**: responde sobre stock, movimientos,
+  recepciones e incidencias con herramientas controladas. Sin `AI_API_KEY` usa
+  un motor local determinista; nunca ejecuta SQL libre ni modifica inventario.
+- **Centro de notificaciones + tiempo real**: campana y página completa con
+  filtros, preferencias por categoría y SSE autenticado por cookie httpOnly.
+- **Bot de Telegram**: vinculación por código temporal de un uso, preferencias
+  por categoría y webhook con secreto. Si Telegram falla, el inventario sigue
+  funcionando.
+- **Recepción inteligente IoT**: HC-SR04 + cámara + MQTT. La clasificación solo
+  se marca como completada cuando el ESP32 lo confirma; las pruebas sin
+  hardware se etiquetan como simuladas.
+
+Configuración mínima en `backend/.env`:
+
+```env
+WEBSOCKET_ENABLED=true
+AI_ENABLED=true
+TELEGRAM_ENABLED=false
+MQTT_ENABLED=false
+```
+
+Añade `AI_API_KEY`, `TELEGRAM_BOT_TOKEN` o las credenciales MQTT solo cuando
+tengas los servicios reales. Consulta `backend/.env.example` para la lista
+completa.
+
+---
+
 ## Características
 
 - Autenticación con **JWT** (access + refresh con rotación y revocación), contraseñas con **argon2**.

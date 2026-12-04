@@ -27,6 +27,12 @@ import { SuscripcionesModule } from './suscripciones/suscripciones.module';
 import { DerechosModule } from './derechos/derechos.module';
 import { LegalModule } from './legal/legal.module';
 import { CookiesModule } from './cookies/cookies.module';
+import { RealtimeModule } from './realtime/realtime.module';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
+import { TelegramModule } from './telegram/telegram.module';
+import { IaModule } from './ia/ia.module';
+import { IotModule } from './iot/iot.module';
+import { MantenimientoModule } from './mantenimiento/mantenimiento.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { CsrfGuard } from './common/guards/csrf.guard';
 import { EmpresaContextoGuard } from './common/guards/empresa-contexto.guard';
@@ -61,6 +67,12 @@ import { TenantGuard } from './common/guards/tenant.guard';
     DerechosModule,
     LegalModule,
     CookiesModule,
+    RealtimeModule,
+    TelegramModule,
+    NotificacionesModule,
+    IaModule,
+    IotModule,
+    MantenimientoModule,
   ],
   controllers: [AppController],
   providers: [

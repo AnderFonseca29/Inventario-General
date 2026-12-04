@@ -48,6 +48,14 @@ export const PERMISOS = {
   REPORTES_EXPORTAR: 'reportes.exportar',
 
   AUDITORIA_VER: 'auditoria.ver',
+
+  // Modulos inteligentes (GESTOCK AI, notificaciones, IoT y mantenimiento).
+  NOTIFICACIONES_VER: 'notificaciones.ver',
+  IA_USAR: 'ia.usar',
+  IOT_VER: 'iot.ver',
+  IOT_OPERAR: 'iot.operar',
+  MANTENIMIENTO_VER: 'mantenimiento.ver',
+  MANTENIMIENTO_ADMINISTRAR: 'mantenimiento.administrar',
 } as const;
 
 export type PermisoCodigo = (typeof PERMISOS)[keyof typeof PERMISOS];
@@ -240,6 +248,37 @@ export const CATALOGO_PERMISOS: PermisoDefinicion[] = [
     nombre: 'Ver auditoría',
     modulo: 'auditoria',
   },
+
+  {
+    codigo: PERMISOS.NOTIFICACIONES_VER,
+    nombre: 'Usar el centro de notificaciones',
+    modulo: 'notificaciones',
+  },
+  {
+    codigo: PERMISOS.IA_USAR,
+    nombre: 'Usar el asistente GESTOCK AI',
+    modulo: 'ia',
+  },
+  {
+    codigo: PERMISOS.IOT_VER,
+    nombre: 'Ver dispositivos y eventos IoT',
+    modulo: 'iot',
+  },
+  {
+    codigo: PERMISOS.IOT_OPERAR,
+    nombre: 'Operar la recepción inteligente IoT',
+    modulo: 'iot',
+  },
+  {
+    codigo: PERMISOS.MANTENIMIENTO_VER,
+    nombre: 'Ver incidencias de mantenimiento',
+    modulo: 'mantenimiento',
+  },
+  {
+    codigo: PERMISOS.MANTENIMIENTO_ADMINISTRAR,
+    nombre: 'Administrar incidencias de mantenimiento',
+    modulo: 'mantenimiento',
+  },
 ];
 
 export const ROLES_SISTEMA = {
@@ -259,6 +298,8 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
     PERMISOS.CARGUES_VER_PROPIOS,
     PERMISOS.BOTELLONES_REGISTRAR,
     PERMISOS.BOTELLONES_VER_PROPIOS,
+    PERMISOS.NOTIFICACIONES_VER,
+    PERMISOS.IA_USAR,
   ],
   [ROLES_SISTEMA.BODEGA]: [
     PERMISOS.CATALOGOS_VER,
@@ -270,6 +311,11 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
     PERMISOS.BOTELLONES_VER_TODOS,
     PERMISOS.BOTELLONES_CONCILIAR,
     PERMISOS.REPORTES_VER,
+    PERMISOS.NOTIFICACIONES_VER,
+    PERMISOS.IA_USAR,
+    PERMISOS.IOT_VER,
+    PERMISOS.IOT_OPERAR,
+    PERMISOS.MANTENIMIENTO_VER,
   ],
   [ROLES_SISTEMA.PRODUCCION]: [
     PERMISOS.CATALOGOS_VER,
@@ -278,5 +324,10 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
     PERMISOS.PRODUCCION_OPERAR,
     PERMISOS.PRODUCCION_CONFIRMAR,
     PERMISOS.MERMAS_REGISTRAR,
+    PERMISOS.NOTIFICACIONES_VER,
+    PERMISOS.IA_USAR,
+    PERMISOS.IOT_VER,
+    PERMISOS.MANTENIMIENTO_VER,
+    PERMISOS.MANTENIMIENTO_ADMINISTRAR,
   ],
 };

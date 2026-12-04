@@ -1,7 +1,7 @@
 # Matriz de implementación y brechas legales
 
 > **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Fecha de corte: 4 de noviembre de 2026 · Mercado: Colombia · Moneda: COP
+> Fecha de corte: 5 de noviembre de 2026 · Mercado: Colombia · Moneda: COP
 > Esta matriz separa **implementación técnica verificada** de **cumplimiento legal definitivo**. No declara que Stockora cumpla al 100 %: enumera evidencias, fallas y pendientes.
 
 ## 1. Cómo leer esta matriz
@@ -68,12 +68,12 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 | A-01 | Aceptación de documentos en primer login | Ley 527/1999; Ley 1581/2012 | ✅ Aprobado | Modal `aceptacion-legal.component.*`; `POST /api/legal/aceptaciones`; 3 registros en `aceptaciones_legales` | Probar con usuario nuevo real en producción |
 | A-02 | Registro de evidencia de aceptación | Ley 527/1999 | ✅ Aprobado | Tabla con usuario, documento, versión, hash, método, IP, agente y fecha; auditoría | Retención y acceso a la evidencia |
 | A-03 | Versión definida por el servidor | Integridad | ✅ Aprobado | `documentos-legales.ts`; prueba unitaria | Actualizar hash/version en cada cambio |
-| A-04 | Modal no dismissible | Regla interna | ✅ Aprobado | Sin Escape ni clic fuera; solo aceptar o cerrar sesión | Prueba de teclado en navegador real |
+| A-04 | Modal no dismissible | Regla interna | ✅ Aprobado | Sin Escape ni clic fuera; solo aceptar o cerrar sesión; foco inicial en el checkbox y Tab/Shift+Tab atrapados dentro; verificado en navegador real el 2026-11-05 | Probar con lector de pantalla formal |
 | A-05 | Checkbox en registro | Ley 1581/2012 | ⚠️ Parcial | `registro.component.ts` con `requiredTrue`; prueba 44/44 | El alta es **simulada**: no persiste aceptación |
 | A-06 | Aceptación en checkout | Ley 1480/2011 | ⚠️ No probado | No existe checkout ni pasarela | Implementar al integrar Wompi |
 | A-07 | Consentimiento de cookies previo | Guías SIC; Ley 1581/2012 | ✅ Aprobado | Banner; `ConsentimientoService`; Consent Mode `denied`; prueba en navegador | GA4/Meta aún no cargados |
 | A-08 | Rechazo de cookies tan fácil como aceptar | Guías SIC | ✅ Aprobado | Botón “Rechazar” visible; guarda decisión y oculta banner | Revisar contraste y foco |
-| A-09 | Cookies solo en páginas públicas | Decisión L5 | ✅ Aprobado | Banner ausente en `/app/dashboard` (verificado en navegador) | Probar en todas las rutas privadas |
+| A-09 | Cookies solo en páginas públicas | Decisión L5 | ✅ Aprobado (técnico) | Banner ausente en `/app/dashboard` y presente en `/legal/cookies` con la misma sesión; verificado en navegador real el 2026-11-05; `document.cookie` vacío | Recorrer todas las rutas privadas en una prueba automatizada |
 | A-10 | Caducidad del consentimiento | Regla interna | ✅ Aprobado | 12 meses; prueba de servicio | Revalidar tras cambios de política |
 | A-11 | Registro de consentimiento | Ley 527/1999 | ⚠️ Parcial | `POST /api/cookies/consentimientos`; tabla `consentimientos_cookies` con identificador anónimo, versión/hash de la política, decisión, IP, agente y fecha; purga a 12 meses; pruebas unitarias | Migración sin aplicar en BD real; sin prueba E2E ni en navegador |
 
@@ -85,7 +85,7 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 | R-02 | Consulta por radicado y correo | Ley 1581/2012 | ✅ Aprobado | `GET /api/derechos/consulta/:radicado?correo=…`; E2E 200/404 | Verificación de identidad solo por correo |
 | R-03 | Plazo de 10 días hábiles para consultas | Ley 1581/2012 | ✅ Aprobado (técnico) | `sumarDiasHabiles`; prueba unitaria | **No excluye festivos**; `[VERIFICAR]` |
 | R-04 | Plazo de 15 días hábiles para reclamos | Ley 1581/2012 | ✅ Aprobado (técnico) | Mismo cálculo | Festivos pendientes |
-| R-05 | Administración por superadmin | Ley 1581/2012 | ⚠️ No probado | Endpoints con `@SoloSuperAdmin` | No se probó con sesión superadmin real |
+| R-05 | Administración por superadmin | Ley 1581/2012 | ✅ Aprobado (técnico) | Sesión real local 2026-11-03/05: `/empresas` listar/crear/ver/cambiar estado `200/201`; `/derechos` listar/ver/responder `200`; radicación y consulta pública `201/200` | Repetir con cuenta productiva borrable |
 | R-06 | Trazabilidad de la respuesta | Ley 1581/2012 | ✅ Aprobado | Estado, fecha límite, respuesta, auditoría | Retención y anonimización |
 | R-07 | Canales `privacidad@`, `pqr@`, `legal@`, `seguridad@` | Ley 1581/2012; Ley 2300/2023 | ⛔ Bloqueado | Nombres definidos | Dominio y correo `[DATO PENDIENTE]`; sin módulo de correo |
 
@@ -93,7 +93,7 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 
 | ID | Control | Fuente | Estado | Evidencia | Brecha / pendiente |
 |---|---|---|---|---|---|
-| S-01 | Autenticación y sesión | Ley 1581/2012 | ⚠️ Parcial | Cookies httpOnly para acceso y refresh, rotación, CSRF por cabecera, CORS con credenciales; Vercel sirve `/api` same-origin y Pages llama directo a Render; CI `41493492660` en `1954ddc`; smoke 2026-11-02: logout `403/200`, refresh `401`, login inválido `401` en ambos frontends y cookies de borrado a través del proxy; fix `594e55a` y E2E local 2026-11-02/03: registro, login, `/me`, refresh, logout, CSRF, dos pestañas `200/200` y gracia de 10 s; Render deploy `7500503092` en `success`; post-redeploy 2026-11-04: health `200`, logout `403/200`, refresh sin cookie `401`, login inválido `401`; CI de `594e55a` falló solo en Lint y `d3c9fd4` lo corrigió; CI `41746207100` en `success`; repetición total 2026-11-04 UTC: CI `41762011747` en `success` para `cc1a95c`, E2E 3 suites / 11 pruebas, flujo HTTP completo (registro, cambio de contraseña, logout) y dos pestañas `200/200` con el mismo `User-Agent`, smoke de producción health/ready `200`, Vercel `/api/health` `200`, login inválido `401`, CORS `204` y cookies `Secure; SameSite=None` | Falta login exitoso y dos pestañas en producción, inspección directa de la migración `revocadoEn`, Safari/Firefox, verificar `req.ip` detrás de Vercel y definir si Pages seguirá cross-origin; Pages devuelve `404` en rutas profundas. Evidencia: `evidencia-despliegue-2026-11-02.md` |
+| S-01 | Autenticación y sesión | Ley 1581/2012 | ⚠️ Parcial | Cookies httpOnly para acceso y refresh, rotación, CSRF por cabecera, CORS con credenciales; Vercel sirve `/api` same-origin y Pages llama directo a Render; CI `41493492660` en `1954ddc`; smoke 2026-11-02: logout `403/200`, refresh `401`, login inválido `401` en ambos frontends y cookies de borrado a través del proxy; fix `594e55a` y E2E local 2026-11-02/03: registro, login, `/me`, refresh, logout, CSRF, dos pestañas `200/200` y gracia de 10 s; Render deploy `7500503092` en `success`; post-redeploy 2026-11-04: health `200`, logout `403/200`, refresh sin cookie `401`, login inválido `401`; CI de `594e55a` falló solo en Lint y `d3c9fd4` lo corrigió; CI `41746207100` en `success`; repetición total 2026-11-04 UTC: CI `41762011747` en `success` para `cc1a95c`, E2E 3 suites / 11 pruebas, flujo HTTP completo (registro, cambio de contraseña, logout) y dos pestañas `200/200` con el mismo `User-Agent`, smoke de producción health/ready `200`, Vercel `/api/health` `200`, login inválido `401`, CORS `204` y cookies `Secure; SameSite=None`; navegador real 2026-11-05: login, `document.cookie` vacío, `localStorage` sin tokens, dos pestañas `200/200`, `/me` `200/200` y legal persistido; el intento `127.0.0.1` → `localhost` perdió la sesión por `SameSite=Lax` cross-site | Falta login exitoso y dos pestañas en producción, inspección directa de la migración `revocadoEn`, Safari/Firefox, verificar `req.ip` detrás de Vercel y definir si Pages seguirá cross-origin; Pages devuelve `404` en rutas profundas. Evidencia: `evidencia-despliegue-2026-11-02.md` |
 | S-02 | Hash de contraseñas | Seguridad | ✅ Aprobado | Argon2id | — |
 | S-03 | Aislamiento multiempresa | Seguridad | ✅ Aprobado | Guards, filtros por `empresaId`, backend 32 suites / 157 pruebas | Sin pentest |
 | S-04 | Roles y permisos | Seguridad | ✅ Aprobado | `@SoloPropietario`, `PropietarioGuard`, permisos | Revisar rol `Produccion` sin acento |
@@ -105,7 +105,7 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 | S-10 | Correo transaccional | Operación | ❌ Ausente | No hay módulo de correo | Bloquea recuperación de contraseña y comprobantes |
 | S-11 | Cifrado en tránsito | Seguridad | ✅ Aprobado | HTTPS en Vercel/Render | Verificar HSTS |
 | S-12 | Cifrado en reposo | Seguridad | ⚠️ No probado | Depende de Render/PostgreSQL | Verificar proveedor |
-| S-13 | Copias de seguridad y restauración | Continuidad | ❌ No probado | Sin prueba de restauración | Ejecutar y documentar |
+| S-13 | Copias de seguridad y restauración | Continuidad | ⚠️ Parcial | 2026-11-05: `pg_dump -Fc` + `pg_restore` en base aislada; 12 migraciones, 2 usuarios, 1 empresa, 4 roles, 37 permisos y aceptaciones coincidieron; bases temporales eliminadas | Verificar backups automáticos y restauración de Render; definir RPO/RTO |
 | S-14 | Gestión de vulnerabilidades | Seguridad | ⚠️ No probado | Sin evidencia de análisis de dependencias | Programar auditoría |
 
 ### 4.5 Tratamiento, retención y terceros
@@ -140,9 +140,9 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 
 | Prueba | Resultado | Fecha | Evidencia |
 |---|---|---|---|
-| Backend unitario | 32 suites / 157 pruebas | 2026-11-02/04 | `jest --runInBand` |
-| Frontend unitario | 24 archivos / 110 pruebas | 2026-11-02/04 | `ng test --no-watch` |
-| E2E con PostgreSQL temporal | 3 suites / 11 pruebas ejecutadas, 0 omitidas; 12 migraciones + seed | 2026-11-04 | Jest con `E2E_DATABASE_URL`; base eliminada |
+| Backend unitario | 32 suites / 157 pruebas; lint y build verdes | 2026-11-02/05 | `jest --runInBand`; `npm run lint`; `nest build` |
+| Frontend unitario | 24 archivos / 110 pruebas; builds de producción y `pages` verdes | 2026-11-02/05 | `ng test --watch=false`; `ng build`; build `pages` |
+| E2E con PostgreSQL temporal | 3 suites / 11 pruebas ejecutadas, 0 omitidas; 12 migraciones + seed | 2026-11-04/05 | Jest con `E2E_DATABASE_URL`; base eliminada |
 | Flujo HTTP completo de sesión | Registro `201`; CSRF `403`; password débil `400`; `/me` `200`; refresh `200`; login `200`; cambio de contraseña `200`; logout `403/200`; cookies limpias | 2026-11-04 | Backend local `:3101` + base desechable; `curl` con cookie jars |
 | Refresh concurrente local | Dos pestañas `200/200` con el mismo `User-Agent`; reuso tras 11 s `401` y revocación total | 2026-11-02/04 | Cookie jar clonada + base desechable; auditoría `auth.refresh_concurrente` y `auth.refresh_reuso_detectado` |
 | Build backend | Verde | 2026-11-02 | `nest build` |
@@ -165,6 +165,12 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 | Aceptación legal | 3 filas `PRIMER_LOGIN`; modal desaparece al recargar | 2026-10-28 | PostgreSQL + navegador |
 | Cookie banner en `/app` | Ausente | 2026-10-28 | Navegador |
 | Aviso de privacidad en registro y derechos | 1 enlace visible; 0 desbordes a 360 px | 2026-10-28 | Navegador (iframe 360 px) |
+| Modal legal en navegador real | 320×568: 296×544, scroll interno; 360 px: 331×593; foco atrapado; Escape no cierra; aceptación con 3 filas | 2026-11-05 | Navegador + PostgreSQL desechable |
+| Cookies httpOnly y banner en rutas | `/app/dashboard` sin banner; `/legal/cookies` con banner y sesión válida; `document.cookie` vacío; `localStorage` sin tokens | 2026-11-05 | Navegador local |
+| Superadmin con sesión real | Empresas y derechos `200/201`; admin de empresa `403`; sin sesión `401`; radicación/consulta `201/200` | 2026-11-03/05 | API local + base desechable |
+| Módulos de superadmin con `empresaId` | `/modulos` y `/modulos/gestion` con query `200`; sin query `400`; admin de empresa `200` | 2026-11-05 | API local + base desechable |
+| Sesión cross-origin local | Login `200`, `/me` y refresh `401`; cookies `SameSite=Lax` no enviadas en cross-site | 2026-11-05 | Chromium local `127.0.0.1` → `localhost` |
+| Backup/restore local | `pg_dump` 146.358 bytes y `pg_restore` exitoso; 12 migraciones, 2 usuarios, 1 empresa, 4 roles, 37 permisos | 2026-11-05 | PostgreSQL aislado; bases temporales eliminadas |
 
 ## 6. Brechas priorizadas
 
@@ -178,7 +184,7 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 6. Probar login y aceptaciones con una cuenta real en producción.
 7. Corregir límites de plan y política de contraseñas.
 8. Quitar seed automático de producción.
-9. Ejecutar prueba de restauración de backups.
+9. Verificar los backups automáticos y la restauración de Render; la prueba local `pg_dump`/`pg_restore` ya está hecha (2026-11-05).
 10. Aprobar y programar la purga/anonimización.
 
 ### P1 — primeras semanas
@@ -188,7 +194,7 @@ Consulta: 28 de octubre de 2026. Las fuentes se usan para identificar obligacion
 3. Integrar Wompi en sandbox y aceptación en checkout.
 4. Medir LCP/CLS y auditar accesibilidad del panel.
 5. Automatizar verificación de hashes legales.
-6. Probar endpoints de superadmin con sesión real.
+6. Repetir los endpoints de superadmin con una cuenta productiva borrable; la prueba local con sesión real ya está hecha (2026-11-03/05).
 
 ## 7. Conclusión
 

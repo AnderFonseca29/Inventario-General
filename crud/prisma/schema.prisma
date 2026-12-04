@@ -262,6 +262,15 @@ model Empresa {
   planesMembresia      PlanMembresia[]
   membresiasCliente    MembresiaCliente[]
 
+  // Modulos inteligentes (notificaciones, Telegram, IoT, mantenimiento e IA).
+  notificaciones        Notificacion[]
+  telegramVinculaciones TelegramVinculacion[]
+  dispositivosIot       DispositivoIoT[]
+  eventosIot            EventoIoT[]
+  recepcionesIot        RecepcionIoT[]
+  incidencias           Incidencia[]
+  conversacionesIa      ConversacionIA[]
+
   @@map("empresas")
 }
 
@@ -367,6 +376,16 @@ model Usuario {
   membresiasCreadas       MembresiaCliente[]      @relation("MembresiaCreador")
   solicitudesDerechos     SolicitudDerechos[]     @relation("SolicitudDerechosRespondedor")
   aceptacionesLegales     AceptacionLegal[]
+
+  // Modulos inteligentes.
+  notificaciones          Notificacion[]
+  preferenciaNotificacion PreferenciaNotificacion?
+  telegramVinculaciones   TelegramVinculacion[]
+  telegramCuenta          TelegramCuenta?
+  recepcionesIot          RecepcionIoT[]
+  incidenciasCreadas      Incidencia[]            @relation("IncidenciaCreador")
+  incidenciasAsignadas    Incidencia[]            @relation("IncidenciaAsignada")
+  conversacionesIa        ConversacionIA[]
 
   @@index([empresaId])
   @@map("usuarios")
@@ -564,6 +583,7 @@ model Producto {
   mermas              Merma[]
   solicitudDetalles   SolicitudDetalle[]
   ordenProduccions    OrdenProduccion[]
+  recepcionesIot      RecepcionIoT[]
 
   @@unique([empresaId, sku])
   @@index([empresaId])
@@ -1174,4 +1194,224 @@ model ConsentimientoCookies {
   @@index([identificador, registradoEn])
   @@index([registradoEn])
   @@map("consentimientos_cookies")
+}
+
+// ====================== NOTIFICACIONES INTERNAS ======================
+
+enum PrioridadNotificacion {
+  BAJA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+enum CategoriaNotificacion {
+  INVENTARIO
+  RECEPCION
+  IOT
+  MANTENIMIENTO
+  SEGURIDAD
+  AUDITORIA
+  IA
+  SISTEMA
+}
+
+model Notificacion {
+  id        String                @id @default(uuid()) @db.Uuid
+  empresaId String                @db.Uuid
+  // Cuando es null la notificacion es para toda la empresa (se filtra por
+  // permisos en el backend). Cuando trae usuarioId es personal.
+  usuarioId String?               @db.Uuid
+  categoria CategoriaNotificacion
+  prioridad PrioridadNotificacion @default(MEDIA)
+  titulo    String
+  mensaje   String
+  modulo    String?
+  entidadId String?
+  leida     Boolean               @default(false)
+  leidaEn   DateTime?             @db.Timestamptz(3)
+  archivada Boolean               @default(false)
+  creadaEn  DateTime              @default(now()) @db.Timestamptz(3)
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id])
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([empresaId, creadaEn])
+  @@index([empresaId, leida])
+  @@index([usuarioId, leida])
+  @@map("notificaciones")
+}
+
+model PreferenciaNotificacion {
+  id             String   @id @default(uuid()) @db.Uuid
+  usuarioId      String   @unique @db.Uuid
+  telegramActivo Boolean  @default(false)
+  // Categorias que el usuario acepta recibir por Telegram. Vacio = todas.
+  categorias     String[] @default([])
+  creadaEn       DateTime @default(now()) @db.Timestamptz(3)
+  actualizadaEn  DateTime @updatedAt @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@map("preferencias_notificacion")
+}
+
+// ====================== TELEGRAM ======================
+
+model TelegramVinculacion {
+  id        String   @id @default(uuid()) @db.Uuid
+  empresaId String   @db.Uuid
+  usuarioId String   @db.Uuid
+  codigo    String   @unique
+  expiraEn  DateTime @db.Timestamptz(3)
+  usado     Boolean  @default(false)
+  creadaEn  DateTime @default(now()) @db.Timestamptz(3)
+
+  empresa Empresa @relation(fields: [empresaId], references: [id])
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([usuarioId, usado])
+  @@map("telegram_vinculaciones")
+}
+
+model TelegramCuenta {
+  id          String   @id @default(uuid()) @db.Uuid
+  usuarioId   String   @unique @db.Uuid
+  chatId      String   @unique
+  username    String?
+  activo      Boolean  @default(true)
+  vinculadoEn DateTime @default(now()) @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@map("telegram_cuentas")
+}
+
+// ====================== IOT: RECEPCION INTELIGENTE ======================
+
+enum EstadoRecepcionIoT {
+  PENDIENTE
+  VALIDADA
+  CLASIFICANDO
+  COMPLETADA
+  FALLIDA
+}
+
+model DispositivoIoT {
+  id             String    @id @default(uuid()) @db.Uuid
+  empresaId      String    @db.Uuid
+  deviceId       String
+  nombre         String
+  ubicacion      String?
+  estado         String    @default("desconocido")
+  ultimaConexion DateTime? @db.Timestamptz(3)
+  creadoEn       DateTime  @default(now()) @db.Timestamptz(3)
+
+  empresa     Empresa       @relation(fields: [empresaId], references: [id])
+  eventos     EventoIoT[]
+  incidencias Incidencia[]
+
+  @@unique([empresaId, deviceId])
+  @@map("dispositivos_iot")
+}
+
+model EventoIoT {
+  id            String   @id @default(uuid()) @db.Uuid
+  empresaId     String   @db.Uuid
+  dispositivoId String?  @db.Uuid
+  tipo          String
+  datos         Json?
+  creadoEn      DateTime @default(now()) @db.Timestamptz(3)
+
+  empresa     Empresa         @relation(fields: [empresaId], references: [id])
+  dispositivo DispositivoIoT? @relation(fields: [dispositivoId], references: [id])
+
+  @@index([empresaId, creadoEn])
+  @@map("eventos_iot")
+}
+
+model RecepcionIoT {
+  id             String             @id @default(uuid()) @db.Uuid
+  empresaId      String             @db.Uuid
+  idOperacion    String
+  codigoProducto String
+  productoId     String?            @db.Uuid
+  cantidad       Int
+  estado         EstadoRecepcionIoT @default(PENDIENTE)
+  mensaje        String?
+  usuarioId      String?            @db.Uuid
+  documentoId    String?            @db.Uuid
+  creadaEn       DateTime           @default(now()) @db.Timestamptz(3)
+  actualizadaEn  DateTime           @updatedAt @db.Timestamptz(3)
+
+  empresa  Empresa   @relation(fields: [empresaId], references: [id])
+  producto Producto? @relation(fields: [productoId], references: [id])
+  usuario  Usuario?  @relation(fields: [usuarioId], references: [id])
+
+  @@unique([empresaId, idOperacion])
+  @@index([empresaId, creadaEn])
+  @@map("recepciones_iot")
+}
+
+// ====================== MANTENIMIENTO ======================
+
+enum EstadoIncidencia {
+  ABIERTA
+  EN_PROCESO
+  RESUELTA
+}
+
+model Incidencia {
+  id            String             @id @default(uuid()) @db.Uuid
+  empresaId     String             @db.Uuid
+  titulo        String
+  descripcion   String
+  estado        EstadoIncidencia   @default(ABIERTA)
+  prioridad     PrioridadNotificacion @default(MEDIA)
+  dispositivoId String?            @db.Uuid
+  creadaPorId   String?            @db.Uuid
+  asignadaAId   String?            @db.Uuid
+  creadaEn      DateTime           @default(now()) @db.Timestamptz(3)
+  actualizadaEn DateTime           @updatedAt @db.Timestamptz(3)
+  resueltaEn    DateTime?          @db.Timestamptz(3)
+
+  empresa     Empresa         @relation(fields: [empresaId], references: [id])
+  dispositivo DispositivoIoT? @relation(fields: [dispositivoId], references: [id])
+  creadaPor   Usuario?        @relation("IncidenciaCreador", fields: [creadaPorId], references: [id])
+  asignadaA   Usuario?        @relation("IncidenciaAsignada", fields: [asignadaAId], references: [id])
+
+  @@index([empresaId, estado])
+  @@map("incidencias")
+}
+
+// ====================== AGENTE IA ======================
+
+model ConversacionIA {
+  id             String   @id @default(uuid()) @db.Uuid
+  empresaId      String   @db.Uuid
+  usuarioId      String   @db.Uuid
+  titulo         String   @default("Conversacion")
+  creadaEn       DateTime @default(now()) @db.Timestamptz(3)
+  actualizadaEn  DateTime @updatedAt @db.Timestamptz(3)
+
+  empresa  Empresa     @relation(fields: [empresaId], references: [id])
+  usuario  Usuario     @relation(fields: [usuarioId], references: [id])
+  mensajes MensajeIA[]
+
+  @@index([usuarioId, actualizadaEn])
+  @@map("conversaciones_ia")
+}
+
+model MensajeIA {
+  id             String   @id @default(uuid()) @db.Uuid
+  conversacionId String   @db.Uuid
+  rol            String
+  contenido      String
+  herramientas   Json?
+  creadaEn       DateTime @default(now()) @db.Timestamptz(3)
+
+  conversacion ConversacionIA @relation(fields: [conversacionId], references: [id], onDelete: Cascade)
+
+  @@index([conversacionId, creadaEn])
+  @@map("mensajes_ia")
 }

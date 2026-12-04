@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3001/api',
+  apiUrl: 'http://localhost:3000/api',
   /**
    * `draft` muestra el aviso de borrador en los documentos legales y permite
    * publicar con datos pendientes. Solo debe pasar a `final` cuando la

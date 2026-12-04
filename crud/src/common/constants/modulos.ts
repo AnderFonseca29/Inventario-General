@@ -73,6 +73,24 @@ export const MODULOS_SISTEMA: ModuloSistemaDefinicion[] = [
     ruta: '/auditorias',
     implementado: true,
   },
+  {
+    clave: 'recepcion-iot',
+    nombre: 'Recepción IoT',
+    descripcion: 'Recepción inteligente con sensor, cámara y clasificación física',
+    icono: 'spark',
+    orden: 8,
+    ruta: '/recepcion-iot',
+    implementado: true,
+  },
+  {
+    clave: 'mantenimiento',
+    nombre: 'Mantenimiento',
+    descripcion: 'Incidencias técnicas y seguimiento de equipos',
+    icono: 'settings',
+    orden: 9,
+    ruta: '/mantenimiento',
+    implementado: true,
+  },
 ];
 
 // Iconos disponibles para los módulos configurables por el administrador.

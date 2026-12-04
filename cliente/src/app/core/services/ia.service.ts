@@ -1,0 +1,24 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { RespuestaIa } from '../models/integraciones.model';
+
+@Injectable({ providedIn: 'root' })
+export class IaService {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiUrl}/ia`;
+
+  chat(mensaje: string, conversacionId?: string): Observable<RespuestaIa> {
+    return this.http.post<RespuestaIa>(`${this.base}/chat`, {
+      mensaje,
+      ...(conversacionId ? { conversacionId } : {}),
+    });
+  }
+
+  eliminarConversacion(id: string): Observable<{ eliminada: boolean }> {
+    return this.http.delete<{ eliminada: boolean }>(
+      `${this.base}/conversaciones/${id}`,
+    );
+  }
+}

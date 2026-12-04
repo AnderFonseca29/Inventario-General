@@ -1,0 +1,14 @@
+{
+  "name": "inventario-general-mid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capa intermedia: recibe al cliente y a Postman en :3000 y reenvia /api al CRUD en :3001",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "start:dev": "node --watch server.mjs"
+  }
+}

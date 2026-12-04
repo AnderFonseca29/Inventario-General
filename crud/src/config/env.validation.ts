@@ -23,6 +23,35 @@ export interface AppEnv {
   WOMPI_INTEGRITY_SECRET?: string;
   WOMPI_EVENTS_SECRET?: string;
   APP_URL?: string;
+
+  // Integraciones inteligentes (opcionales: si estan apagadas el resto del
+  // sistema sigue funcionando igual).
+  WEBSOCKET_ENABLED: string;
+  STOCK_BAJO_UMBRAL: number;
+
+  AI_ENABLED: string;
+  AI_PROVIDER: string;
+  AI_API_KEY?: string;
+  AI_MODEL: string;
+  AI_MAX_TOKENS: number;
+  AI_REQUEST_TIMEOUT: number;
+  AI_BASE_URL: string;
+
+  TELEGRAM_ENABLED: string;
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_BOT_USERNAME?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
+  TELEGRAM_WEBHOOK_URL?: string;
+  TELEGRAM_GROUP_CHAT_ID?: string;
+  TELEGRAM_GROUP_CATEGORIAS: string;
+
+  MQTT_ENABLED: string;
+  MQTT_URL: string;
+  MQTT_USERNAME?: string;
+  MQTT_PASSWORD?: string;
+  MQTT_TOPIC_PREFIX: string;
+  MQTT_CLIENT_ID: string;
+  IOT_EMPRESA_ID?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): AppEnv {
@@ -73,5 +102,45 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
     WOMPI_INTEGRITY_SECRET: config.WOMPI_INTEGRITY_SECRET as string | undefined,
     WOMPI_EVENTS_SECRET: config.WOMPI_EVENTS_SECRET as string | undefined,
     APP_URL: config.APP_URL as string | undefined,
+
+    // Realtime seguro (SSE autenticado por cookie httpOnly).
+    WEBSOCKET_ENABLED: (config.WEBSOCKET_ENABLED as string) ?? 'true',
+    STOCK_BAJO_UMBRAL: Number(config.STOCK_BAJO_UMBRAL ?? 5),
+
+    // Agente de IA. Sin AI_API_KEY el asistente usa el motor local de solo
+    // lectura (consultas deterministas sobre datos reales).
+    AI_ENABLED: (config.AI_ENABLED as string) ?? 'true',
+    AI_PROVIDER: (config.AI_PROVIDER as string) ?? 'openai-compatible',
+    AI_API_KEY: config.AI_API_KEY as string | undefined,
+    AI_MODEL: (config.AI_MODEL as string) ?? 'gpt-4o-mini',
+    AI_MAX_TOKENS: Number(config.AI_MAX_TOKENS ?? 800),
+    AI_REQUEST_TIMEOUT: Number(config.AI_REQUEST_TIMEOUT ?? 20000),
+    AI_BASE_URL:
+      (config.AI_BASE_URL as string) ?? 'https://api.openai.com/v1',
+
+    // Bot de Telegram: el token vive solo en el backend.
+    TELEGRAM_ENABLED: (config.TELEGRAM_ENABLED as string) ?? 'false',
+    TELEGRAM_BOT_TOKEN: config.TELEGRAM_BOT_TOKEN as string | undefined,
+    TELEGRAM_BOT_USERNAME: config.TELEGRAM_BOT_USERNAME as string | undefined,
+    TELEGRAM_WEBHOOK_SECRET: config.TELEGRAM_WEBHOOK_SECRET as
+      | string
+      | undefined,
+    TELEGRAM_WEBHOOK_URL: config.TELEGRAM_WEBHOOK_URL as string | undefined,
+    TELEGRAM_GROUP_CHAT_ID: config.TELEGRAM_GROUP_CHAT_ID as
+      | string
+      | undefined,
+    TELEGRAM_GROUP_CATEGORIAS:
+      (config.TELEGRAM_GROUP_CATEGORIAS as string) ?? 'IOT,SISTEMA,SEGURIDAD',
+
+    // Recepcion inteligente IoT via MQTT.
+    MQTT_ENABLED: (config.MQTT_ENABLED as string) ?? 'false',
+    MQTT_URL: (config.MQTT_URL as string) ?? 'mqtts://localhost:8883',
+    MQTT_USERNAME: config.MQTT_USERNAME as string | undefined,
+    MQTT_PASSWORD: config.MQTT_PASSWORD as string | undefined,
+    MQTT_TOPIC_PREFIX: (config.MQTT_TOPIC_PREFIX as string) ?? 'gestock/recepcion',
+    MQTT_CLIENT_ID: (config.MQTT_CLIENT_ID as string) ?? 'gestock-backend',
+    // Empresa que recibe los mensajes MQTT cuando el dispositivo aun no esta
+    // registrado. En produccion se recomienda registrar el dispositivo.
+    IOT_EMPRESA_ID: config.IOT_EMPRESA_ID as string | undefined,
   };
 }

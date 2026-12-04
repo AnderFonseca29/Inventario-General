@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Inventario General - MID (localhost:3000)",
+    "description": "Peticiones al MID, que las reenvia al CRUD. La sesion viaja en cookies httpOnly: Postman las guarda solas despues del Login. Toda peticion que modifica datos (POST/PATCH/DELETE) debe llevar la cabecera X-Requested-With: XMLHttpRequest (proteccion CSRF); la coleccion la agrega sola con un pre-request script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "mid", "value": "http://localhost:3000" },
+    { "key": "email", "value": "tu-correo@ejemplo.com" },
+    { "key": "password", "value": "tu-contrasena" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'X-Requested-With', value: 'XMLHttpRequest' });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Salud",
+      "item": [
+        {
+          "name": "Estado del MID (y del CRUD)",
+          "request": { "method": "GET", "url": "{{mid}}/mid/health" }
+        },
+        {
+          "name": "Health del CRUD a traves del MID",
+          "request": { "method": "GET", "url": "{{mid}}/api/health" }
+        },
+        {
+          "name": "Ready (incluye base de datos)",
+          "request": { "method": "GET", "url": "{{mid}}/api/health/ready" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{mid}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Usuario actual (me)",
+          "request": { "method": "GET", "url": "{{mid}}/api/auth/me" }
+        },
+        {
+          "name": "Refresh",
+          "request": { "method": "POST", "url": "{{mid}}/api/auth/refresh" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{mid}}/api/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Catalogos",
+      "item": [
+        {
+          "name": "Productos",
+          "request": { "method": "GET", "url": "{{mid}}/api/catalogos/productos" }
+        },
+        {
+          "name": "Categorias",
+          "request": { "method": "GET", "url": "{{mid}}/api/catalogos/categorias" }
+        },
+        {
+          "name": "Proveedores",
+          "request": { "method": "GET", "url": "{{mid}}/api/catalogos/proveedores" }
+        }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        {
+          "name": "Existencias",
+          "request": { "method": "GET", "url": "{{mid}}/api/inventario/existencias" }
+        },
+        {
+          "name": "Movimientos",
+          "request": { "method": "GET", "url": "{{mid}}/api/inventario/movimientos" }
+        },
+        {
+          "name": "Documentos",
+          "request": { "method": "GET", "url": "{{mid}}/api/inventario/documentos" }
+        }
+      ]
+    }
+  ]
+}

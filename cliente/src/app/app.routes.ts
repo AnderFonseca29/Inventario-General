@@ -131,6 +131,30 @@ export const routes: Routes = [
         canActivate: [permisoGuard('auditoria.ver')],
       },
       {
+        path: 'recepcion-iot',
+        loadComponent: () =>
+          import('./features/recepcion-iot/recepcion-iot.component').then(
+            (m) => m.RecepcionIotComponent,
+          ),
+        canActivate: [permisoGuard('iot.ver')],
+      },
+      {
+        path: 'mantenimiento',
+        loadComponent: () =>
+          import('./features/mantenimiento/mantenimiento.component').then(
+            (m) => m.MantenimientoComponent,
+          ),
+        canActivate: [permisoGuard('mantenimiento.ver')],
+      },
+      {
+        path: 'notificaciones',
+        loadComponent: () =>
+          import(
+            './features/notificaciones/centro-notificaciones.component'
+          ).then((m) => m.CentroNotificacionesComponent),
+        canActivate: [permisoGuard('notificaciones.ver')],
+      },
+      {
         path: 'mi-empresa',
         loadComponent: () =>
           import('./features/empresas/mi-empresa.component').then(

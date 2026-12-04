@@ -9,6 +9,10 @@
   "scripts": {
     "vercel-build": "node scripts/vercel-build.mjs",
     "configurar:vercel": "node scripts/vercel-configurar.mjs",
-    "verificar:despliegue": "node scripts/verificar-despliegue.mjs"
+    "verificar:despliegue": "node scripts/verificar-despliegue.mjs",
+    "instalar": "npm --prefix crud ci && npm --prefix cliente ci",
+    "dev:crud": "npm --prefix crud run start:dev",
+    "dev:mid": "npm --prefix mid run start:dev",
+    "dev:cliente": "npm --prefix cliente start"
   }
 }
