@@ -15,6 +15,13 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { RegistroDto } from './dto/registro.dto';
+import {
+  ConfirmarRecuperacionDto,
+  RecuperarContrasenaDto,
+  ReenviarSegundoFactorDto,
+  SegundoFactorDto,
+  SolicitarCodigoRegistroDto,
+} from './dto/verificacion.dto';
 import { Public } from '../common/decorators/public.decorator';
 import { RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -42,8 +49,62 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const resultado = await this.authService.login(dto, req.ip, req.headers['user-agent']);
+    // Con verificacion en dos pasos no hay sesion todavia: solo el desafio.
+    if ('requiereSegundoFactor' in resultado) {
+      return resultado;
+    }
     this.sesionCookies.establecer(res, resultado);
     return { user: resultado.user };
+  }
+
+  @Public()
+  @Post('login/verificar')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  async verificarSegundoFactor(
+    @Body() dto: SegundoFactorDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const resultado = await this.authService.verificarSegundoFactor(
+      dto,
+      req.ip,
+      req.headers['user-agent'],
+    );
+    this.sesionCookies.establecer(res, resultado);
+    return { user: resultado.user };
+  }
+
+  @Public()
+  @Post('login/reenviar')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  reenviarSegundoFactor(@Body() dto: ReenviarSegundoFactorDto, @Req() req: Request) {
+    return this.authService.reenviarSegundoFactor(dto, req.ip);
+  }
+
+  @Public()
+  @Post('registro/codigo')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  solicitarCodigoRegistro(@Body() dto: SolicitarCodigoRegistroDto, @Req() req: Request) {
+    return this.authService.solicitarCodigoRegistro(dto, req.ip);
+  }
+
+  @Public()
+  @Post('recuperar')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  solicitarRecuperacion(@Body() dto: RecuperarContrasenaDto, @Req() req: Request) {
+    return this.authService.solicitarRecuperacion(dto, req.ip);
+  }
+
+  @Public()
+  @Post('recuperar/confirmar')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  confirmarRecuperacion(@Body() dto: ConfirmarRecuperacionDto, @Req() req: Request) {
+    return this.authService.confirmarRecuperacion(dto, req.ip);
   }
 
   @Public()

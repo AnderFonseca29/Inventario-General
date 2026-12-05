@@ -1,12 +1,12 @@
 /**
  * Reglas de contraseña para el registro.
  *
- * Deben coincidir con `frontend/src/app/core/utils/contrasena.ts`: el
+ * Deben coincidir con `cliente/src/app/core/utils/contrasena.ts`: el
  * navegador las usa para dar retroalimentación y el backend las vuelve a
  * aplicar porque el cliente nunca es confiable.
  */
 
-export const LONGITUD_MINIMA = 8;
+export const LONGITUD_MINIMA = 10;
 export const LONGITUD_MAXIMA = 128;
 
 export type FuerzaContrasena = 'debil' | 'media' | 'fuerte';
@@ -57,6 +57,12 @@ const COMUNES = new Set<string>([
   'bogota2024',
   'stockora',
   'stockora123',
+  'gestock',
+  'gestock123',
+  'gestock2026',
+  'contrasena123',
+  'password1234',
+  '1234567890a',
   'inventario',
   'inventario1',
   'inventario123',

@@ -62,6 +62,10 @@ export class TokensPurgaService implements OnModuleInit, OnModuleDestroy {
       const consentimientos = await this.prisma.consentimientoCookies.deleteMany({
         where: { registradoEn: { lt: hace12Meses } },
       });
+      // Codigos de verificacion vencidos hace mas de un dia: ya no sirven.
+      await this.prisma.codigoVerificacion?.deleteMany({
+        where: { expiraEn: { lt: new Date(ahora.getTime() - 24 * 60 * 60 * 1000) } },
+      });
       return {
         tokens: tokens.count,
         intentos: intentos.count,

@@ -23,7 +23,21 @@ export function configurarAplicacion(
   };
   express.set('trust proxy', 1);
 
-  app.use(helmet());
+  // La API solo devuelve JSON: nada debe ejecutarse ni enmarcarse desde ella.
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"], baseUri: ["'none'"] },
+      },
+      crossOriginResourcePolicy: { policy: 'same-site' },
+      referrerPolicy: { policy: 'no-referrer' },
+      strictTransportSecurity: { maxAge: 63072000, includeSubDomains: true, preload: true },
+    }),
+  );
+  // Sin cabecera que revele el framework (el limite de cuerpo de Express es 100 kB).
+  const expressApp = app.getHttpAdapter().getInstance() as { disable: (clave: string) => void };
+  expressApp.disable('x-powered-by');
   app.setGlobalPrefix('api');
 
   app.useGlobalPipes(

@@ -92,6 +92,10 @@ export class RegistroDto {
   @EsContrasenaSegura()
   password!: string;
 
+  /** Código de 6 dígitos enviado al correo: prueba que el correo es real. */
+  @Matches(/^\d{6}$/, { message: 'Ingresa el código de 6 dígitos que enviamos a tu correo' })
+  codigoVerificacion!: string;
+
   // -------------------------------- Legal --------------------------------
   @IsBoolean()
   @Equals(true, { message: 'Debes aceptar los documentos legales' })

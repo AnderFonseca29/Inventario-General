@@ -48,7 +48,6 @@ export class ReportesService {
       mermasPendientes,
       documentosBorrador,
       carguesBorrador,
-      movimientosBotellonPendientes,
     ] = await this.prisma.$transaction([
       this.prisma.producto.count({ where: { empresaId, activo: true } }),
       this.prisma.cliente.count({ where: { empresaId, activo: true } }),
@@ -70,9 +69,6 @@ export class ReportesService {
         where: { empresaId, estado: 'BORRADOR' },
       }),
       this.prisma.cargue.count({ where: { empresaId, estado: 'BORRADOR' } }),
-      this.prisma.conciliacionBotellon.count({
-        where: { empresaId, estado: { in: ['PENDIENTE', 'CON_DIFERENCIA'] } },
-      }),
     ]);
 
     return {
@@ -84,7 +80,6 @@ export class ReportesService {
       mermasPendientes,
       documentosBorrador,
       carguesBorrador,
-      movimientosBotellonPendientes,
       valorInventario: valorInventario.toNumber(),
       unidadesInventario: unidadesInventario.toNumber(),
     };

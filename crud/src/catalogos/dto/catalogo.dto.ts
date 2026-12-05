@@ -131,10 +131,6 @@ export class CreateProductoDto {
 
   @IsOptional()
   @IsBoolean()
-  esBotellon?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
   controlaInventario?: boolean;
 
   @IsOptional()
@@ -178,10 +174,6 @@ export class UpdateProductoDto {
   @IsOptional()
   @IsUUID()
   presentacionId?: string;
-
-  @IsOptional()
-  @IsBoolean()
-  esBotellon?: boolean;
 
   @IsOptional()
   @IsBoolean()

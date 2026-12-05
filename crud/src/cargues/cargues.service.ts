@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
+import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -13,6 +14,7 @@ export class CarguesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    private readonly notificaciones: NotificacionesService,
   ) {}
 
   // ------------------------------- Consultas -------------------------------
@@ -49,13 +51,17 @@ export class CarguesService {
           vendedor: { select: { id: true, nombre: true, email: true } },
           usuario: { select: { id: true, nombre: true, email: true } },
           _count: { select: { detalles: true } },
+          detalles: { select: { bodega: { select: { id: true, nombre: true } } } },
         },
       }),
       this.prisma.cargue.count({ where }),
     ]);
 
     return construirPaginado(
-      await this.adjuntarBodegas(empresaId, cargues),
+      cargues.map(({ detalles, ...cargue }) => ({
+        ...cargue,
+        bodegas: this.bodegasUnicas(detalles.map((d) => d.bodega)),
+      })),
       total,
       filtros.pagina,
       filtros.limite,
@@ -71,6 +77,7 @@ export class CarguesService {
         detalles: {
           include: {
             producto: { select: { id: true, sku: true, nombre: true } },
+            bodega: { select: { id: true, nombre: true } },
           },
         },
       },
@@ -80,11 +87,7 @@ export class CarguesService {
     if (this.soloPropios(user) && cargue.vendedorId !== user.id) {
       throw new NotFoundException('Cargue no encontrado');
     }
-    const bodega = await this.prisma.bodega.findFirst({
-      where: { id: cargue.bodegaOrigenId, empresaId },
-      select: { id: true, nombre: true },
-    });
-    return { ...cargue, bodegaOrigen: bodega };
+    return { ...cargue, bodegas: this.bodegasUnicas(cargue.detalles.map((d) => d.bodega)) };
   }
 
   // Candidatos a recibir cargues: usuarios con permiso de terreno de vendedor.
@@ -117,22 +120,11 @@ export class CarguesService {
     });
   }
 
-  // La bodega no tiene relacion declarada en el esquema, por lo que los nombres
-  // se resuelven en una consulta aparte.
-  private async adjuntarBodegas<T extends { bodegaOrigenId: string }>(
-    empresaId: string,
-    cargues: T[],
-  ) {
-    const ids = [...new Set(cargues.map((c) => c.bodegaOrigenId))];
-    const bodegas = await this.prisma.bodega.findMany({
-      where: { id: { in: ids }, empresaId },
-      select: { id: true, nombre: true },
-    });
-    const mapa = new Map(bodegas.map((b) => [b.id, b]));
-    return cargues.map((c) => ({
-      ...c,
-      bodegaOrigen: mapa.get(c.bodegaOrigenId) ?? null,
-    }));
+  /** Bodegas distintas de las lineas, en el orden en que aparecen. */
+  private bodegasUnicas(bodegas: { id: string; nombre: string }[]) {
+    const mapa = new Map<string, { id: string; nombre: string }>();
+    for (const b of bodegas) if (!mapa.has(b.id)) mapa.set(b.id, b);
+    return [...mapa.values()];
   }
 
   // ------------------------------- Escritura -------------------------------
@@ -160,10 +152,35 @@ export class CarguesService {
       }
     }
 
-    const bodega = await this.prisma.bodega.findFirst({
-      where: { id: dto.bodegaOrigenId, empresaId, activo: true },
+    // Cada linea sale de su propia bodega; la del cargue es solo el valor por
+    // defecto. Asi un cargue combina productos de varias bodegas.
+    const lineas = dto.detalles.map((detalle) => ({
+      ...detalle,
+      bodegaId: detalle.bodegaId ?? dto.bodegaOrigenId,
+    }));
+    if (lineas.some((l) => !l.bodegaId)) {
+      throw new BadRequestException('Indica la bodega de origen de cada producto');
+    }
+    const bodegaIds = [...new Set(lineas.map((l) => l.bodegaId as string))];
+    const bodegas = await this.prisma.bodega.findMany({
+      where: { id: { in: bodegaIds }, empresaId, activo: true },
+      select: { id: true },
     });
-    if (!bodega) throw new BadRequestException('Bodega de origen inválida');
+    if (bodegas.length !== bodegaIds.length) {
+      throw new BadRequestException('Una o más bodegas de origen son inválidas o están inactivas');
+    }
+
+    // Un mismo producto repetido en la misma bodega se suma en una sola linea.
+    const agrupadas = new Map<string, (typeof lineas)[number]>();
+    for (const linea of lineas) {
+      const clave = `${linea.productoId}:${linea.bodegaId}`;
+      const previa = agrupadas.get(clave);
+      if (previa) {
+        previa.cantidad = Number(new Prisma.Decimal(previa.cantidad).plus(linea.cantidad));
+      } else {
+        agrupadas.set(clave, { ...linea });
+      }
+    }
 
     const vendedor = await this.prisma.usuario.findFirst({
       where: {
@@ -190,7 +207,7 @@ export class CarguesService {
         const consecutivo = await this.generarConsecutivo(tx, empresaId);
 
         let totalCosto = new Prisma.Decimal(0);
-        const detalles = dto.detalles.map((detalle) => {
+        const detalles = [...agrupadas.values()].map((detalle) => {
           const costoUnitario = new Prisma.Decimal(
             detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
           );
@@ -199,6 +216,7 @@ export class CarguesService {
           totalCosto = totalCosto.plus(subtotal);
           return {
             productoId: detalle.productoId,
+            bodegaId: detalle.bodegaId as string,
             cantidad,
             costoUnitario,
             subtotal,
@@ -209,7 +227,7 @@ export class CarguesService {
         return tx.cargue.create({
           data: {
             empresaId,
-            bodegaOrigenId: dto.bodegaOrigenId,
+            bodegaOrigenId: dto.bodegaOrigenId ?? bodegaIds[0],
             vendedorId: dto.vendedorId,
             usuarioId: actorId,
             consecutivo,
@@ -232,6 +250,7 @@ export class CarguesService {
         consecutivo: cargue.consecutivo,
         vendedorId: cargue.vendedorId,
         totalCosto: cargue.totalCosto.toString(),
+        bodegas: bodegaIds,
       },
     });
     return cargue;
@@ -243,7 +262,10 @@ export class CarguesService {
         where: { id, empresaId },
         include: {
           detalles: {
-            include: { producto: { select: { nombre: true } } },
+            include: {
+              producto: { select: { nombre: true } },
+              bodega: { select: { nombre: true } },
+            },
           },
         },
       });
@@ -252,8 +274,8 @@ export class CarguesService {
         throw new BadRequestException('Solo se confirman cargues en estado borrador');
       }
 
-      // Confirmar descarga el stock de la bodega origen hacia el vendedor y
-      // deja el movimiento de inventario con el consecutivo como referencia.
+      // Confirmar descuenta el stock de la bodega de cada linea y deja el
+      // movimiento de inventario con el consecutivo como referencia.
       for (const detalle of cargueActual.detalles) {
         const nombre = detalle.producto?.nombre ?? detalle.productoId;
         const cantidad = new Prisma.Decimal(detalle.cantidad);
@@ -262,14 +284,14 @@ export class CarguesService {
           where: {
             empresaId,
             productoId: detalle.productoId,
-            bodegaId: cargueActual.bodegaOrigenId,
+            bodegaId: detalle.bodegaId,
           },
         });
         const saldo = existencia ? existencia.cantidad : new Prisma.Decimal(0);
         const nuevo = saldo.minus(cantidad);
         if (nuevo.isNegative()) {
           throw new BadRequestException(
-            `Stock insuficiente de "${nombre}" en la bodega para confirmar el cargue`,
+            `Stock insuficiente de "${nombre}" en la bodega ${detalle.bodega.nombre}: hay ${saldo.toString()} y el cargue pide ${cantidad.toString()}`,
           );
         }
         if (existencia) {
@@ -282,7 +304,7 @@ export class CarguesService {
             data: {
               empresaId,
               productoId: detalle.productoId,
-              bodegaId: cargueActual.bodegaOrigenId,
+              bodegaId: detalle.bodegaId,
               cantidad: nuevo,
             },
           });
@@ -292,7 +314,7 @@ export class CarguesService {
           data: {
             empresaId,
             productoId: detalle.productoId,
-            bodegaId: cargueActual.bodegaOrigenId,
+            bodegaId: detalle.bodegaId,
             tipo: 'CARGUE',
             cantidad: detalle.cantidad,
             costoUnitario: detalle.costoUnitario,
@@ -317,6 +339,23 @@ export class CarguesService {
       entidadId: cargue.id,
       datosNuevos: { consecutivo: cargue.consecutivo },
     });
+    await this.notificaciones.crear({
+      empresaId,
+      usuarioId: cargue.vendedorId,
+      categoria: 'INVENTARIO',
+      prioridad: 'MEDIA',
+      titulo: `Cargue ${cargue.consecutivo} confirmado`,
+      mensaje: [
+        `Se confirmó tu cargue con ${cargue.detalles.length} producto(s).`,
+        `Valor a costo: $ ${Number(cargue.totalCosto).toLocaleString('es-CO')}`,
+      ].join('\n'),
+      modulo: 'cargues',
+      entidadId: cargue.id,
+    });
+    await this.notificaciones.evaluarStock(
+      empresaId,
+      cargue.detalles.map((d) => d.productoId),
+    );
     return cargue;
   }
 
@@ -331,15 +370,15 @@ export class CarguesService {
         throw new BadRequestException('El cargue ya está anulado');
       }
 
-      // Un cargue ya confirmado devolvio el stock a la bodega: al anularlo se
-      // reversa ese descuento (los movimientos quedan como historial).
+      // Un cargue confirmado ya desconto stock: al anularlo se devuelve a la
+      // bodega de cada linea y queda un movimiento de reverso como historial.
       if (cargueActual.estado === 'CONFIRMADO') {
         for (const detalle of cargueActual.detalles) {
           const existencia = await tx.existencia.findFirst({
             where: {
               empresaId,
               productoId: detalle.productoId,
-              bodegaId: cargueActual.bodegaOrigenId,
+              bodegaId: detalle.bodegaId,
             },
           });
           if (existencia) {
@@ -352,11 +391,24 @@ export class CarguesService {
               data: {
                 empresaId,
                 productoId: detalle.productoId,
-                bodegaId: cargueActual.bodegaOrigenId,
+                bodegaId: detalle.bodegaId,
                 cantidad: detalle.cantidad,
               },
             });
           }
+          await tx.movimientoInventario.create({
+            data: {
+              empresaId,
+              productoId: detalle.productoId,
+              bodegaId: detalle.bodegaId,
+              tipo: 'REVERSO',
+              cantidad: detalle.cantidad,
+              costoUnitario: detalle.costoUnitario,
+              referencia: cargueActual.consecutivo,
+              motivo: 'Anulación de cargue',
+              usuarioId: actorId,
+            },
+          });
         }
       }
 

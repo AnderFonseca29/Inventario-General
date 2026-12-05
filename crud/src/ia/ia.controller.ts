@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
@@ -18,6 +18,14 @@ export class IaController {
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   chat(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChatIaDto) {
     return this.ia.chat(exigirEmpresa(user), user, dto);
+  }
+
+  /** Indicadores y recomendaciones para el panel del asistente en Inventario. */
+  @Get('insights')
+  @Permisos(PERMISOS.IA_USAR)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  insights(@CurrentUser() user: AuthenticatedUser) {
+    return this.ia.insights(exigirEmpresa(user), user);
   }
 
   @Delete('conversaciones/:id')

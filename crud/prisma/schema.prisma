@@ -82,23 +82,6 @@ enum EstadoCargue {
   ANULADO
 }
 
-enum TipoMovimientoBotellon {
-  ENTREGA
-  VENTA
-  DEVOLUCION_VACIO
-  PERDIDA
-  DANO
-  AJUSTE
-  RECEPCION_BODEGA
-}
-
-enum EstadoConciliacion {
-  PENDIENTE
-  CONCILIADA
-  CON_DIFERENCIA
-  RESUELTA
-}
-
 enum EstadoOrdenProduccion {
   BORRADOR
   PLANIFICADA
@@ -244,9 +227,6 @@ model Empresa {
   movimientos          MovimientoInventario[]
   documentos           DocumentoInventario[]
   cargues              Cargue[]
-  movimientosBotellon  MovimientoBotellon[]
-  conciliaciones       ConciliacionBotellon[]
-  casosDiferencia      CasoDiferencia[]
   materiasPrimas       MateriaPrima[]
   recepciones          RecepcionMateriaPrima[]
   formulas             Formula[]
@@ -262,12 +242,9 @@ model Empresa {
   planesMembresia      PlanMembresia[]
   membresiasCliente    MembresiaCliente[]
 
-  // Modulos inteligentes (notificaciones, Telegram, IoT, mantenimiento e IA).
+  // Modulos inteligentes (notificaciones, Telegram, mantenimiento e IA).
   notificaciones        Notificacion[]
   telegramVinculaciones TelegramVinculacion[]
-  dispositivosIot       DispositivoIoT[]
-  eventosIot            EventoIoT[]
-  recepcionesIot        RecepcionIoT[]
   incidencias           Incidencia[]
   conversacionesIa      ConversacionIA[]
 
@@ -356,35 +333,31 @@ model Usuario {
 
   empresa Empresa? @relation(fields: [empresaId], references: [id])
 
-  roles                   UsuarioRol[]
-  refreshTokens           RefreshToken[]
-  movimientos             MovimientoInventario[]  @relation("MovimientoUsuario")
-  documentos              DocumentoInventario[]   @relation("DocumentoUsuario")
-  cargues                 Cargue[]                @relation("CargueUsuario")
-  carguesComoVendedor     Cargue[]                @relation("CargueVendedor")
-  movimientosBotellon     MovimientoBotellon[]    @relation("MovimientoBotellonUsuario")
-  botellonComoVendedor    MovimientoBotellon[]    @relation("MovimientoBotellonVendedor")
-  conciliaciones          ConciliacionBotellon[]  @relation("ConciliacionVendedor")
-  conciliacionesResueltas ConciliacionBotellon[]  @relation("ConciliacionResueltaPor")
-  ordenesProduccion       OrdenProduccion[]       @relation("OrdenProduccionCreador")
-  mermasCreadas           Merma[]                 @relation("MermaCreador")
-  mermasAprobadas         Merma[]                 @relation("MermaAprobador")
-  solicitudes             Solicitud[]             @relation("SolicitudSolicitante")
-  auditorias              Auditoria[]
-  auditoriasSoporte       AuditoriaSoporte[]      @relation("AuditoriaSoporteUsuario")
-  recepcionesMp           RecepcionMateriaPrima[] @relation("RecepcionResponsable")
-  membresiasCreadas       MembresiaCliente[]      @relation("MembresiaCreador")
-  solicitudesDerechos     SolicitudDerechos[]     @relation("SolicitudDerechosRespondedor")
-  aceptacionesLegales     AceptacionLegal[]
+  roles               UsuarioRol[]
+  refreshTokens       RefreshToken[]
+  movimientos         MovimientoInventario[]  @relation("MovimientoUsuario")
+  documentos          DocumentoInventario[]   @relation("DocumentoUsuario")
+  cargues             Cargue[]                @relation("CargueUsuario")
+  carguesComoVendedor Cargue[]                @relation("CargueVendedor")
+  ordenesProduccion   OrdenProduccion[]       @relation("OrdenProduccionCreador")
+  mermasCreadas       Merma[]                 @relation("MermaCreador")
+  mermasAprobadas     Merma[]                 @relation("MermaAprobador")
+  solicitudes         Solicitud[]             @relation("SolicitudSolicitante")
+  auditorias          Auditoria[]
+  auditoriasSoporte   AuditoriaSoporte[]      @relation("AuditoriaSoporteUsuario")
+  recepcionesMp       RecepcionMateriaPrima[] @relation("RecepcionResponsable")
+  membresiasCreadas   MembresiaCliente[]      @relation("MembresiaCreador")
+  solicitudesDerechos SolicitudDerechos[]     @relation("SolicitudDerechosRespondedor")
+  aceptacionesLegales AceptacionLegal[]
+  codigosVerificacion CodigoVerificacion[]
 
   // Modulos inteligentes.
   notificaciones          Notificacion[]
   preferenciaNotificacion PreferenciaNotificacion?
   telegramVinculaciones   TelegramVinculacion[]
   telegramCuenta          TelegramCuenta?
-  recepcionesIot          RecepcionIoT[]
-  incidenciasCreadas      Incidencia[]            @relation("IncidenciaCreador")
-  incidenciasAsignadas    Incidencia[]            @relation("IncidenciaAsignada")
+  incidenciasCreadas      Incidencia[]             @relation("IncidenciaCreador")
+  incidenciasAsignadas    Incidencia[]             @relation("IncidenciaAsignada")
   conversacionesIa        ConversacionIA[]
 
   @@index([empresaId])
@@ -561,7 +534,6 @@ model Producto {
   categoriaId        String?  @db.Uuid
   unidadId           String?  @db.Uuid
   presentacionId     String?  @db.Uuid
-  esBotellon         Boolean  @default(false)
   controlaInventario Boolean  @default(true)
   costo              Decimal  @default(0) @db.Decimal(18, 4)
   precioVenta        Decimal  @default(0) @db.Decimal(18, 4)
@@ -574,16 +546,14 @@ model Producto {
   unidad       Unidad?       @relation(fields: [unidadId], references: [id])
   presentacion Presentacion? @relation(fields: [presentacionId], references: [id])
 
-  existencias         Existencia[]
-  movimientos         MovimientoInventario[]
-  documentoDetalles   DocumentoDetalle[]
-  cargueDetalles      CargueDetalle[]
-  movimientosBotellon MovimientoBotellon[]
-  formulas            Formula[]
-  mermas              Merma[]
-  solicitudDetalles   SolicitudDetalle[]
-  ordenProduccions    OrdenProduccion[]
-  recepcionesIot      RecepcionIoT[]
+  existencias       Existencia[]
+  movimientos       MovimientoInventario[]
+  documentoDetalles DocumentoDetalle[]
+  cargueDetalles    CargueDetalle[]
+  formulas          Formula[]
+  mermas            Merma[]
+  solicitudDetalles SolicitudDetalle[]
+  ordenProduccions  OrdenProduccion[]
 
   @@unique([empresaId, sku])
   @@index([empresaId])
@@ -624,6 +594,7 @@ model Bodega {
   movimientos       MovimientoInventario[]
   documentos        DocumentoInventario[]  @relation("DocumentoBodega")
   documentosDestino DocumentoInventario[]  @relation("DocumentoBodegaDestino")
+  cargueDetalles    CargueDetalle[]
 
   @@unique([empresaId, codigo])
   @@index([empresaId])
@@ -736,7 +707,8 @@ model DocumentoDetalle {
 model Cargue {
   id             String       @id @default(uuid()) @db.Uuid
   empresaId      String       @db.Uuid
-  bodegaOrigenId String       @db.Uuid
+  // Bodega sugerida por defecto. Cada linea define su propia bodega de origen.
+  bodegaOrigenId String?      @db.Uuid
   vendedorId     String       @db.Uuid
   usuarioId      String       @db.Uuid
   consecutivo    String
@@ -761,6 +733,7 @@ model CargueDetalle {
   id             String  @id @default(uuid()) @db.Uuid
   cargueId       String  @db.Uuid
   productoId     String  @db.Uuid
+  bodegaId       String  @db.Uuid
   cantidad       Decimal @db.Decimal(18, 4)
   costoUnitario  Decimal @db.Decimal(18, 4)
   subtotal       Decimal @db.Decimal(18, 4)
@@ -768,76 +741,10 @@ model CargueDetalle {
 
   cargue   Cargue   @relation(fields: [cargueId], references: [id], onDelete: Cascade)
   producto Producto @relation(fields: [productoId], references: [id])
+  bodega   Bodega   @relation(fields: [bodegaId], references: [id])
 
   @@index([cargueId])
   @@map("cargue_detalle")
-}
-
-// ============================ BOTELLONES ====================================
-
-model MovimientoBotellon {
-  id             String                 @id @default(uuid()) @db.Uuid
-  empresaId      String                 @db.Uuid
-  productoId     String                 @db.Uuid
-  vendedorId     String                 @db.Uuid
-  usuarioId      String                 @db.Uuid
-  tipo           TipoMovimientoBotellon
-  cantidad       Decimal                @db.Decimal(18, 4)
-  cargueId       String?                @db.Uuid
-  conciliacionId String?                @db.Uuid
-  observaciones  String?
-  creadoEn       DateTime               @default(now()) @db.Timestamptz(3)
-
-  empresa      Empresa               @relation(fields: [empresaId], references: [id])
-  producto     Producto              @relation(fields: [productoId], references: [id])
-  vendedor     Usuario               @relation("MovimientoBotellonVendedor", fields: [vendedorId], references: [id])
-  usuario      Usuario               @relation("MovimientoBotellonUsuario", fields: [usuarioId], references: [id])
-  conciliacion ConciliacionBotellon? @relation(fields: [conciliacionId], references: [id])
-
-  @@index([empresaId, vendedorId])
-  @@map("movimientos_botellon")
-}
-
-model ConciliacionBotellon {
-  id               String             @id @default(uuid()) @db.Uuid
-  empresaId        String             @db.Uuid
-  vendedorId       String             @db.Uuid
-  estado           EstadoConciliacion @default(PENDIENTE)
-  esperado         Decimal            @default(0) @db.Decimal(18, 4)
-  recibido         Decimal            @default(0) @db.Decimal(18, 4)
-  diferencia       Decimal            @default(0) @db.Decimal(18, 4)
-  observaciones    String?
-  resueltoPorId    String?            @db.Uuid
-  motivoResolucion String?
-  creadoEn         DateTime           @default(now()) @db.Timestamptz(3)
-  resueltoEn       DateTime?          @db.Timestamptz(3)
-
-  empresa     Empresa              @relation(fields: [empresaId], references: [id])
-  vendedor    Usuario              @relation("ConciliacionVendedor", fields: [vendedorId], references: [id])
-  resueltoPor Usuario?             @relation("ConciliacionResueltaPor", fields: [resueltoPorId], references: [id])
-  movimientos MovimientoBotellon[]
-  casos       CasoDiferencia[]
-
-  @@index([empresaId, estado])
-  @@map("conciliaciones_botellon")
-}
-
-model CasoDiferencia {
-  id             String    @id @default(uuid()) @db.Uuid
-  empresaId      String    @db.Uuid
-  conciliacionId String    @db.Uuid
-  descripcion    String
-  estado         String    @default("ABIERTO")
-  resueltoPorId  String?   @db.Uuid
-  resolucion     String?
-  creadoEn       DateTime  @default(now()) @db.Timestamptz(3)
-  resueltoEn     DateTime? @db.Timestamptz(3)
-
-  empresa      Empresa              @relation(fields: [empresaId], references: [id])
-  conciliacion ConciliacionBotellon @relation(fields: [conciliacionId], references: [id])
-
-  @@index([empresaId, estado])
-  @@map("casos_diferencia")
 }
 
 // ==================== MATERIAS PRIMAS Y PRODUCCION ==========================
@@ -1207,8 +1114,6 @@ enum PrioridadNotificacion {
 
 enum CategoriaNotificacion {
   INVENTARIO
-  RECEPCION
-  IOT
   MANTENIMIENTO
   SEGURIDAD
   AUDITORIA
@@ -1246,6 +1151,8 @@ model PreferenciaNotificacion {
   id             String   @id @default(uuid()) @db.Uuid
   usuarioId      String   @unique @db.Uuid
   telegramActivo Boolean  @default(false)
+  // Las notificaciones llegan tambien al correo del usuario.
+  correoActivo   Boolean  @default(true)
   // Categorias que el usuario acepta recibir por Telegram. Vacio = todas.
   categorias     String[] @default([])
   creadaEn       DateTime @default(now()) @db.Timestamptz(3)
@@ -1287,72 +1194,6 @@ model TelegramCuenta {
   @@map("telegram_cuentas")
 }
 
-// ====================== IOT: RECEPCION INTELIGENTE ======================
-
-enum EstadoRecepcionIoT {
-  PENDIENTE
-  VALIDADA
-  CLASIFICANDO
-  COMPLETADA
-  FALLIDA
-}
-
-model DispositivoIoT {
-  id             String    @id @default(uuid()) @db.Uuid
-  empresaId      String    @db.Uuid
-  deviceId       String
-  nombre         String
-  ubicacion      String?
-  estado         String    @default("desconocido")
-  ultimaConexion DateTime? @db.Timestamptz(3)
-  creadoEn       DateTime  @default(now()) @db.Timestamptz(3)
-
-  empresa     Empresa       @relation(fields: [empresaId], references: [id])
-  eventos     EventoIoT[]
-  incidencias Incidencia[]
-
-  @@unique([empresaId, deviceId])
-  @@map("dispositivos_iot")
-}
-
-model EventoIoT {
-  id            String   @id @default(uuid()) @db.Uuid
-  empresaId     String   @db.Uuid
-  dispositivoId String?  @db.Uuid
-  tipo          String
-  datos         Json?
-  creadoEn      DateTime @default(now()) @db.Timestamptz(3)
-
-  empresa     Empresa         @relation(fields: [empresaId], references: [id])
-  dispositivo DispositivoIoT? @relation(fields: [dispositivoId], references: [id])
-
-  @@index([empresaId, creadoEn])
-  @@map("eventos_iot")
-}
-
-model RecepcionIoT {
-  id             String             @id @default(uuid()) @db.Uuid
-  empresaId      String             @db.Uuid
-  idOperacion    String
-  codigoProducto String
-  productoId     String?            @db.Uuid
-  cantidad       Int
-  estado         EstadoRecepcionIoT @default(PENDIENTE)
-  mensaje        String?
-  usuarioId      String?            @db.Uuid
-  documentoId    String?            @db.Uuid
-  creadaEn       DateTime           @default(now()) @db.Timestamptz(3)
-  actualizadaEn  DateTime           @updatedAt @db.Timestamptz(3)
-
-  empresa  Empresa   @relation(fields: [empresaId], references: [id])
-  producto Producto? @relation(fields: [productoId], references: [id])
-  usuario  Usuario?  @relation(fields: [usuarioId], references: [id])
-
-  @@unique([empresaId, idOperacion])
-  @@index([empresaId, creadaEn])
-  @@map("recepciones_iot")
-}
-
 // ====================== MANTENIMIENTO ======================
 
 enum EstadoIncidencia {
@@ -1362,23 +1203,21 @@ enum EstadoIncidencia {
 }
 
 model Incidencia {
-  id            String             @id @default(uuid()) @db.Uuid
-  empresaId     String             @db.Uuid
+  id            String                @id @default(uuid()) @db.Uuid
+  empresaId     String                @db.Uuid
   titulo        String
   descripcion   String
-  estado        EstadoIncidencia   @default(ABIERTA)
+  estado        EstadoIncidencia      @default(ABIERTA)
   prioridad     PrioridadNotificacion @default(MEDIA)
-  dispositivoId String?            @db.Uuid
-  creadaPorId   String?            @db.Uuid
-  asignadaAId   String?            @db.Uuid
-  creadaEn      DateTime           @default(now()) @db.Timestamptz(3)
-  actualizadaEn DateTime           @updatedAt @db.Timestamptz(3)
-  resueltaEn    DateTime?          @db.Timestamptz(3)
+  creadaPorId   String?               @db.Uuid
+  asignadaAId   String?               @db.Uuid
+  creadaEn      DateTime              @default(now()) @db.Timestamptz(3)
+  actualizadaEn DateTime              @updatedAt @db.Timestamptz(3)
+  resueltaEn    DateTime?             @db.Timestamptz(3)
 
-  empresa     Empresa         @relation(fields: [empresaId], references: [id])
-  dispositivo DispositivoIoT? @relation(fields: [dispositivoId], references: [id])
-  creadaPor   Usuario?        @relation("IncidenciaCreador", fields: [creadaPorId], references: [id])
-  asignadaA   Usuario?        @relation("IncidenciaAsignada", fields: [asignadaAId], references: [id])
+  empresa   Empresa  @relation(fields: [empresaId], references: [id])
+  creadaPor Usuario? @relation("IncidenciaCreador", fields: [creadaPorId], references: [id])
+  asignadaA Usuario? @relation("IncidenciaAsignada", fields: [asignadaAId], references: [id])
 
   @@index([empresaId, estado])
   @@map("incidencias")
@@ -1387,12 +1226,12 @@ model Incidencia {
 // ====================== AGENTE IA ======================
 
 model ConversacionIA {
-  id             String   @id @default(uuid()) @db.Uuid
-  empresaId      String   @db.Uuid
-  usuarioId      String   @db.Uuid
-  titulo         String   @default("Conversacion")
-  creadaEn       DateTime @default(now()) @db.Timestamptz(3)
-  actualizadaEn  DateTime @updatedAt @db.Timestamptz(3)
+  id            String   @id @default(uuid()) @db.Uuid
+  empresaId     String   @db.Uuid
+  usuarioId     String   @db.Uuid
+  titulo        String   @default("Conversacion")
+  creadaEn      DateTime @default(now()) @db.Timestamptz(3)
+  actualizadaEn DateTime @updatedAt @db.Timestamptz(3)
 
   empresa  Empresa     @relation(fields: [empresaId], references: [id])
   usuario  Usuario     @relation(fields: [usuarioId], references: [id])
@@ -1414,4 +1253,33 @@ model MensajeIA {
 
   @@index([conversacionId, creadaEn])
   @@map("mensajes_ia")
+}
+
+// ====================== VERIFICACION POR CORREO ======================
+
+enum PropositoCodigo {
+  REGISTRO
+  SEGUNDO_FACTOR
+  RECUPERACION
+}
+
+// Codigo de un solo uso enviado por correo. Solo se guarda su HMAC: quien lea
+// la base de datos no puede usarlo.
+model CodigoVerificacion {
+  id         String          @id @default(uuid()) @db.Uuid
+  email      String
+  proposito  PropositoCodigo
+  codigoHash String
+  usuarioId  String?         @db.Uuid
+  intentos   Int             @default(0)
+  expiraEn   DateTime        @db.Timestamptz(3)
+  usadoEn    DateTime?       @db.Timestamptz(3)
+  ip         String?
+  creadoEn   DateTime        @default(now()) @db.Timestamptz(3)
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([email, proposito, creadoEn])
+  @@index([expiraEn])
+  @@map("codigos_verificacion")
 }

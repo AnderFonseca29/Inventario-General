@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  Logger,
   HttpException,
   Injectable,
   UnauthorizedException,
@@ -25,6 +26,15 @@ import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { RegistroDto } from './dto/registro.dto';
 import { CaptchaService } from './captcha.service';
+import { CodigosService, MINUTOS_VIGENCIA_CODIGO } from './codigos.service';
+import { CorreoService, enmascararCorreo } from '../correo/correo.service';
+import {
+  ConfirmarRecuperacionDto,
+  RecuperarContrasenaDto,
+  ReenviarSegundoFactorDto,
+  SegundoFactorDto,
+  SolicitarCodigoRegistroDto,
+} from './dto/verificacion.dto';
 import type { TokensSesion } from './sesion-cookies.service';
 
 /**
@@ -34,6 +44,14 @@ import type { TokensSesion } from './sesion-cookies.service';
  * revocarian todas las sesiones por un falso positivo de reutilizacion.
  */
 const GRACIA_REFRESCO_MS = 10_000;
+
+/** Respuesta del primer paso del login cuando se exige el codigo por correo. */
+export interface DesafioSegundoFactor {
+  requiereSegundoFactor: true;
+  desafioId: string;
+  destino: string;
+  expiraEn: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -45,7 +63,16 @@ export class AuthService {
     private readonly permisosCache: PermisosCacheService,
     private readonly aprovisionamiento: AprovisionamientoService,
     private readonly captcha: CaptchaService,
+    private readonly codigos: CodigosService,
+    private readonly correo: CorreoService,
   ) {}
+
+  private readonly logger = new Logger(AuthService.name);
+
+  /** Verificacion en dos pasos por correo (activa salvo TWO_FACTOR_ENABLED=false). */
+  private segundoFactorActivo(): boolean {
+    return this.config.get<string>('TWO_FACTOR_ENABLED') !== 'false';
+  }
 
   private hashToken(token: string): string {
     return createHash('sha256').update(token).digest('hex');
@@ -275,24 +302,306 @@ export class AuthService {
     const valida = await argon2.verify(usuario.passwordHash, dto.password);
     if (!valida) {
       await this.registrarIntento(email, ip, false);
+      void this.alertarIntentosFallidos(usuario, ip);
       throw new UnauthorizedException('Correo o contraseña incorrectos');
     }
 
-    const user = await this.loadAuthenticatedUser(usuario.id);
+    if (this.segundoFactorActivo()) {
+      return this.iniciarSegundoFactor(usuario, ip);
+    }
+    return this.completarLogin(usuario.id, email, ip, userAgent);
+  }
+
+  /**
+   * Al quinto fallo seguido en la ventana de bloqueo avisa al dueno de la
+   * cuenta: puede ser un ataque de fuerza bruta. Solo se envia una vez por
+   * racha para no inundar el buzon.
+   */
+  private async alertarIntentosFallidos(
+    usuario: { id: string; email: string; nombre: string; empresaId: string | null },
+    ip?: string,
+  ): Promise<void> {
+    try {
+      const { porEmail } = await this.intentosRecientes(usuario.email);
+      if (porEmail !== 5) return;
+      await this.auditoria.registrar({
+        empresaId: usuario.empresaId,
+        usuarioId: usuario.id,
+        accion: 'auth.intentos_fallidos',
+        entidad: 'Usuario',
+        entidadId: usuario.id,
+        ip,
+      });
+      await this.correo.enviar({
+        para: usuario.email,
+        asunto: 'Alerta de seguridad: intentos fallidos en tu cuenta de Gestock',
+        titulo: 'Detectamos intentos fallidos de acceso',
+        parrafos: [
+          `Hola ${usuario.nombre.split(' ')[0]}, hubo 5 intentos seguidos de entrar a tu cuenta con una contraseña incorrecta.`,
+          'Bloqueamos temporalmente los nuevos intentos. Si fuiste tú, espera unos minutos e inténtalo de nuevo.',
+          'Si no fuiste tú, tu cuenta sigue protegida por la verificación en dos pasos, pero te recomendamos cambiar la contraseña.',
+        ],
+        nota: ip ? `Intentos desde la IP ${ip}.` : undefined,
+      });
+    } catch (error) {
+      this.logger.warn(`No se pudo alertar intentos fallidos: ${(error as Error).message}`);
+    }
+  }
+
+  /** Emite tokens y deja constancia del acceso exitoso. */
+  private async completarLogin(usuarioId: string, email: string, ip?: string, userAgent?: string) {
+    const user = await this.loadAuthenticatedUser(usuarioId);
     const tokens = await this.emitirTokens(user, ip, userAgent);
 
     await Promise.all([
       this.prisma.usuario.update({
-        where: { id: usuario.id },
+        where: { id: usuarioId },
         data: { ultimoLogin: new Date() },
       }),
       this.registrarIntento(email, ip, true),
     ]);
+    await this.auditoria.registrar({
+      empresaId: user.empresaId,
+      usuarioId,
+      accion: 'auth.login',
+      entidad: 'Usuario',
+      entidadId: usuarioId,
+      ip,
+    });
 
     return { ...tokens, user };
   }
 
   /**
+   * Paso 1 del segundo factor: envia un codigo al correo del usuario. Si en el
+   * ultimo minuto ya se envio uno, se reutiliza ese desafio en lugar de
+   * mandar otro (evita duplicados al pulsar dos veces "Entrar").
+   */
+  private async iniciarSegundoFactor(
+    usuario: { id: string; email: string; nombre: string },
+    ip?: string,
+  ): Promise<DesafioSegundoFactor> {
+    const reciente = await this.prisma.codigoVerificacion.findFirst({
+      where: {
+        usuarioId: usuario.id,
+        proposito: 'SEGUNDO_FACTOR',
+        usadoEn: null,
+        expiraEn: { gt: new Date() },
+        creadoEn: { gte: new Date(Date.now() - 60_000) },
+      },
+      orderBy: { creadoEn: 'desc' },
+      select: { id: true, expiraEn: true },
+    });
+    if (reciente) {
+      return {
+        requiereSegundoFactor: true,
+        desafioId: reciente.id,
+        destino: enmascararCorreo(usuario.email),
+        expiraEn: reciente.expiraEn.toISOString(),
+      };
+    }
+
+    const emitido = await this.codigos.emitir(usuario.email, 'SEGUNDO_FACTOR', {
+      usuarioId: usuario.id,
+      ip,
+    });
+    await this.correo.enviarObligatorio({
+      para: usuario.email,
+      asunto: `${emitido.codigo} es tu código de acceso a Gestock`,
+      titulo: 'Confirma que eres tú',
+      parrafos: [
+        `Hola ${usuario.nombre.split(' ')[0]}, recibimos un inicio de sesión en tu cuenta de Gestock.`,
+        'Ingresa este código para terminar de entrar:',
+      ],
+      codigo: emitido.codigo,
+      nota: `El código vence en ${MINUTOS_VIGENCIA_CODIGO} minutos. Si no intentaste entrar, cambia tu contraseña: alguien la conoce.${ip ? ` Solicitud desde la IP ${ip}.` : ''}`,
+    });
+
+    return {
+      requiereSegundoFactor: true,
+      desafioId: emitido.id,
+      destino: enmascararCorreo(usuario.email),
+      expiraEn: emitido.expiraEn.toISOString(),
+    };
+  }
+
+  /** Paso 2 del login: valida el codigo y abre la sesion. */
+  async verificarSegundoFactor(dto: SegundoFactorDto, ip?: string, userAgent?: string) {
+    const desafio = await this.codigos.desafioVigente(dto.desafioId, 'SEGUNDO_FACTOR');
+    if (!desafio || !desafio.usuarioId) {
+      throw new BadRequestException('La verificación expiró. Inicia sesión de nuevo.');
+    }
+    await this.codigos.canjear(desafio.email, 'SEGUNDO_FACTOR', dto.codigo, desafio.id);
+    return this.completarLogin(desafio.usuarioId, desafio.email, ip, userAgent);
+  }
+
+  /** Reenvia el codigo de un desafio pendiente (respeta los limites de envio). */
+  async reenviarSegundoFactor(
+    dto: ReenviarSegundoFactorDto,
+    ip?: string,
+  ): Promise<DesafioSegundoFactor> {
+    const desafio = await this.codigos.desafioVigente(dto.desafioId, 'SEGUNDO_FACTOR');
+    if (!desafio || !desafio.usuarioId) {
+      throw new BadRequestException('La verificación expiró. Inicia sesión de nuevo.');
+    }
+    // Un desafio solo se puede reenviar durante 30 minutos desde el login.
+    if (Date.now() - desafio.creadoEn.getTime() > 30 * 60_000) {
+      throw new BadRequestException('La verificación expiró. Inicia sesión de nuevo.');
+    }
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id: desafio.usuarioId },
+      select: { id: true, email: true, nombre: true, activo: true },
+    });
+    if (!usuario?.activo) {
+      throw new UnauthorizedException('Usuario inactivo o inexistente');
+    }
+    const emitido = await this.codigos.emitir(usuario.email, 'SEGUNDO_FACTOR', {
+      usuarioId: usuario.id,
+      ip,
+    });
+    await this.correo.enviarObligatorio({
+      para: usuario.email,
+      asunto: `${emitido.codigo} es tu nuevo código de acceso a Gestock`,
+      titulo: 'Tu nuevo código de acceso',
+      parrafos: ['Pediste un código nuevo para entrar a Gestock. Este reemplaza al anterior:'],
+      codigo: emitido.codigo,
+      nota: `Vence en ${MINUTOS_VIGENCIA_CODIGO} minutos. Si no fuiste tú, cambia tu contraseña.`,
+    });
+    return {
+      requiereSegundoFactor: true,
+      desafioId: emitido.id,
+      destino: enmascararCorreo(usuario.email),
+      expiraEn: emitido.expiraEn.toISOString(),
+    };
+  }
+
+  // ------------------------- Verificacion del correo ------------------------
+
+  /** Paso 1 del registro: comprueba que el correo existe enviandole un codigo. */
+  async solicitarCodigoRegistro(dto: SolicitarCodigoRegistroDto, ip?: string) {
+    const email = dto.email.trim().toLowerCase();
+    const existe = await this.prisma.usuario.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existe) {
+      throw new ConflictException(
+        'Ese correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.',
+      );
+    }
+    const emitido = await this.codigos.emitir(email, 'REGISTRO', { ip });
+    await this.correo.enviarObligatorio({
+      para: email,
+      asunto: `${emitido.codigo} es tu código para crear tu cuenta en Gestock`,
+      titulo: 'Verifica tu correo',
+      parrafos: [
+        'Estás creando una cuenta en Gestock. Para confirmar que este correo es tuyo, ingresa el siguiente código en el formulario de registro:',
+      ],
+      codigo: emitido.codigo,
+      nota: `El código vence en ${MINUTOS_VIGENCIA_CODIGO} minutos. Si no solicitaste una cuenta, ignora este mensaje.`,
+    });
+    return {
+      ok: true,
+      destino: enmascararCorreo(email),
+      expiraEn: emitido.expiraEn.toISOString(),
+    };
+  }
+
+  // ------------------------ Recuperacion de contrasena ----------------------
+
+  /**
+   * Siempre responde lo mismo exista o no la cuenta, para no revelar que
+   * correos estan registrados.
+   */
+  async solicitarRecuperacion(dto: RecuperarContrasenaDto, ip?: string) {
+    const email = dto.email.trim().toLowerCase();
+    const respuesta = {
+      ok: true,
+      mensaje:
+        'Si el correo está registrado, te enviamos un código para restablecer la contraseña.',
+    };
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { email },
+      select: { id: true, nombre: true, activo: true },
+    });
+    if (!usuario?.activo) return respuesta;
+
+    try {
+      const emitido = await this.codigos.emitir(email, 'RECUPERACION', {
+        usuarioId: usuario.id,
+        ip,
+      });
+      await this.correo.enviar({
+        para: email,
+        asunto: `${emitido.codigo} es tu código para restablecer la contraseña de Gestock`,
+        titulo: 'Restablece tu contraseña',
+        parrafos: [
+          `Hola ${usuario.nombre.split(' ')[0]}, recibimos una solicitud para cambiar la contraseña de tu cuenta.`,
+          'Ingresa este código en la pantalla de recuperación:',
+        ],
+        codigo: emitido.codigo,
+        nota: `Vence en ${MINUTOS_VIGENCIA_CODIGO} minutos. Si no lo pediste, ignora este correo: tu contraseña actual sigue funcionando.`,
+      });
+    } catch (error) {
+      // Limites de envio o fallas de correo no se revelan al solicitante.
+      this.logger.warn(`Recuperacion no enviada: ${(error as Error).message}`);
+    }
+    return respuesta;
+  }
+
+  async confirmarRecuperacion(dto: ConfirmarRecuperacionDto, ip?: string) {
+    const email = dto.email.trim().toLowerCase();
+    const canje = await this.codigos.canjear(email, 'RECUPERACION', dto.codigo);
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { email },
+      select: { id: true, nombre: true, activo: true, empresaId: true },
+    });
+    if (!usuario?.activo || (canje.usuarioId && canje.usuarioId !== usuario.id)) {
+      throw new BadRequestException('El código expiró o no es válido. Solicita uno nuevo.');
+    }
+
+    const passwordHash = await argon2.hash(dto.password);
+    await this.prisma.$transaction([
+      this.prisma.usuario.update({
+        where: { id: usuario.id },
+        data: { passwordHash, emailVerificado: true },
+      }),
+      // Cambiar la contrasena cierra todas las sesiones abiertas.
+      this.prisma.refreshToken.updateMany({
+        where: { usuarioId: usuario.id, revocado: false },
+        data: { revocado: true, revocadoEn: new Date() },
+      }),
+      // Los fallos previos ya no deben bloquear al dueno legitimo.
+      this.prisma.intentoLogin.deleteMany({ where: { email, exito: false } }),
+    ]);
+    this.permisosCache.invalidar(usuario.id);
+
+    await this.auditoria.registrar({
+      empresaId: usuario.empresaId,
+      usuarioId: usuario.id,
+      accion: 'auth.contrasena_restablecida',
+      entidad: 'Usuario',
+      entidadId: usuario.id,
+      ip,
+    });
+    void this.avisarCambioContrasena(email, usuario.nombre, ip);
+    return { ok: true };
+  }
+
+  private async avisarCambioContrasena(email: string, nombre: string, ip?: string) {
+    await this.correo.enviar({
+      para: email,
+      asunto: 'Tu contraseña de Gestock cambió',
+      titulo: 'Tu contraseña cambió',
+      parrafos: [
+        `Hola ${nombre.split(' ')[0]}, la contraseña de tu cuenta de Gestock se cambió correctamente y cerramos las sesiones abiertas en otros dispositivos.`,
+      ],
+      nota: `Si no fuiste tú, recupera tu cuenta de inmediato desde "¿Olvidaste tu contraseña?" y avisa al administrador de tu empresa.${ip ? ` Cambio realizado desde la IP ${ip}.` : ''}`,
+    });
+  }
+
+  /**
+   * Registro público:  /**
    * Registro público: crea empresa, propietario y prueba en una transacción y
    * devuelve la misma forma que el login, para que el cliente entre directo.
    */
@@ -312,10 +621,21 @@ export class AuthService {
       );
     }
 
+    if (dto.nit) {
+      const nitOcupado = await this.prisma.empresa.findUnique({
+        where: { nit: dto.nit.trim() },
+        select: { id: true },
+      });
+      if (nitOcupado) {
+        throw new ConflictException('El NIT ya está registrado. Si es tu empresa, inicia sesión.');
+      }
+    }
+
+    // El correo se comprueba con el codigo enviado en el paso 1. Se canjea al
+    // final de las validaciones para no gastarlo si otro dato falla.
+    await this.codigos.canjear(email, 'REGISTRO', dto.codigoVerificacion);
+
     const passwordHash = await argon2.hash(dto.password);
-    // Sin proveedor de correo configurado no se puede verificar la cuenta:
-    // se deja habilitada para no bloquear a usuarios reales.
-    const correoHabilitado = this.config.get<string>('EMAIL_ENABLED') === 'true';
 
     let alta: Awaited<ReturnType<AprovisionamientoService['crear']>>;
     try {
@@ -340,7 +660,7 @@ export class AuthService {
             nombre: dto.nombreAdmin,
             email,
             passwordHash,
-            emailVerificado: !correoHabilitado,
+            emailVerificado: true,
           },
         );
 
@@ -385,9 +705,25 @@ export class AuthService {
       ip,
     });
 
+    void this.correo.enviar({
+      para: email,
+      asunto: 'Bienvenido a Gestock',
+      titulo: `¡Bienvenido a Gestock, ${dto.nombreAdmin.split(' ')[0]}!`,
+      parrafos: [
+        `La cuenta de ${alta.empresa.nombre} quedó creada. Tienes ${DIAS_PRUEBA} días de prueba con todas las funciones.`,
+        'Para empezar: crea tus categorías y productos en Catálogos, registra tus bodegas y carga el stock inicial con un documento de entrada.',
+        'El asistente de Gestock dentro del inventario te guía paso a paso y analiza tus datos.',
+      ],
+      boton: { texto: 'Entrar a Gestock', url: `${this.urlApp()}/login` },
+    });
+
     const user = await this.loadAuthenticatedUser(alta.administrador.id);
     const tokens = await this.emitirTokens(user, ip, userAgent);
     return { ...tokens, user };
+  }
+
+  private urlApp(): string {
+    return (this.config.get<string>('APP_URL') ?? 'http://localhost:4200').replace(/\/+$/, '');
   }
 
   async refresh(dto: { refreshToken: string }, ip?: string, userAgent?: string) {
@@ -485,18 +821,8 @@ export class AuthService {
       throw new UnauthorizedException('La contraseña actual no es correcta');
     }
 
-    // Regla de contraseña: mínimo 10 caracteres, mayúscula, minúscula y número.
-    const nuevas = dto.newPassword ?? '';
-    const reglas = [
-      nuevas.length >= 10,
-      /[a-z]/.test(nuevas),
-      /[A-Z]/.test(nuevas),
-      /[0-9]/.test(nuevas),
-    ];
-    if (!reglas.every(Boolean)) {
-      throw new BadRequestException(
-        'La nueva contraseña debe tener al menos 10 caracteres e incluir mayúscula, minúscula y número',
-      );
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException('La nueva contraseña debe ser distinta de la actual');
     }
 
     const passwordHash = await argon2.hash(dto.newPassword);
@@ -507,10 +833,18 @@ export class AuthService {
       }),
       this.prisma.refreshToken.updateMany({
         where: { usuarioId, revocado: false },
-        data: { revocado: true },
+        data: { revocado: true, revocadoEn: new Date() },
       }),
     ]);
 
+    await this.auditoria.registrar({
+      empresaId: usuario.empresaId,
+      usuarioId,
+      accion: 'auth.contrasena_cambiada',
+      entidad: 'Usuario',
+      entidadId: usuarioId,
+    });
+    void this.avisarCambioContrasena(usuario.email, usuario.nombre);
     return { ok: true };
   }
 }

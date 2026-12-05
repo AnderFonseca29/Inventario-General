@@ -19,6 +19,7 @@ const dtoBase = {
   nombreAdmin: 'Ana Pérez',
   email: 'Ana@Empresa.com',
   password: 'Roble*2026',
+  codigoVerificacion: '482913',
   aceptaTerminos: true,
 };
 
@@ -34,7 +35,9 @@ interface ServicioInterno {
   }>;
 }
 
-function crearServicio(opciones: { existeUsuario?: boolean } = {}) {
+function crearServicio(
+  opciones: { existeUsuario?: boolean; existeNit?: boolean; codigoInvalido?: boolean } = {},
+) {
   const tx = {
     aceptacionLegal: {
       createMany: jest.fn((argumentos: { data: Datos[]; skipDuplicates?: boolean }) => {
@@ -50,8 +53,21 @@ function crearServicio(opciones: { existeUsuario?: boolean } = {}) {
         Promise.resolve(opciones.existeUsuario ? { id: 'u-existente' } : null),
       ),
     },
+    empresa: {
+      findUnique: jest.fn(() => Promise.resolve(opciones.existeNit ? { id: 'emp-x' } : null)),
+    },
     $transaction: jest.fn((cb: (cliente: unknown) => unknown) => cb(tx)),
   };
+  const codigos = {
+    canjear: jest.fn(() =>
+      opciones.codigoInvalido
+        ? Promise.reject(
+            new BadRequestException('El código expiró o no es válido. Solicita uno nuevo.'),
+          )
+        : Promise.resolve({ id: 'cod-1', usuarioId: null }),
+    ),
+  };
+  const correo = { enviar: jest.fn(() => Promise.resolve(true)) };
 
   const aprovisionamiento = {
     crear: jest.fn((_tx: unknown, _empresa: Datos, _admin: Datos) => {
@@ -86,6 +102,8 @@ function crearServicio(opciones: { existeUsuario?: boolean } = {}) {
     {} as never,
     aprovisionamiento as never,
     captcha as never,
+    codigos as never,
+    correo as never,
   );
 
   const interno = servicio as unknown as ServicioInterno;
@@ -104,10 +122,33 @@ function crearServicio(opciones: { existeUsuario?: boolean } = {}) {
     refreshExpiraEn: Date.now() + 7 * 24 * 60 * 60 * 1000,
   });
 
-  return { servicio, prisma, tx, aprovisionamiento, auditoria, captcha };
+  return { servicio, prisma, tx, aprovisionamiento, auditoria, captcha, codigos, correo };
 }
 
 describe('AuthService.registro', () => {
+  it('exige el código enviado al correo antes de crear la empresa', async () => {
+    const { servicio, aprovisionamiento, codigos } = crearServicio({ codigoInvalido: true });
+    await expect(servicio.registro(dtoBase, '127.0.0.1', 'jest')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(codigos.canjear).toHaveBeenCalledWith('ana@empresa.com', 'REGISTRO', '482913');
+    expect(aprovisionamiento.crear).not.toHaveBeenCalled();
+  });
+
+  it('no gasta el código si el NIT ya está registrado', async () => {
+    const { servicio, codigos } = crearServicio({ existeNit: true });
+    await expect(servicio.registro(dtoBase)).rejects.toBeInstanceOf(ConflictException);
+    expect(codigos.canjear).not.toHaveBeenCalled();
+  });
+
+  it('envía el correo de bienvenida al crear la cuenta', async () => {
+    const { servicio, correo } = crearServicio();
+    await servicio.registro(dtoBase);
+    expect(correo.enviar).toHaveBeenCalledWith(
+      expect.objectContaining({ para: 'ana@empresa.com', asunto: 'Bienvenido a Gestock' }),
+    );
+  });
+
   it('devuelve la misma forma que el login', async () => {
     const { servicio } = crearServicio();
     const resultado = await servicio.registro(dtoBase, '127.0.0.1', 'jest');

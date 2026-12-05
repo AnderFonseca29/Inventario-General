@@ -76,7 +76,7 @@ describeSiHayBase('Concurrencia de inventario (hallazgo A)', () => {
     bodegaDestinoId = destino.id;
 
     const producto = await prisma.producto.create({
-      data: { empresaId, nombre: 'Botellon 20L', sku: `BOT-${sufijo}` },
+      data: { empresaId, nombre: 'Producto de prueba', sku: `PRD-${sufijo}` },
     });
     productoId = producto.id;
   });
