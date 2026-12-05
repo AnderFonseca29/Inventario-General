@@ -587,7 +587,7 @@ export class IaToolsService {
     if (r.productosAgotados > 0) {
       recomendaciones.push({
         tipo: 'critico',
-        texto: `${r.productosAgotados} producto(s) agotado(s). Registra una entrada o un traslado para no perder ventas.`,
+        texto: `${r.productosAgotados === 1 ? '1 producto agotado' : `${r.productosAgotados} productos agotados`}. Registra una entrada o un traslado para no perder ventas.`,
       });
     }
     for (const p of a.reponer.slice(0, 3)) {
@@ -599,13 +599,13 @@ export class IaToolsService {
     if (r.productosStockBajo > 0) {
       recomendaciones.push({
         tipo: 'alerta',
-        texto: `${r.productosStockBajo} producto(s) con stock bajo (${r.umbralStockBajo} unidades o menos).`,
+        texto: `${r.productosStockBajo === 1 ? '1 producto' : `${r.productosStockBajo} productos`} con stock bajo (${r.umbralStockBajo} unidades o menos).`,
       });
     }
     if (a.sinMovimiento.length > 0) {
       recomendaciones.push({
         tipo: 'info',
-        texto: `${a.sinMovimiento.length} producto(s) sin salidas en 30 días inmovilizan capital. Evalúa promociones o traslados.`,
+        texto: `${a.sinMovimiento.length === 1 ? '1 producto sin salidas en 30 días inmoviliza' : `${a.sinMovimiento.length} productos sin salidas en 30 días inmovilizan`} capital. Evalúa promociones o traslados.`,
       });
     }
     if (recomendaciones.length === 0) {

@@ -849,11 +849,18 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   }
 }
 
+/** Íconos propios por módulo: antes Catálogo e Inventario compartían 'box'. */
+const ICONO_POR_RUTA: Record<string, string> = {
+  '/catalogos': 'tag',
+  '/inventario': 'warehouse',
+  '/mantenimiento': 'wrench',
+};
+
 function toNavItem(modulo: Modulo): NavItem {
   const implementado = modulo.implementado && !!modulo.ruta;
   return {
     label: modulo.nombre,
-    icono: modulo.icono,
+    icono: (modulo.ruta && ICONO_POR_RUTA[modulo.ruta]) || modulo.icono,
     ruta: implementado ? `/app${modulo.ruta as string}` : undefined,
     pronto: !implementado,
   };

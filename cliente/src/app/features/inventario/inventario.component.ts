@@ -228,7 +228,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               }
               <table class="table table-sm">
                 <thead>
-                  <tr><th>Producto</th><th class="ta-right">Cantidad</th><th class="ta-right">Costo</th></tr>
+                  <tr><th>Producto</th><th class="ta-right">Cantidad</th><th class="ta-right">Costo</th><th class="ta-right">Subtotal</th></tr>
                 </thead>
                 <tbody>
                   @for (det of doc.detalles; track det.id) {
@@ -236,9 +236,16 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                       <td>{{ det.nombreSnapshot || det.producto?.nombre }}</td>
                       <td class="ta-right">{{ numero(det.cantidad) }}</td>
                       <td class="ta-right cell-muted">{{ dinero(det.costoUnitario) }}</td>
+                      <td class="ta-right"><span class="qty">{{ subtotalDetalle(det) }}</span></td>
                     </tr>
                   }
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="ta-right"><strong>Total</strong></td>
+                    <td class="ta-right"><span class="qty">{{ totalDetalle(doc.detalles) }}</span></td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
             <div class="modal-footer">
@@ -256,15 +263,23 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 @if (errorModal()) {
                   <div class="alert alert-error"><app-icon name="warning" /><span>{{ errorModal() }}</span></div>
                 }
+                <fieldset class="tipos-doc">
+                  <legend>Tipo de documento</legend>
+                  @for (t of tiposDoc; track t.tipo) {
+                    <label class="tipo-doc" [class.is-activo]="form.controls.tipo.value === t.tipo">
+                      <input type="radio" formControlName="tipo" [value]="t.tipo" (change)="onTipoChange()" />
+                      <span class="tipo-doc__icono" [class]="'tipo-doc__icono tipo-doc__icono--' + t.tono">
+                        <app-icon [name]="t.icono" />
+                      </span>
+                      <span class="tipo-doc__texto">
+                        <strong>{{ etiquetaTipo(t.tipo) }}</strong>
+                        <small>{{ t.ayuda }}</small>
+                      </span>
+                    </label>
+                  }
+                </fieldset>
+
                 <div class="form-row">
-                  <div class="form-group">
-                    <label for="tipo">Tipo de documento</label>
-                    <select id="tipo" class="form-control" formControlName="tipo" (change)="onTipoChange()">
-                      @for (t of tiposManuales; track t) {
-                        <option [value]="t">{{ etiquetaTipo(t) }}</option>
-                      }
-                    </select>
-                  </div>
                   <div class="form-group">
                     <label for="bodegaId">{{ esTransferencia() ? 'Bodega origen' : 'Bodega' }}</label>
                     <select id="bodegaId" class="form-control" formControlName="bodegaId">
@@ -285,38 +300,71 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                       </select>
                     </div>
                   }
-                  <div class="form-group full">
+                  <div class="form-group" [class.full]="esTransferencia()">
                     <label for="observaciones">Observaciones (opcional)</label>
-                    <input id="observaciones" class="form-control" formControlName="observaciones" />
+                    <input id="observaciones" class="form-control" formControlName="observaciones" placeholder="Ej. factura 1234 del proveedor" />
                   </div>
                 </div>
 
+                @if (esTransferencia()) {
+                  <p class="doc-aviso"><app-icon name="info" /> El traslado descuenta de la bodega origen y suma en la destino; el total de la empresa no cambia.</p>
+                } @else if (esAjuste()) {
+                  <p class="doc-aviso"><app-icon name="info" /> Escribe la diferencia del conteo: positiva para sumar (ej. 5) y negativa para restar (ej. -3).</p>
+                }
+
                 <div class="lineas-head">
-                  <label>Detalle</label>
+                  <span class="lineas-titulo">
+                    Productos <span class="lineas-cuenta">{{ detalles.length }}</span>
+                  </span>
                   <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">
-                    <app-icon name="plus" /> Agregar
+                    <app-icon name="plus" /> Agregar producto
                   </button>
                 </div>
 
                 <div formArrayName="detalles" class="lineas">
-                  @for (linea of detalles.controls; track $index; let i = $index) {
-                    <div [formGroupName]="i" class="linea">
-                      <select class="form-control" formControlName="productoId" aria-label="Producto">
-                        <option value="">Producto…</option>
-                        @for (p of productos(); track p.id) {
-                          <option [value]="p.id">{{ p.sku }} · {{ p.nombre }}</option>
-                        }
-                      </select>
-                      <input class="form-control" type="number" step="any" formControlName="cantidad"
-                        [placeholder]="esAjuste() ? '± cantidad' : 'Cantidad'" [attr.aria-label]="esAjuste() ? 'Cantidad de ajuste' : 'Cantidad'" />
-                      <input class="form-control" type="number" step="any" formControlName="costoUnitario"
-                        placeholder="Costo (opcional)" aria-label="Costo unitario (opcional)" />
-                      <button type="button" class="btn btn-danger btn-sm" (click)="quitarLinea(i)"
+                  <div class="linea linea--cabecera" aria-hidden="true">
+                    <span>Producto</span>
+                    <span>{{ esAjuste() ? 'Diferencia' : 'Cantidad' }}</span>
+                    <span>Costo unitario</span>
+                    <span class="ta-right">Subtotal</span>
+                    <span></span>
+                  </div>
+                  @for (linea of detalles.controls; track linea; let i = $index) {
+                    <div [formGroupName]="i" class="linea anim-up">
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'doc-prod-' + i">Producto</label>
+                        <select [id]="'doc-prod-' + i" class="form-control" formControlName="productoId">
+                          <option value="">Selecciona un producto…</option>
+                          @for (p of productos(); track p.id) {
+                            <option [value]="p.id">{{ p.sku }} · {{ p.nombre }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'doc-cant-' + i">{{ esAjuste() ? 'Diferencia' : 'Cantidad' }}</label>
+                        <input [id]="'doc-cant-' + i" class="form-control" type="number" step="any" formControlName="cantidad"
+                          [placeholder]="esAjuste() ? '± cantidad' : 'Cantidad'" />
+                      </div>
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'doc-costo-' + i">Costo unitario</label>
+                        <input [id]="'doc-costo-' + i" class="form-control" type="number" step="any" min="0" formControlName="costoUnitario"
+                          [placeholder]="costoSugerido(i)" />
+                      </div>
+                      <div class="linea__subtotal">
+                        <span class="linea__etiqueta">Subtotal</span>
+                        <strong>{{ subtotalLinea(i) }}</strong>
+                      </div>
+                      <button type="button" class="btn btn-danger btn-sm linea__quitar" (click)="quitarLinea(i)"
                         [disabled]="detalles.length === 1" aria-label="Quitar producto de la línea">
                         <app-icon name="trash" />
                       </button>
                     </div>
                   }
+                </div>
+
+                <div class="doc-total">
+                  <span>{{ unidadesDoc() }}</span>
+                  <span>Total estimado <strong>{{ totalDoc() }}</strong></span>
                 </div>
               </div>
               <div class="modal-footer">
@@ -617,6 +665,51 @@ export class InventarioComponent {
     });
   }
 
+  readonly tiposDoc: Array<{ tipo: TipoMovimientoManual; icono: string; tono: string; ayuda: string }> = [
+    { tipo: 'ENTRADA', icono: 'plus', tono: 'ok', ayuda: 'Compras, devoluciones o producción que llega.' },
+    { tipo: 'SALIDA', icono: 'logout', tono: 'warn', ayuda: 'Ventas, consumo interno o pérdidas.' },
+    { tipo: 'AJUSTE', icono: 'edit', tono: 'info', ayuda: 'Corrige diferencias después de un conteo.' },
+    { tipo: 'TRANSFERENCIA', icono: 'refresh', tono: 'neutro', ayuda: 'Mueve productos entre dos bodegas.' },
+  ];
+
+  private lineaValor(i: number): { productoId: string; cantidad: number; costoUnitario: string } {
+    return this.detalles.at(i)?.getRawValue() ?? { productoId: '', cantidad: 0, costoUnitario: '' };
+  }
+
+  /** Costo que se usará si la línea no trae uno: el del producto. */
+  private costoLinea(i: number): number | null {
+    const l = this.lineaValor(i);
+    if (l.costoUnitario !== '' && l.costoUnitario != null) return Number(l.costoUnitario);
+    const p = this.productos().find((x) => x.id === l.productoId);
+    return p?.costo != null && p.costo !== '' ? Number(p.costo) : null;
+  }
+
+  costoSugerido(i: number): string {
+    const p = this.productos().find((x) => x.id === this.lineaValor(i).productoId);
+    return p?.costo != null && p.costo !== '' ? formatoDinero(p.costo) : 'Opcional';
+  }
+
+  subtotalLinea(i: number): string {
+    const costo = this.costoLinea(i);
+    const cantidad = Number(this.lineaValor(i).cantidad) || 0;
+    return costo == null || !this.lineaValor(i).productoId ? '—' : formatoDinero(Math.abs(cantidad) * costo);
+  }
+
+  totalDoc(): string {
+    let total = 0;
+    for (let i = 0; i < this.detalles.length; i++) {
+      const costo = this.costoLinea(i);
+      if (costo != null && this.lineaValor(i).productoId) total += Math.abs(Number(this.lineaValor(i).cantidad) || 0) * costo;
+    }
+    return formatoDinero(total);
+  }
+
+  unidadesDoc(): string {
+    let u = 0;
+    for (let i = 0; i < this.detalles.length; i++) u += Math.abs(Number(this.lineaValor(i).cantidad) || 0);
+    return `${this.numero(u)} unidades en ${this.detalles.length} ${this.detalles.length === 1 ? 'línea' : 'líneas'}`;
+  }
+
   onTipoChange(): void {
     if (!this.esTransferencia()) {
       this.form.controls.bodegaDestinoId.setValue('');
@@ -739,6 +832,19 @@ export class InventarioComponent {
   }
 
   // ------------------------------- Formato ---------------------------------
+
+  subtotalDetalle(det: { cantidad: unknown; costoUnitario?: unknown }): string {
+    if (det.costoUnitario == null || det.costoUnitario === '') return '—';
+    return formatoDinero(Math.abs(Number(det.cantidad) || 0) * Number(det.costoUnitario));
+  }
+
+  totalDetalle(detalles: Array<{ cantidad: unknown; costoUnitario?: unknown }>): string {
+    const total = detalles.reduce(
+      (s, d) => s + (d.costoUnitario == null || d.costoUnitario === '' ? 0 : Math.abs(Number(d.cantidad) || 0) * Number(d.costoUnitario)),
+      0,
+    );
+    return formatoDinero(total);
+  }
 
   numero(valor: unknown): string {
     if (valor == null || valor === '') return '0';
