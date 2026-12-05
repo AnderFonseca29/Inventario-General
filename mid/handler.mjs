@@ -138,7 +138,28 @@ export default async function handler(req, res) {
     return;
   }
 
-  const url = String(req.url ?? req.originalUrl ?? '/');
+  let url = String(req.url ?? req.originalUrl ?? '/');
+
+  // La ruta dinámica api/[...path] hace que Vercel agregue ?path=<segmentos>
+  // a cada petición. Ningún endpoint usa ese parámetro y los DTO de consulta
+  // lo rechazan ("property path should not exist"), así que se elimina aquí.
+  const corte = url.indexOf('?');
+  if (corte !== -1) {
+    const params = new URLSearchParams(url.slice(corte + 1));
+    if (params.has('path') || params.has('...path')) {
+      params.delete('path');
+      params.delete('...path');
+      const resto = params.toString();
+      url = url.slice(0, corte) + (resto ? `?${resto}` : '');
+      req.url = url;
+      req.originalUrl = url;
+      if (req.query && typeof req.query === 'object') {
+        delete req.query.path;
+        delete req.query['...path'];
+      }
+    }
+  }
+
   if (!url.startsWith('/api')) {
     req.url = `/api${url.startsWith('/') ? '' : '/'}${url}`;
     req.originalUrl = req.url;
