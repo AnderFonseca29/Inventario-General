@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERMISOS } from '../common/constants/permisos';
+import { puntoReorden } from '../common/utils/stock';
 
 /** Convierte a texto solo valores primitivos; objetos o vacios usan el defecto. */
 function texto(valor: unknown, defecto = ''): string {
@@ -88,7 +89,8 @@ export class IaToolsService {
         type: 'function',
         function: {
           name: 'stock_bajo',
-          description: 'Lista los productos agotados o por debajo del umbral de stock configurado.',
+          description:
+            'Lista los productos agotados o en su punto de reorden (el propio del producto o el umbral general).',
           parameters: SIN_PARAMETROS,
         },
       },
@@ -240,7 +242,7 @@ export class IaToolsService {
     const umbral = this.umbral();
     const activos = productos.filter((p) => p.activo && p.controlaInventario);
     const agotados = activos.filter((p) => p.stock <= 0);
-    const bajos = activos.filter((p) => p.stock > 0 && p.stock <= umbral);
+    const bajos = activos.filter((p) => p.stock > 0 && p.stock <= p.puntoReorden);
     const valor = activos.reduce((total, p) => total + p.stock * p.costo, 0);
     const unidades = activos.reduce((total, p) => total + p.stock, 0);
 
@@ -301,7 +303,7 @@ export class IaToolsService {
     const productos = await this.productosConStock(ctx.empresaId);
     const umbral = this.umbral();
     const criticos = productos
-      .filter((p) => p.activo && p.controlaInventario && p.stock <= umbral)
+      .filter((p) => p.activo && p.controlaInventario && p.stock <= p.puntoReorden)
       .sort((a, b) => a.stock - b.stock)
       .slice(0, 50);
     return {
@@ -599,7 +601,7 @@ export class IaToolsService {
     if (r.productosStockBajo > 0) {
       recomendaciones.push({
         tipo: 'alerta',
-        texto: `${r.productosStockBajo === 1 ? '1 producto' : `${r.productosStockBajo} productos`} con stock bajo (${r.umbralStockBajo} unidades o menos).`,
+        texto: `${r.productosStockBajo === 1 ? '1 producto está' : `${r.productosStockBajo} productos están`} en su punto de reorden o por debajo.`,
       });
     }
     if (a.sinMovimiento.length > 0) {
@@ -739,9 +741,11 @@ export class IaToolsService {
         controlaInventario: true,
         costo: true,
         precioVenta: true,
+        stockMinimo: true,
         existencias: { select: { cantidad: true } },
       },
     });
+    const umbral = this.umbral();
     return productos.map((p) => ({
       id: p.id,
       sku: p.sku,
@@ -750,6 +754,8 @@ export class IaToolsService {
       controlaInventario: p.controlaInventario,
       costo: Number(p.costo),
       precioVenta: Number(p.precioVenta),
+      // Punto de reorden propio del producto o, si no tiene, el general.
+      puntoReorden: puntoReorden(p.stockMinimo, umbral),
       stock: p.existencias.reduce((total, existencia) => total + Number(existencia.cantidad), 0),
     }));
   }

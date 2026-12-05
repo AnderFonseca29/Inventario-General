@@ -248,7 +248,25 @@ model Empresa {
   incidencias           Incidencia[]
   conversacionesIa      ConversacionIA[]
 
+  secuencias Secuencia[]
+
   @@map("empresas")
+}
+
+// Contador atomico de codigos por empresa (PRD-000001, BOD-0001, ENT-000001…).
+// Cada clave avanza con un UPSERT ... RETURNING dentro de la misma
+// transaccion que crea el registro: dos operaciones simultaneas nunca
+// reciben el mismo numero y no hace falta contar filas.
+model Secuencia {
+  empresaId     String   @db.Uuid
+  clave         String
+  ultimo        Int      @default(0)
+  actualizadaEn DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  @@id([empresaId, clave])
+  @@map("secuencias")
 }
 
 model Suscripcion {
@@ -537,6 +555,8 @@ model Producto {
   controlaInventario Boolean  @default(true)
   costo              Decimal  @default(0) @db.Decimal(18, 4)
   precioVenta        Decimal  @default(0) @db.Decimal(18, 4)
+  // Punto de reorden: con 0 se usa el umbral general (STOCK_BAJO_UMBRAL).
+  stockMinimo        Decimal  @default(0) @db.Decimal(18, 4)
   activo             Boolean  @default(true)
   createdAt          DateTime @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime @updatedAt @db.Timestamptz(3)
@@ -563,6 +583,8 @@ model Producto {
 model Proveedor {
   id        String   @id @default(uuid()) @db.Uuid
   empresaId String   @db.Uuid
+  // Codigo serial asignado por el sistema (PRV-0001). Nunca lo escribe el usuario.
+  codigo    String?
   nombre    String
   nit       String?
   contacto  String?
@@ -574,6 +596,7 @@ model Proveedor {
   empresa     Empresa                 @relation(fields: [empresaId], references: [id])
   recepciones RecepcionMateriaPrima[]
 
+  @@unique([empresaId, codigo])
   @@index([empresaId])
   @@map("proveedores")
 }
@@ -752,6 +775,8 @@ model CargueDetalle {
 model MateriaPrima {
   id         String   @id @default(uuid()) @db.Uuid
   empresaId  String   @db.Uuid
+  // Codigo serial asignado por el sistema (MP-0001).
+  codigo     String?
   nombre     String
   unidadId   String?  @db.Uuid
   costo      Decimal  @default(0) @db.Decimal(18, 4)
@@ -1205,6 +1230,8 @@ enum EstadoIncidencia {
 model Incidencia {
   id            String                @id @default(uuid()) @db.Uuid
   empresaId     String                @db.Uuid
+  // Codigo serial asignado por el sistema (INC-000001).
+  codigo        String?
   titulo        String
   descripcion   String
   estado        EstadoIncidencia      @default(ABIERTA)
@@ -1219,6 +1246,7 @@ model Incidencia {
   creadaPor Usuario? @relation("IncidenciaCreador", fields: [creadaPorId], references: [id])
   asignadaA Usuario? @relation("IncidenciaAsignada", fields: [asignadaAId], references: [id])
 
+  @@unique([empresaId, codigo])
   @@index([empresaId, estado])
   @@map("incidencias")
 }

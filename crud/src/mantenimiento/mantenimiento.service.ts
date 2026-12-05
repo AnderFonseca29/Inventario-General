@@ -1,15 +1,30 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { EstadoIncidencia, Prisma, PrioridadNotificacion } from '@prisma/client';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
+import { conReintentoConsecutivo, SERIES, siguienteCodigo } from '../common/utils/consecutivos';
 import { construirPaginado } from '../common/utils/paginacion';
 import {
   ActualizarIncidenciaDto,
   CrearIncidenciaDto,
   ListarIncidenciasDto,
 } from './dto/mantenimiento.dto';
+
+/** Textos que ve el usuario en los avisos (nunca el valor interno del enum). */
+const PRIORIDAD_LEGIBLE: Record<PrioridadNotificacion, string> = {
+  BAJA: 'baja',
+  MEDIA: 'media',
+  ALTA: 'alta',
+  CRITICA: 'crítica',
+};
+
+const ESTADO_LEGIBLE: Record<EstadoIncidencia, string> = {
+  ABIERTA: 'abierta',
+  EN_PROCESO: 'en proceso',
+  RESUELTA: 'resuelta',
+};
 
 @Injectable()
 export class MantenimientoService {
@@ -26,6 +41,7 @@ export class MantenimientoService {
     if (filtros.buscar?.trim()) {
       const buscar = filtros.buscar.trim();
       where.OR = [
+        { codigo: { contains: buscar, mode: 'insensitive' } },
         { titulo: { contains: buscar, mode: 'insensitive' } },
         { descripcion: { contains: buscar, mode: 'insensitive' } },
       ];
@@ -62,29 +78,39 @@ export class MantenimientoService {
   }
 
   async crear(empresaId: string, dto: CrearIncidenciaDto, actor: AuthenticatedUser) {
-    const incidencia = await this.prisma.incidencia.create({
-      data: {
-        empresaId,
-        titulo: dto.titulo.trim(),
-        descripcion: dto.descripcion.trim(),
-        prioridad: dto.prioridad ?? 'MEDIA',
-        creadaPorId: actor.id,
-      },
-    });
+    // Código serial INC-000001 reservado en la misma transacción de la creación.
+    const incidencia = await conReintentoConsecutivo(() =>
+      this.prisma.$transaction(async (tx) => {
+        const codigo = await siguienteCodigo(
+          tx,
+          empresaId,
+          SERIES.incidencia,
+          async (c) => (await tx.incidencia.count({ where: { empresaId, codigo: c } })) > 0,
+        );
+        return tx.incidencia.create({
+          data: {
+            empresaId,
+            codigo,
+            titulo: dto.titulo.trim(),
+            descripcion: dto.descripcion.trim(),
+            prioridad: dto.prioridad ?? 'MEDIA',
+            creadaPorId: actor.id,
+          },
+        });
+      }),
+    );
 
     await this.notificaciones.crear({
       empresaId,
       categoria: 'MANTENIMIENTO',
       prioridad: incidencia.prioridad,
-      titulo: `Nueva incidencia: ${incidencia.titulo}`,
+      titulo: `Nueva incidencia ${incidencia.codigo}: ${incidencia.titulo}`,
       mensaje: [
         incidencia.descripcion,
         '',
-        `Prioridad: ${incidencia.prioridad}`,
-        'Gestiona la incidencia desde el modulo de Mantenimiento.',
-      ]
-        .filter((linea): linea is string => linea !== null)
-        .join('\n'),
+        `Prioridad: ${PRIORIDAD_LEGIBLE[incidencia.prioridad]}`,
+        'Gestiónala desde Mantenimiento.',
+      ].join('\n'),
       modulo: 'mantenimiento',
       entidadId: incidencia.id,
     });
@@ -96,6 +122,7 @@ export class MantenimientoService {
       entidad: 'Incidencia',
       entidadId: incidencia.id,
       datosNuevos: {
+        codigo: incidencia.codigo,
         titulo: incidencia.titulo,
         prioridad: incidencia.prioridad,
       },
@@ -147,9 +174,9 @@ export class MantenimientoService {
             ? `Incidencia resuelta: ${actualizada.titulo}`
             : `Incidencia actualizada: ${actualizada.titulo}`,
         mensaje: [
-          `Estado anterior: ${incidencia.estado}`,
-          `Estado nuevo: ${actualizada.estado}`,
-          `Responsable: ${actor.email}`,
+          `Estado anterior: ${ESTADO_LEGIBLE[incidencia.estado]}`,
+          `Estado nuevo: ${ESTADO_LEGIBLE[actualizada.estado]}`,
+          `Responsable: ${actor.nombre ?? actor.email}`,
         ].join('\n'),
         modulo: 'mantenimiento',
         entidadId: actualizada.id,

@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { EstadoDocumento, Prisma, TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
+import { serieDocumento, siguienteCodigo } from '../common/utils/consecutivos';
 import { construirPaginado } from '../common/utils/paginacion';
 import { aInstanteUtc, finDelDiaUtc } from '../common/utils/fechas';
 import {
@@ -191,19 +191,24 @@ export class InventarioService {
     }
   }
 
-  private async generarConsecutivo(
+  /**
+   * Consecutivo serial por empresa y tipo: ENT-000001, SAL-000001… El número
+   * se reserva dentro de la transacción del documento, así que dos documentos
+   * simultáneos nunca comparten número y una creación fallida no deja huecos.
+   */
+  private generarConsecutivo(
     tx: Prisma.TransactionClient,
     empresaId: string,
     tipo: TipoMovimiento,
-  ) {
-    const total = await tx.documentoInventario.count({
-      where: { empresaId, tipo },
-    });
-    // Sufijo aleatorio corto: evita colisiones cuando dos documentos del mismo
-    // tipo se crean al mismo tiempo (count+1 no es atómico entre transacciones).
-    const sufijo = randomUUID().slice(0, 4).toUpperCase();
-    const prefijo = PREFIJO_CONSECUTIVO[tipo] ?? 'DOC';
-    return `${prefijo}-${String(total + 1).padStart(6, '0')}-${sufijo}`;
+  ): Promise<string> {
+    const serie = serieDocumento(tipo, PREFIJO_CONSECUTIVO[tipo] ?? 'DOC');
+    return siguienteCodigo(
+      tx,
+      empresaId,
+      serie,
+      async (consecutivo) =>
+        (await tx.documentoInventario.count({ where: { empresaId, tipo, consecutivo } })) > 0,
+    );
   }
 
   /**

@@ -1,10 +1,8 @@
 export interface ReporteResumen {
   productosActivos: number;
-  clientesActivos: number;
-  membresiasActivas: number;
-  planesActivos: number;
+  productosAgotados: number;
+  productosPorReponer: number;
   ordenesEnProceso: number;
-  mermasPendientes: number;
   documentosBorrador: number;
   carguesBorrador: number;
   valorInventario: number;
@@ -45,33 +43,8 @@ export interface ReporteOrdenEstado {
   cantidadProducida: number;
 }
 
-export interface ReporteMermaEstado {
-  estado: string;
-  mermas: number;
-  cantidad: number;
-}
-
 export interface ReporteProduccion {
   ordenes: ReporteOrdenEstado[];
-  mermas: ReporteMermaEstado[];
-}
-
-export interface ReporteMembresiaEstado {
-  estado: string;
-  membresias: number;
-}
-
-export interface ReporteMembresiaPlan {
-  planId: string;
-  nombre: string;
-  precio: number;
-  activas: number;
-}
-
-export interface ReporteMembresias {
-  porEstado: ReporteMembresiaEstado[];
-  porPlan: ReporteMembresiaPlan[];
-  totalActivas: number;
 }
 
 export interface RangoFechas {

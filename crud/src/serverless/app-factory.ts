@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { AppModule } from '../app.module';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
 import { resolverOrigenesConVercel } from '../common/utils/origenes-cors';
+import { excepcionValidacion } from '../common/validation/mensajes-validacion';
 
 /**
  * Configuracion compartida por el servidor local (`main.ts`) y la funcion de
@@ -46,6 +47,8 @@ export function configurarAplicacion(
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: { enableImplicitConversion: true },
+      // Mensajes en español claro, sin nombres técnicos de campos.
+      exceptionFactory: excepcionValidacion,
     }),
   );
 

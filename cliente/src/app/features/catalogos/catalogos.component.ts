@@ -191,15 +191,15 @@ type Fila = Record<string, unknown>;
                 </div>
               }
 
-              @if (activa() === 'productos') {
+              @if (codigoAuto(); as auto) {
                 <div class="sku-auto">
                   <app-icon name="tag" />
                   @if (editando(); as fila) {
-                    <span>SKU <strong class="code-pill">{{ valor(fila, 'sku') }}</strong></span>
+                    <span>{{ auto.etiqueta }} <strong class="code-pill">{{ valor(fila, auto.campo) || 'Sin código' }}</strong></span>
                     <small>Asignado por el sistema; no se puede cambiar.</small>
                   } @else {
-                    <span>SKU <strong>automático</strong></span>
-                    <small>Se asigna al guardar con el siguiente consecutivo (PRD-000001, PRD-000002…). Es único en tu empresa.</small>
+                    <span>{{ auto.etiqueta }} <strong>automático</strong></span>
+                    <small>Se asigna al guardar con el siguiente consecutivo ({{ auto.ejemplo }}…). Es único en tu empresa.</small>
                   }
                 </div>
               }
@@ -313,6 +313,7 @@ export class CatalogosComponent {
         },
         { key: 'costo', label: 'Costo', tipo: 'number', defecto: 0 },
         { key: 'precioVenta', label: 'Precio de venta', tipo: 'number', defecto: 0 },
+        { key: 'stockMinimo', label: 'Stock mínimo (punto de reorden)', tipo: 'number', defecto: 0 },
         {
           key: 'controlaInventario',
           label: 'Controla inventario',
@@ -395,6 +396,7 @@ export class CatalogosComponent {
         { key: 'activo', label: 'Activo', tipo: 'checkbox', defecto: true },
       ],
       columnas: [
+        { key: 'codigo', label: 'Código', tipo: 'code' },
         { key: 'nombre', label: 'Proveedor' },
         { key: 'nit', label: 'NIT' },
         { key: 'contacto', label: 'Contacto' },
@@ -409,7 +411,6 @@ export class CatalogosComponent {
       singular: 'bodega',
       icono: 'building',
       campos: [
-        { key: 'codigo', label: 'Código', tipo: 'text', requerido: true },
         { key: 'nombre', label: 'Nombre', tipo: 'text', requerido: true },
         {
           key: 'tipo',
@@ -460,6 +461,20 @@ export class CatalogosComponent {
 
   readonly entidad = computed(
     () => this.entidades.find((e) => e.key === this.activa())!,
+  );
+
+  /** Códigos seriales que asigna el backend: el formulario solo los informa. */
+  private static readonly CODIGOS_AUTO: Record<
+    string,
+    { campo: string; etiqueta: string; ejemplo: string }
+  > = {
+    productos: { campo: 'sku', etiqueta: 'SKU', ejemplo: 'PRD-000001, PRD-000002' },
+    bodegas: { campo: 'codigo', etiqueta: 'Código', ejemplo: 'BOD-001, BOD-002' },
+    proveedores: { campo: 'codigo', etiqueta: 'Código', ejemplo: 'PRV-0001, PRV-0002' },
+  };
+
+  readonly codigoAuto = computed(
+    () => CatalogosComponent.CODIGOS_AUTO[this.activa()] ?? null,
   );
 
   constructor() {

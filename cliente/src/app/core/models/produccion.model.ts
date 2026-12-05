@@ -10,6 +10,7 @@ export type EstadoMerma = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 export interface MateriaPrima {
   id: string;
   empresaId: string;
+  codigo?: string | null;
   nombre: string;
   unidadId: string | null;
   costo: string;

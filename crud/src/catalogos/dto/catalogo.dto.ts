@@ -8,6 +8,7 @@ import {
   IsPositive,
   IsString,
   IsUUID,
+  Min,
   MinLength,
 } from 'class-validator';
 import { TransformDecimal } from '../../common/utils/decimal';
@@ -140,6 +141,13 @@ export class CreateProductoDto {
   @TransformDecimal()
   precioVenta?: number;
 
+  /** Punto de reorden: con 0 se usa el umbral general de stock bajo. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @TransformDecimal()
+  @Min(0)
+  stockMinimo?: number;
+
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
@@ -182,11 +190,18 @@ export class UpdateProductoDto {
   precioVenta?: number;
 
   @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @TransformDecimal()
+  @Min(0)
+  stockMinimo?: number;
+
+  @IsOptional()
   @IsBoolean()
   activo?: boolean;
 }
 
 // ------------------------------ Proveedores --------------------------------
+// El código (PRV-0001) lo asigna el sistema y no se recibe del cliente.
 
 export class CreateProveedorDto {
   @IsString()
@@ -242,12 +257,9 @@ export class UpdateProveedorDto {
 }
 
 // -------------------------------- Bodegas ----------------------------------
+// El código (BOD-001) lo asigna el sistema: no se recibe ni se edita.
 
 export class CreateBodegaDto {
-  @IsString()
-  @MinLength(1)
-  codigo!: string;
-
   @IsString()
   @MinLength(2)
   nombre!: string;
@@ -262,11 +274,6 @@ export class CreateBodegaDto {
 }
 
 export class UpdateBodegaDto {
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  codigo?: string;
-
   @IsOptional()
   @IsString()
   @MinLength(2)

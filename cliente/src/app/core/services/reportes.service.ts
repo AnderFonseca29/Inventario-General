@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environment';
 import {
   RangoFechas,
   ReporteInventario,
-  ReporteMembresias,
   ReporteMovimiento,
   ReporteProduccion,
   ReporteResumen,
@@ -41,9 +40,5 @@ export class ReportesService {
     return this.http.get<ReporteProduccion>(`${this.base}/produccion`, {
       params: this.params(rango),
     });
-  }
-
-  membresias(): Observable<ReporteMembresias> {
-    return this.http.get<ReporteMembresias>(`${this.base}/membresias`);
   }
 }

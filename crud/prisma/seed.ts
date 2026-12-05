@@ -1,9 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
-import {
-  CATALOGO_PERMISOS,
-  ROLES_SISTEMA,
-} from '../src/common/constants/permisos';
+import { CATALOGO_PERMISOS, ROLES_SISTEMA } from '../src/common/constants/permisos';
 import { MODULOS_SISTEMA } from '../src/common/constants/modulos';
 
 const prisma = new PrismaClient();
@@ -19,8 +16,8 @@ const FUNCIONALIDADES = [
     nombre: 'Materias primas y producción',
     modulo: 'produccion',
   },
-  { codigo: 'membresia', nombre: 'Membresías de clientes', modulo: 'membresia' },
-  { codigo: 'documentos', nombre: 'Solicitudes y comprobantes internos', modulo: 'documentos' },
+  // Membresías de clientes y solicitudes internas se retiraron de la
+  // aplicación: el seed borra esas funcionalidades de los planes existentes.
   { codigo: 'reportes', nombre: 'Reportes y alertas', modulo: 'reportes' },
   { codigo: 'auditoria', nombre: 'Auditoría', modulo: 'auditoria' },
 ];
@@ -58,7 +55,6 @@ const PLANES = [
       'inventario',
       'cargues',
       'produccion',
-      'membresia',
       'reportes',
     ],
   },
@@ -95,7 +91,9 @@ async function main() {
     const ids = obsoletos.map((permiso: { id: string }) => permiso.id);
     await prisma.rolPermiso.deleteMany({ where: { permisoId: { in: ids } } });
     await prisma.permiso.deleteMany({ where: { id: { in: ids } } });
-    console.log(`Permisos retirados: ${obsoletos.map((x: { codigo: string }) => x.codigo).join(", ")}`);
+    console.log(
+      `Permisos retirados: ${obsoletos.map((x: { codigo: string }) => x.codigo).join(', ')}`,
+    );
   }
 
   for (const funcionalidad of FUNCIONALIDADES) {
@@ -187,9 +185,7 @@ async function main() {
       });
     }
   }
-  console.log(
-    `Modulos de sistema sincronizados: ${empresas.length * MODULOS_SISTEMA.length}`,
-  );
+  console.log(`Modulos de sistema sincronizados: ${empresas.length * MODULOS_SISTEMA.length}`);
 
   // Mantiene el rol de sistema "Administrador" con todos los permisos vigentes.
   const todosPermisos = await prisma.permiso.findMany({ select: { id: true } });

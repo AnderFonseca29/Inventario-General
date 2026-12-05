@@ -99,6 +99,7 @@ export type EstadoIncidencia = 'ABIERTA' | 'EN_PROCESO' | 'RESUELTA';
 export interface Incidencia {
   id: string;
   empresaId: string;
+  codigo?: string | null;
   titulo: string;
   descripcion: string;
   estado: EstadoIncidencia;

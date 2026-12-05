@@ -174,42 +174,6 @@ const ACCESOS: Acceso[] = [
               }
             }
           </div>
-
-          @if (esPropietario()) {
-            <div class="card card-body anim-up">
-              <div class="section-title"><app-icon name="users" /> Mis membresías</div>
-              @if (membresiasRecientes().length === 0) {
-                <div class="empty">
-                  <app-icon name="users" />
-                  <div class="empty-title">Sin membresías</div>
-                  <div>Aún no has afiliado membresías.</div>
-                </div>
-              } @else {
-                <div class="table-wrap">
-                  <table class="table">
-                    <thead>
-                      <tr>
-                        <th>Cliente</th>
-                        <th>Plan</th>
-                        <th>Estado</th>
-                        <th>Vence</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (m of membresiasRecientes(); track m.id) {
-                        <tr>
-                          <td><span class="cell-strong">{{ m.cliente }}</span></td>
-                          <td><span class="cell-muted">{{ m.plan }}</span></td>
-                          <td><span [class]="badgeEstado(m.estado)">{{ m.estado }}</span></td>
-                          <td><span class="cell-muted">{{ fechaCorta(m.fechaFin) }}</span></td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </div>
-          }
         </div>
       </div>
     } @else {
@@ -381,7 +345,6 @@ export class DashboardComponent {
   readonly user = this.auth.user;
   readonly esSuperAdmin = this.auth.isSuperAdmin;
   readonly esOperativo = this.auth.esOperativo;
-  // El modulo de membresias es del dueno: los demas usuarios no lo ven.
   readonly esPropietario = this.auth.esPropietario;
 
   readonly empresas = signal<Empresa[]>([]);
@@ -454,9 +417,6 @@ export class DashboardComponent {
   readonly carguesRecientes = computed(
     () => this.resumen()?.cargues.recientes ?? [],
   );
-  readonly membresiasRecientes = computed(
-    () => this.resumen()?.membresias.recientes ?? [],
-  );
   readonly carguesPorEstado = computed(() => {
     const tipos = this.resumen()?.cargues.porEstado ?? [];
     const max = Math.max(...tipos.map((t) => t.cantidad), 1);
@@ -499,17 +459,6 @@ export class DashboardComponent {
           sub: 'Listos para despacho',
         },
       ];
-      // Las membresias son del dueno de la empresa: no se le anuncian a los
-      // demas usuarios.
-      if (this.esPropietario()) {
-        kpis.push({
-          label: 'Membresías activas',
-          valor: r?.membresias.activas ?? 0,
-          icono: 'users',
-          tint: 'tint-success',
-          sub: 'Afiliadas por ti',
-        });
-      }
       return kpis;
     }
 

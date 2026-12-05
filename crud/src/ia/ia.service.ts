@@ -616,7 +616,7 @@ export class IaService {
         '**Inventario**',
         `- Productos activos: ${d.productosActivos}`,
         `- Unidades en stock: ${numero(d.unidadesEnStock)}`,
-        `- Agotados: ${d.productosAgotados} · Stock bajo (${d.umbralStockBajo} o menos): ${d.productosStockBajo}`,
+        `- Agotados: ${d.productosAgotados} · Por reponer: ${d.productosStockBajo}`,
         '',
       );
     }
@@ -684,7 +684,7 @@ export class IaService {
       `- Productos registrados: ${d.totalProductos} (${d.productosActivos} activos)`,
       `- Unidades en stock: ${numero(d.unidadesEnStock)}`,
       `- Valor estimado a costo: $\u00a0${numero(d.valorEstimadoInventario)}`,
-      `- Agotados: ${d.productosAgotados} · Stock bajo (${d.umbralStockBajo} o menos): ${d.productosStockBajo}`,
+      `- Agotados: ${d.productosAgotados} · Por reponer: ${d.productosStockBajo}`,
     ];
     if (d.mayoresExistencias.length > 0) {
       lineas.push('', '**Mayores existencias**');
@@ -694,12 +694,12 @@ export class IaService {
     }
     lineas.push(
       '',
-      '**Analisis**',
+      '**Análisis**',
       d.productosAgotados > 0 || d.productosStockBajo > 0
-        ? 'Hay productos que requieren reposicion.'
-        : 'No hay alertas de stock con el umbral actual.',
+        ? 'Hay productos que requieren reposición.'
+        : 'Ningún producto está en su punto de reorden.',
       '',
-      '**Proximo paso**',
+      '**Próximo paso**',
       'Revisa Inventario → Existencias y el centro de notificaciones para el detalle.',
     );
     return lineas.join('\n');
@@ -718,7 +718,7 @@ export class IaService {
     if (productos.length === 0) {
       return soloAgotados
         ? '**No hay productos agotados** con los datos actuales.'
-        : `**No hay productos por debajo del umbral** (${d.umbralStockBajo} unidades).`;
+        : '**Ningún producto está en su punto de reorden** con los datos actuales.';
     }
 
     const lineas = [

@@ -1,13 +1,15 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
+import { conReintentoConsecutivo, SERIES, siguienteCodigo } from '../common/utils/consecutivos';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
+import { SuscripcionesService } from '../suscripciones/suscripciones.service';
 import {
   CreateBodegaDto,
   CreateCategoriaDto,
@@ -30,6 +32,7 @@ export class CatalogosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    private readonly suscripciones: SuscripcionesService,
   ) {}
 
   private async ejecutar<T>(fn: () => Promise<T>, mensaje: string): Promise<T> {
@@ -84,6 +87,19 @@ export class CatalogosService {
   private async exigirBodega(empresaId: string, id: string) {
     if (!(await this.prisma.bodega.count({ where: { id, empresaId } }))) {
       throw new BadRequestException('Bodega inválida');
+    }
+  }
+
+  /** El plan fija cuántas bodegas activas puede tener la empresa (null = sin límite). */
+  private async exigirCupoBodegas(empresaId: string) {
+    const { maxBodegas } = await this.suscripciones.limites(empresaId);
+    if (maxBodegas === null) return;
+    const activas = await this.prisma.bodega.count({ where: { empresaId, activo: true } });
+    if (activas >= maxBodegas) {
+      throw new ForbiddenException(
+        `Tu plan permite hasta ${maxBodegas} ${maxBodegas === 1 ? 'bodega activa' : 'bodegas activas'}. ` +
+          'Desactiva una o mejora tu plan para agregar otra.',
+      );
     }
   }
 
@@ -363,25 +379,40 @@ export class CatalogosService {
     }
   }
 
+  /**
+   * El SKU lo asigna el sistema: PRD-000001, PRD-000002… por empresa. El número
+   * se reserva en la misma transacción que crea el producto (sin huecos ni
+   * duplicados aunque se creen dos a la vez).
+   */
   async crearProducto(empresaId: string, dto: CreateProductoDto, actorId: string, ip?: string) {
     await this.validarRefsProducto(empresaId, dto);
     const creado = await this.ejecutar(
       () =>
-        conReintentoConsecutivo(async () =>
-          this.prisma.producto.create({
-            data: {
+        conReintentoConsecutivo(() =>
+          this.prisma.$transaction(async (tx) => {
+            const sku = await siguienteCodigo(
+              tx,
               empresaId,
-              sku: await this.siguienteSku(empresaId),
-              nombre: dto.nombre,
-              descripcion: dto.descripcion,
-              categoriaId: dto.categoriaId,
-              unidadId: dto.unidadId,
-              presentacionId: dto.presentacionId,
-              controlaInventario: dto.controlaInventario ?? true,
-              costo: dto.costo ?? 0,
-              precioVenta: dto.precioVenta ?? 0,
-              activo: dto.activo ?? true,
-            },
+              SERIES.producto,
+              async (codigo) =>
+                (await tx.producto.count({ where: { empresaId, sku: codigo } })) > 0,
+            );
+            return tx.producto.create({
+              data: {
+                empresaId,
+                sku,
+                nombre: dto.nombre,
+                descripcion: dto.descripcion,
+                categoriaId: dto.categoriaId,
+                unidadId: dto.unidadId,
+                presentacionId: dto.presentacionId,
+                controlaInventario: dto.controlaInventario ?? true,
+                costo: dto.costo ?? 0,
+                precioVenta: dto.precioVenta ?? 0,
+                stockMinimo: dto.stockMinimo ?? 0,
+                activo: dto.activo ?? true,
+              },
+            });
           }),
         ),
       'No se pudo asignar un SKU único; intenta de nuevo',
@@ -396,20 +427,6 @@ export class CatalogosService {
       ip,
     );
     return creado;
-  }
-
-  /**
-   * SKU serial por empresa: PRD-000001, PRD-000002… Cuenta solo los SKU con
-   * ese prefijo (los productos antiguos conservan el suyo) y salta cualquier
-   * número ya usado. La restricción única (empresaId, sku) y el reintento de
-   * conReintentoConsecutivo cubren dos creaciones simultáneas.
-   */
-  private siguienteSku(empresaId: string): Promise<string> {
-    return generarConsecutivo(
-      'PRD',
-      () => this.prisma.producto.count({ where: { empresaId, sku: { startsWith: 'PRD-' } } }),
-      async (sku) => (await this.prisma.producto.count({ where: { empresaId, sku } })) > 0,
-    );
   }
 
   async actualizarProducto(
@@ -465,17 +482,32 @@ export class CatalogosService {
     });
   }
 
+  /** Código serial PRV-0001 asignado por el sistema. */
   async crearProveedor(empresaId: string, dto: CreateProveedorDto, actorId: string, ip?: string) {
-    const creado = await this.prisma.proveedor.create({
-      data: { empresaId, ...dto, activo: dto.activo ?? true },
-    });
+    const creado = await this.ejecutar(
+      () =>
+        conReintentoConsecutivo(() =>
+          this.prisma.$transaction(async (tx) => {
+            const codigo = await siguienteCodigo(
+              tx,
+              empresaId,
+              SERIES.proveedor,
+              async (c) => (await tx.proveedor.count({ where: { empresaId, codigo: c } })) > 0,
+            );
+            return tx.proveedor.create({
+              data: { empresaId, ...dto, codigo, activo: dto.activo ?? true },
+            });
+          }),
+        ),
+      'No se pudo asignar un código de proveedor; intenta de nuevo',
+    );
     await this.auditar(
       empresaId,
       actorId,
       'proveedor.creado',
       'Proveedor',
       creado.id,
-      { nombre: creado.nombre },
+      { nombre: creado.nombre, codigo: creado.codigo },
       ip,
     );
     return creado;
@@ -533,19 +565,35 @@ export class CatalogosService {
     });
   }
 
+  /**
+   * Código serial BOD-001 asignado por el sistema. Respeta el máximo de bodegas
+   * activas del plan contratado.
+   */
   async crearBodega(empresaId: string, dto: CreateBodegaDto, actorId: string, ip?: string) {
+    const activa = dto.activo ?? true;
+    if (activa) await this.exigirCupoBodegas(empresaId);
     const creado = await this.ejecutar(
       () =>
-        this.prisma.bodega.create({
-          data: {
-            empresaId,
-            codigo: dto.codigo,
-            nombre: dto.nombre,
-            tipo: dto.tipo ?? 'PRINCIPAL',
-            activo: dto.activo ?? true,
-          },
-        }),
-      'Ya existe una bodega con ese código',
+        conReintentoConsecutivo(() =>
+          this.prisma.$transaction(async (tx) => {
+            const codigo = await siguienteCodigo(
+              tx,
+              empresaId,
+              SERIES.bodega,
+              async (c) => (await tx.bodega.count({ where: { empresaId, codigo: c } })) > 0,
+            );
+            return tx.bodega.create({
+              data: {
+                empresaId,
+                codigo,
+                nombre: dto.nombre,
+                tipo: dto.tipo ?? 'PRINCIPAL',
+                activo: activa,
+              },
+            });
+          }),
+        ),
+      'No se pudo asignar un código de bodega; intenta de nuevo',
     );
     await this.auditar(
       empresaId,
@@ -570,10 +618,9 @@ export class CatalogosService {
       where: { id, empresaId },
     });
     if (!actual) throw new NotFoundException('Bodega no encontrada');
-    const creado = await this.ejecutar(
-      () => this.prisma.bodega.update({ where: { id }, data: dto }),
-      'Ya existe una bodega con ese código',
-    );
+    // Reactivar una bodega también ocupa un cupo del plan.
+    if (dto.activo === true && !actual.activo) await this.exigirCupoBodegas(empresaId);
+    const creado = await this.prisma.bodega.update({ where: { id }, data: dto });
     await this.auditar(
       empresaId,
       actorId,

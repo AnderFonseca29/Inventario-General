@@ -127,7 +127,10 @@ type Modo =
                 <tbody>
                   @for (m of materias(); track m.id) {
                     <tr>
-                      <td><span class="cell-strong">{{ m.nombre }}</span></td>
+                      <td>
+                        <span class="cell-strong">{{ m.nombre }}</span>
+                        @if (m.codigo) { <span class="code-pill">{{ m.codigo }}</span> }
+                      </td>
                       <td class="cell-muted">{{ m.unidad?.abreviatura ?? '—' }}</td>
                       <td class="ta-right"><span class="qty">{{ numero(m.disponible) }}</span></td>
                       <td class="ta-right"><span class="qty cell-muted">{{ numero(m.reservado) }}</span></td>

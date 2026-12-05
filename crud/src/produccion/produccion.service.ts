@@ -9,7 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
 import { construirPaginado } from '../common/utils/paginacion';
-import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
+import { conReintentoConsecutivo, SERIES, siguienteCodigo } from '../common/utils/consecutivos';
 import {
   CompletarOrdenDto,
   CreateFormulaDto,
@@ -100,7 +100,14 @@ export class ProduccionService {
     const buscar = filtros.buscar?.trim();
     const where: Prisma.MateriaPrimaWhereInput = {
       empresaId,
-      ...(buscar ? { nombre: { contains: buscar, mode: 'insensitive' as const } } : {}),
+      ...(buscar
+        ? {
+            OR: [
+              { nombre: { contains: buscar, mode: 'insensitive' as const } },
+              { codigo: { contains: buscar, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
     };
     const [materias, total] = await Promise.all([
       this.prisma.materiaPrima.findMany({
@@ -125,16 +132,26 @@ export class ProduccionService {
     ip?: string,
   ) {
     if (dto.unidadId) await this.exigirUnidad(empresaId, dto.unidadId);
+    // Código serial MP-0001 reservado en la misma transacción de la creación.
     const creado = await this.ejecutar(
       () =>
-        this.prisma.materiaPrima.create({
-          data: {
+        this.prisma.$transaction(async (tx) => {
+          const codigo = await siguienteCodigo(
+            tx,
             empresaId,
-            nombre: dto.nombre,
-            unidadId: dto.unidadId,
-            costo: dto.costo ?? 0,
-            activo: dto.activo ?? true,
-          },
+            SERIES.materiaPrima,
+            async (c) => (await tx.materiaPrima.count({ where: { empresaId, codigo: c } })) > 0,
+          );
+          return tx.materiaPrima.create({
+            data: {
+              empresaId,
+              codigo,
+              nombre: dto.nombre,
+              unidadId: dto.unidadId,
+              costo: dto.costo ?? 0,
+              activo: dto.activo ?? true,
+            },
+          });
         }),
       'Ya existe una materia prima con ese nombre',
     );
@@ -144,7 +161,7 @@ export class ProduccionService {
       'materia_prima.creada',
       'MateriaPrima',
       creado.id,
-      { nombre: creado.nombre },
+      { nombre: creado.nombre, codigo: creado.codigo },
       ip,
     );
     return creado;
@@ -524,14 +541,12 @@ export class ProduccionService {
     const planificada = new Prisma.Decimal(dto.cantidadPlanificada);
     const orden = await conReintentoConsecutivo(() =>
       this.prisma.$transaction(async (tx) => {
-        const consecutivo = await generarConsecutivo(
-          'OP',
-          () => tx.ordenProduccion.count({ where: { empresaId } }),
+        const consecutivo = await siguienteCodigo(
+          tx,
+          empresaId,
+          SERIES.ordenProduccion,
           async (c) =>
-            (await tx.ordenProduccion.findFirst({
-              where: { empresaId, consecutivo: c },
-              select: { id: true },
-            })) !== null,
+            (await tx.ordenProduccion.count({ where: { empresaId, consecutivo: c } })) > 0,
         );
         return tx.ordenProduccion.create({
           data: {

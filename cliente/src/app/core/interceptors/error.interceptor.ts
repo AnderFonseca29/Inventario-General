@@ -33,7 +33,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         );
       } else if (error.status >= 500) {
         toast.error(
-          'El servidor encontro un error. Intentalo de nuevo en unos momentos.',
+          'El servidor encontró un error. Inténtalo de nuevo en unos momentos.',
         );
       }
 

@@ -36,6 +36,17 @@ describe('GlobalExceptionFilter (hallazgo L)', () => {
     expect(filtro.comoHttpException(error)!.getStatus()).toBe(HttpStatus.CONFLICT);
   });
 
+  it('el 409 por duplicado nombra el campo sin exponer columnas', () => {
+    const error = new Prisma.PrismaClientKnownRequestError('dup', {
+      code: 'P2002',
+      clientVersion: '6',
+      meta: { target: ['empresaId', 'nombre'] },
+    });
+    const mensaje = filtro.comoHttpException(error)!.getResponse();
+    expect(JSON.stringify(mensaje)).toContain('Ya existe un registro con ese nombre');
+    expect(JSON.stringify(mensaje)).not.toContain('empresaId');
+  });
+
   it('traduce P2025 (no existe) a 404', () => {
     const error = new Prisma.PrismaClientKnownRequestError('no existe', {
       code: 'P2025',

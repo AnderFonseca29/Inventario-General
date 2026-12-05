@@ -128,6 +128,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
             <span [class]="'mt-punto prioridad-' + i.prioridad.toLowerCase()"></span>
             <div class="mt-cuerpo">
               <div class="mt-linea">
+                @if (i.codigo) { <span class="code-pill">{{ i.codigo }}</span> }
                 <h3>{{ i.titulo }}</h3>
                 <span [class]="'badge ' + clasePrioridad(i.prioridad)">{{ etiquetaPrioridad(i.prioridad) }}</span>
                 <span [class]="'badge ' + claseEstado(i.estado)">{{ etiquetaEstado(i.estado) }}</span>

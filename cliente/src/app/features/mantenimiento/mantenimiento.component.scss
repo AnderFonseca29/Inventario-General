@@ -183,3 +183,17 @@
     transition: none;
   }
 }
+
+// Código serial asignado por el sistema (MP-0001, INC-000001).
+.code-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--brand-neutral-100);
+  color: var(--color-text-muted, var(--color-text));
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}

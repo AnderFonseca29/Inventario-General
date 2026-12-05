@@ -3,10 +3,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReportesService } from '../../core/services/reportes.service';
 import { ToastService } from '../../core/services/toast.service';
-import { AuthService } from '../../core/services/auth.service';
 import {
   ReporteInventario,
-  ReporteMembresias,
   ReporteMovimiento,
   ReporteProduccion,
   ReporteResumen,
@@ -15,10 +13,6 @@ import {
   ETIQUETA_ESTADO_ORDEN,
   EstadoOrdenProduccion,
 } from '../../core/models/produccion.model';
-import {
-  ETIQUETA_ESTADO_MEMBRESIA,
-  EstadoMembresia,
-} from '../../core/models/membresia.model';
 import { IconComponent } from '../../shared/icons';
 
 @Component({
@@ -29,7 +23,7 @@ import { IconComponent } from '../../shared/icons';
       <div>
         <div class="page-title">Reportes</div>
         <div class="page-subtitle">
-          Indicadores de inventario, producción{{ esPropietario() ? ', membresías' : '' }} y operación.
+          Indicadores de inventario, producción y operación.
         </div>
       </div>
       <div class="toolbar-actions">
@@ -139,51 +133,6 @@ import { IconComponent } from '../../shared/icons';
         }
       </div>
 
-      @if (esPropietario()) {
-      <div class="card">
-        <div class="card-title">
-          <app-icon name="users" /> Membresías
-        </div>
-        <div class="subtitle">Por estado</div>
-        @if (membresias().porEstado.length === 0) {
-          <div class="empty small"><app-icon name="users" /><div>Sin membresías.</div></div>
-        } @else {
-          <div class="chips">
-            @for (e of membresias().porEstado; track e.estado) {
-              <span class="chip">
-                {{ etiquetaMembresia(e.estado) }}
-                <strong>{{ e.membresias }}</strong>
-              </span>
-            }
-          </div>
-        }
-        <div class="subtitle">Activas por plan</div>
-        @if (membresias().porPlan.length === 0) {
-          <div class="empty small"><app-icon name="spark" /><div>Sin planes activos.</div></div>
-        } @else {
-          <div class="table-wrap">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th class="ta-right">Precio</th>
-                  <th class="ta-right">Activas</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (p of membresias().porPlan; track p.planId) {
-                  <tr>
-                    <td><span class="cell-strong">{{ p.nombre }}</span></td>
-                    <td class="ta-right"><span class="cell-muted">{{ dinero(p.precio) }}</span></td>
-                    <td class="ta-right"><span class="badge badge-success">{{ p.activas }}</span></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </div>
-      }
 
       <div class="card">
         <div class="card-title">
@@ -218,18 +167,12 @@ import { IconComponent } from '../../shared/icons';
 export class ReportesComponent {
   private readonly service = inject(ReportesService);
   private readonly toast = inject(ToastService);
-  private readonly auth = inject(AuthService);
-
-  // Las cifras de membresias son del dueno de la empresa.
-  readonly esPropietario = this.auth.esPropietario;
 
   readonly resumen = signal<ReporteResumen>({
     productosActivos: 0,
-    clientesActivos: 0,
-    membresiasActivas: 0,
-    planesActivos: 0,
+    productosAgotados: 0,
+    productosPorReponer: 0,
     ordenesEnProceso: 0,
-    mermasPendientes: 0,
     documentosBorrador: 0,
     carguesBorrador: 0,
     valorInventario: 0,
@@ -241,34 +184,21 @@ export class ReportesComponent {
     totalValor: 0,
   });
   readonly movimientos = signal<ReporteMovimiento[]>([]);
-  readonly produccion = signal<ReporteProduccion>({ ordenes: [], mermas: [] });
-  readonly membresias = signal<ReporteMembresias>({
-    porEstado: [],
-    porPlan: [],
-    totalActivas: 0,
-  });
+  readonly produccion = signal<ReporteProduccion>({ ordenes: [] });
 
   desde = '';
   hasta = '';
 
   readonly kpis = computed(() => {
     const r = this.resumen();
-    const kpis = [
+    return [
       { label: 'Valor inventario', valor: this.dinero(r.valorInventario), icono: 'trend-up' },
       { label: 'Productos activos', valor: r.productosActivos, icono: 'box' },
-    ];
-    // Clientes, membresias y planes solo los ve el dueno de la empresa.
-    if (this.esPropietario()) {
-      kpis.push(
-        { label: 'Clientes activos', valor: r.clientesActivos, icono: 'users' },
-        { label: 'Membresías activas', valor: r.membresiasActivas, icono: 'spark' },
-      );
-    }
-    kpis.push(
+      { label: 'Agotados', valor: r.productosAgotados, icono: 'warning' },
+      { label: 'Por reponer', valor: r.productosPorReponer, icono: 'clock' },
       { label: 'Órdenes en proceso', valor: r.ordenesEnProceso, icono: 'factory' },
       { label: 'Docs. en borrador', valor: r.documentosBorrador, icono: 'box' },
-    );
-    return kpis;
+    ];
   });
 
   readonly topProductos = computed(() => this.inventario().porProducto.slice(0, 8));
@@ -287,11 +217,6 @@ export class ReportesComponent {
       error: (err: unknown) => this.toast.error(this.mensaje(err)),
     });
     this.service.inventario().subscribe({ next: (r) => this.inventario.set(r) });
-    // El detalle de membresias es exclusivo del dueno: los demas usuarios no
-    // lo piden porque el backend responde 403.
-    if (this.esPropietario()) {
-      this.service.membresias().subscribe({ next: (r) => this.membresias.set(r) });
-    }
     this.cargarRango();
   }
 
@@ -368,10 +293,6 @@ export class ReportesComponent {
     }
   }
 
-
-  etiquetaMembresia(estado: string): string {
-    return ETIQUETA_ESTADO_MEMBRESIA[estado as EstadoMembresia] ?? estado;
-  }
 
   private mensaje(err: unknown): string {
     const e = err as {

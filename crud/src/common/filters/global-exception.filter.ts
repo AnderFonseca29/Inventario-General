@@ -97,11 +97,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       switch (exception.code) {
         case 'P2002': {
-          const campos = this.camposUnicos(exception.meta);
+          const campo = this.campoUnicoLegible(exception.meta);
           return {
             status: HttpStatus.CONFLICT,
-            mensaje: campos
-              ? `Ya existe un registro con el mismo valor en: ${campos}`
+            mensaje: campo
+              ? `Ya existe un registro con ${campo}`
               : 'Ya existe un registro con esos datos',
           };
         }
@@ -113,7 +113,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         case 'P2003':
           return {
             status: HttpStatus.CONFLICT,
-            mensaje: 'La operacion hace referencia a un registro inexistente o en uso',
+            mensaje: 'No se puede completar: el registro está en uso o ya no existe',
           };
         case 'P2000':
         case 'P2001':
@@ -121,7 +121,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         case 'P2012':
           return {
             status: HttpStatus.BAD_REQUEST,
-            mensaje: 'Los datos enviados no son validos',
+            mensaje: 'Los datos enviados no son válidos',
           };
         default:
           return {
@@ -134,7 +134,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof Prisma.PrismaClientValidationError) {
       return {
         status: HttpStatus.BAD_REQUEST,
-        mensaje: 'Los datos enviados no son validos',
+        mensaje: 'Los datos enviados no son válidos',
       };
     }
 
@@ -151,11 +151,30 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
   }
 
-  private camposUnicos(meta: unknown): string | null {
+  /**
+   * Nombre legible del campo único repetido ("ese nombre", "ese correo").
+   * Nunca expone nombres de columnas ni la empresa de la restricción.
+   */
+  private campoUnicoLegible(meta: unknown): string | null {
     if (!meta || typeof meta !== 'object') return null;
     const target = (meta as { target?: unknown }).target;
-    if (Array.isArray(target)) return target.join(', ');
-    if (typeof target === 'string') return target;
+    const campos = (Array.isArray(target) ? target : typeof target === 'string' ? [target] : [])
+      .map(String)
+      .filter((c) => c !== 'empresaId' && !c.endsWith('_pkey'));
+    const legibles: Record<string, string> = {
+      nombre: 'ese nombre',
+      email: 'ese correo',
+      nit: 'ese NIT',
+      sku: 'ese SKU',
+      codigo: 'ese código',
+      consecutivo: 'ese consecutivo',
+      documento: 'ese documento',
+      clave: 'esa clave',
+    };
+    for (const campo of campos) {
+      const encontrado = Object.keys(legibles).find((clave) => campo.includes(clave));
+      if (encontrado) return legibles[encontrado];
+    }
     return null;
   }
 

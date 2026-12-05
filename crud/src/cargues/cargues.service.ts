@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { PERMISOS } from '../common/constants/permisos';
-import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
+import { conReintentoConsecutivo, SERIES, siguienteCodigo } from '../common/utils/consecutivos';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { construirPaginado } from '../common/utils/paginacion';
 import { CrearCargueDto, ListarCarguesDto } from './dto/cargues.dto';
@@ -129,17 +129,14 @@ export class CarguesService {
 
   // ------------------------------- Escritura -------------------------------
 
-  private async generarConsecutivo(tx: Prisma.TransactionClient, empresaId: string) {
-    const consecutivo = await generarConsecutivo(
-      'CAR',
-      () => tx.cargue.count({ where: { empresaId } }),
-      async (c) =>
-        (await tx.cargue.findFirst({
-          where: { empresaId, consecutivo: c },
-          select: { id: true },
-        })) !== null,
+  /** Consecutivo serial CAR-000001 reservado dentro de la transacción del cargue. */
+  private generarConsecutivo(tx: Prisma.TransactionClient, empresaId: string): Promise<string> {
+    return siguienteCodigo(
+      tx,
+      empresaId,
+      SERIES.cargue,
+      async (c) => (await tx.cargue.count({ where: { empresaId, consecutivo: c } })) > 0,
     );
-    return consecutivo;
   }
 
   async crear(empresaId: string, dto: CrearCargueDto, actorId: string) {

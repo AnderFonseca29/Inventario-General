@@ -3,8 +3,8 @@ import { ResumenService } from './resumen.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 
-// Endpoint personal: cualquier usuario autenticado obtiene Únicamente su
-// propio resumen. No requiere permisos de modulo.
+// Endpoints personales: cualquier usuario autenticado obtiene únicamente lo
+// que sus permisos le dejan ver. No requieren un permiso de módulo propio.
 @Controller('resumen')
 export class ResumenController {
   constructor(private readonly resumen: ResumenService) {}
@@ -12,5 +12,11 @@ export class ResumenController {
   @Get('mi-resumen')
   miResumen(@CurrentUser() user: AuthenticatedUser) {
     return this.resumen.miResumen(user);
+  }
+
+  /** Panel de inicio: cifras vivas de los módulos que el usuario puede ver. */
+  @Get('panel')
+  panel(@CurrentUser() user: AuthenticatedUser) {
+    return this.resumen.panel(user);
   }
 }

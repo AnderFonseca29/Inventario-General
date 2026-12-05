@@ -13,25 +13,10 @@ export interface ResumenCargue {
   confirmadoEn: string | null;
 }
 
-export interface ResumenMembresia {
-  id: string;
-  cliente: string;
-  plan: string;
-  estado: string;
-  fechaFin: string;
-  creadoEn: string;
-}
-
 export interface MiResumen {
   cargues: {
     total: number;
     porEstado: ResumenConteo[];
     recientes: ResumenCargue[];
-  };
-  membresias: {
-    total: number;
-    activas: number;
-    porEstado: ResumenConteo[];
-    recientes: ResumenMembresia[];
   };
 }

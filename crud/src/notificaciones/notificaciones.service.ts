@@ -8,7 +8,13 @@ import { TelegramService } from '../telegram/telegram.service';
 import { CorreoService } from '../correo/correo.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { construirPaginado } from '../common/utils/paginacion';
+import { puntoReorden } from '../common/utils/stock';
 import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
+
+/** 1234.5 -> "1.234,5" (formato colombiano, sin ceros sobrantes). */
+function formatearCantidad(valor: number): string {
+  return valor.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+}
 
 /**
  * Permiso minimo para ver cada categoria. Una notificacion de empresa solo se
@@ -128,8 +134,8 @@ export class NotificacionesService {
           _sum: { cantidad: true },
         }),
         this.prisma.producto.findMany({
-          where: { empresaId, id: { in: ids }, activo: true },
-          select: { id: true, sku: true, nombre: true },
+          where: { empresaId, id: { in: ids }, activo: true, controlaInventario: true },
+          select: { id: true, sku: true, nombre: true, stockMinimo: true },
         }),
       ]);
 
@@ -140,7 +146,9 @@ export class NotificacionesService {
 
       for (const producto of productos) {
         const total = totales.get(producto.id) ?? 0;
-        if (total > umbral) continue;
+        // Cada producto puede tener su propio punto de reorden.
+        const reorden = puntoReorden(producto.stockMinimo, umbral);
+        if (total > reorden) continue;
 
         const reciente = await this.prisma.notificacion.findFirst({
           where: {
@@ -158,17 +166,17 @@ export class NotificacionesService {
           empresaId,
           categoria: 'INVENTARIO',
           prioridad: agotado ? 'CRITICA' : 'ALTA',
-          titulo: agotado ? 'Producto agotado' : 'Stock bajo',
+          titulo: agotado ? `Agotado: ${producto.nombre}` : `Stock bajo: ${producto.nombre}`,
           mensaje: [
             `Producto: ${producto.nombre}`,
-            `Codigo: ${producto.sku}`,
-            `Stock actual: ${total} unidades`,
-            `Umbral configurado: ${umbral} unidades`,
+            `Código: ${producto.sku}`,
+            `Disponible: ${formatearCantidad(total)} ${total === 1 ? 'unidad' : 'unidades'}`,
+            `Punto de reorden: ${formatearCantidad(reorden)} unidades`,
             '',
             agotado
-              ? 'El producto no tiene existencias disponibles.'
-              : 'El producto esta por debajo del umbral minimo.',
-            'Recomendacion: programar reposicion.',
+              ? 'No quedan existencias en ninguna bodega.'
+              : 'Está en su punto de reorden o por debajo.',
+            'Te recomendamos programar la reposición.',
           ].join('\n'),
           modulo: 'inventario',
           entidadId: producto.id,
