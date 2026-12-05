@@ -356,7 +356,11 @@ export class InventarioService {
     }
   }
 
-  async crearDocumento(empresaId: string, dto: CreateDocumentoDto, actorId: string) {
+  /**
+   * Valida un documento (al crearlo o editarlo) y devuelve sus líneas listas
+   * para guardar, con el costo del producto cuando no se indica.
+   */
+  private async prepararDocumento(empresaId: string, dto: CreateDocumentoDto) {
     this.validarDocumento(dto);
     await this.exigirBodega(empresaId, dto.bodegaId);
     if (dto.bodegaDestinoId) {
@@ -372,6 +376,16 @@ export class InventarioService {
       throw new BadRequestException('Uno o más productos son inválidos');
     }
     const mapaProductos = new Map(productos.map((p) => [p.id, p]));
+    return dto.detalles.map((detalle) => ({
+      productoId: detalle.productoId,
+      cantidad: detalle.cantidad,
+      costoUnitario: detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
+      nombreSnapshot: mapaProductos.get(detalle.productoId)?.nombre,
+    }));
+  }
+
+  async crearDocumento(empresaId: string, dto: CreateDocumentoDto, actorId: string) {
+    const lineas = await this.prepararDocumento(empresaId, dto);
 
     const documento = await this.enTransaccion(async () =>
       this.prisma.$transaction(async (tx) => {
@@ -386,15 +400,7 @@ export class InventarioService {
             bodegaDestinoId: dto.tipo === 'TRANSFERENCIA' ? dto.bodegaDestinoId : null,
             observaciones: dto.observaciones,
             usuarioId: actorId,
-            detalles: {
-              create: dto.detalles.map((detalle) => ({
-                productoId: detalle.productoId,
-                cantidad: detalle.cantidad,
-                costoUnitario:
-                  detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
-                nombreSnapshot: mapaProductos.get(detalle.productoId)?.nombre,
-              })),
-            },
+            detalles: { create: lineas },
           },
           include: { detalles: true },
         });
@@ -409,6 +415,74 @@ export class InventarioService {
       entidad: 'DocumentoInventario',
       entidadId: documento.id,
       datosNuevos: { tipo: documento.tipo, consecutivo: documento.consecutivo },
+    });
+    return documento;
+  }
+
+  /**
+   * Corrige un documento antes de confirmarlo: bodegas, observaciones y
+   * líneas. Un borrador aún no mueve stock. El tipo no cambia porque define
+   * la numeración (ENT-, SAL-…): para otro tipo se anula y se crea uno nuevo.
+   */
+  async actualizarDocumento(
+    empresaId: string,
+    id: string,
+    dto: CreateDocumentoDto,
+    actorId: string,
+  ) {
+    const previo = await this.prisma.documentoInventario.findFirst({
+      where: { id, empresaId },
+      select: { estado: true, tipo: true, consecutivo: true },
+    });
+    if (!previo) throw new NotFoundException('Documento no encontrado');
+    if (previo.estado !== 'BORRADOR') {
+      throw new BadRequestException(
+        'Solo se editan documentos en borrador; este ya fue confirmado o anulado',
+      );
+    }
+    if (dto.tipo !== previo.tipo) {
+      throw new BadRequestException(
+        'El tipo de documento no se puede cambiar: anúlalo y crea uno nuevo',
+      );
+    }
+    const lineas = await this.prepararDocumento(empresaId, dto);
+
+    const documento = await this.enTransaccion(async () =>
+      this.prisma.$transaction(async (tx) => {
+        // Solo si sigue en borrador: si se confirmó a la vez, no se toca.
+        const vigente = await tx.documentoInventario.updateMany({
+          where: { id, empresaId, estado: 'BORRADOR' },
+          data: {
+            bodegaId: dto.bodegaId,
+            bodegaDestinoId: dto.tipo === 'TRANSFERENCIA' ? dto.bodegaDestinoId : null,
+            observaciones: dto.observaciones ?? null,
+          },
+        });
+        if (vigente.count === 0) {
+          throw new BadRequestException('El documento ya no está en borrador');
+        }
+        await tx.documentoDetalle.deleteMany({ where: { documentoId: id } });
+        await tx.documentoDetalle.createMany({
+          data: lineas.map((l) => ({ ...l, documentoId: id })),
+        });
+        return tx.documentoInventario.findUniqueOrThrow({
+          where: { id },
+          include: { detalles: true },
+        });
+      }),
+    );
+
+    await this.auditoria.registrar({
+      empresaId,
+      usuarioId: actorId,
+      accion: 'documento.editado',
+      entidad: 'DocumentoInventario',
+      entidadId: id,
+      datosNuevos: {
+        tipo: documento.tipo,
+        consecutivo: documento.consecutivo,
+        lineas: documento.detalles.length,
+      },
     });
     return documento;
   }

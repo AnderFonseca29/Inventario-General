@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { EstadoDocumento } from '@prisma/client';
 import { InventarioService } from './inventario.service';
@@ -63,6 +73,17 @@ export class InventarioController {
   @Permisos(PERMISOS.INVENTARIO_OPERAR)
   crearDocumento(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateDocumentoDto) {
     return this.inventario.crearDocumento(exigirEmpresa(user), dto, user.id);
+  }
+
+  /** Corrige un documento en borrador (bodegas, observaciones y líneas). */
+  @Patch('documentos/:id')
+  @Permisos(PERMISOS.INVENTARIO_OPERAR)
+  actualizarDocumento(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CreateDocumentoDto,
+  ) {
+    return this.inventario.actualizarDocumento(exigirEmpresa(user), id, dto, user.id);
   }
 
   @Post('documentos/:id/confirmar')

@@ -184,6 +184,11 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                         <button class="btn btn-ghost btn-sm" (click)="verDetalle(d)" title="Ver detalle">
                           <app-icon name="eye" />
                         </button>
+                        @if (d.estado === 'BORRADOR' && puedeOperar()) {
+                          <button class="btn btn-ghost btn-sm" (click)="editar(d)" title="Editar (aún en borrador)">
+                            <app-icon name="edit" />
+                          </button>
+                        }
                         @if (d.estado === 'BORRADOR' && puedeConfirmar()) {
                           <button class="btn btn-ghost btn-sm" (click)="confirmar(d)" title="Confirmar">
                             <app-icon name="check" />
@@ -209,11 +214,20 @@ import { formatearFechaHora } from '../../core/utils/fechas';
       <div class="modal-backdrop" (click)="cerrarDoc()">
         <div class="modal modal-lg" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3>{{ detalle() ? detalle()!.consecutivo : 'Nuevo documento' }}</h3>
+            <h3>{{ tituloModal() }}</h3>
             <button class="icon-btn" (click)="cerrarDoc()"><app-icon name="close" /></button>
           </div>
 
-          @if (detalle(); as doc) {
+          @if (cargandoModal()) {
+            <div class="modal-body">
+              <div class="skeleton" style="width:40%;margin-bottom:12px"></div>
+              <div class="skeleton" style="width:100%;margin-bottom:8px"></div>
+              <div class="skeleton" style="width:85%"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost" (click)="cerrarDoc()"><app-icon name="arrow-left" /> Volver</button>
+            </div>
+          } @else if (detalle(); as doc) {
             <div class="modal-body">
               <div class="detalle-grid">
                 <div><span class="detalle-label">Tipo</span><span [class]="'badge ' + claseTipo(doc.tipo)">{{ etiquetaTipo(doc.tipo) }}</span></div>
@@ -253,6 +267,9 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               @if (doc.estado !== 'ANULADO' && puedeAnular()) {
                 <button class="btn btn-danger" (click)="anular(doc, true)">Anular</button>
               }
+              @if (doc.estado === 'BORRADOR' && puedeOperar()) {
+                <button class="btn btn-ghost" (click)="editar(doc)"><app-icon name="edit" /> Editar</button>
+              }
               @if (doc.estado === 'BORRADOR' && puedeConfirmar()) {
                 <button class="btn btn-primary" (click)="confirmar(doc, true)"><app-icon name="check" /> Confirmar</button>
               }
@@ -263,7 +280,13 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 @if (errorModal()) {
                   <div class="alert alert-error"><app-icon name="warning" /><span>{{ errorModal() }}</span></div>
                 }
-                <fieldset class="tipos-doc">
+                @if (editandoId()) {
+                  <div class="alert alert-info">
+                    <app-icon name="info" />
+                    <span>Estás corrigiendo un documento en borrador. El stock solo cambia al confirmarlo. El tipo no se puede cambiar; si te equivocaste de tipo, anúlalo y crea uno nuevo.</span>
+                  </div>
+                }
+                <fieldset class="tipos-doc" [class.tipos-doc--bloqueado]="editandoId()">
                   <legend>Tipo de documento</legend>
                   @for (t of tiposDoc; track t.tipo) {
                     <label class="tipo-doc" [class.is-activo]="form.controls.tipo.value === t.tipo">
@@ -370,7 +393,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" (click)="cerrarDoc()">Cancelar</button>
                 <button type="submit" class="btn btn-primary" [disabled]="guardando()">
-                  {{ guardando() ? 'Guardando…' : 'Crear documento' }}
+                  {{ guardando() ? 'Guardando…' : editandoId() ? 'Guardar cambios' : 'Crear documento' }}
                 </button>
               </div>
             </form>
@@ -461,6 +484,17 @@ export class InventarioComponent {
   readonly modalDoc = signal(false);
   readonly detalle = signal<Documento | null>(null);
   readonly errorModal = signal<string | null>(null);
+  /** Documento en borrador que se está corrigiendo (null = nuevo). */
+  readonly editandoId = signal<string | null>(null);
+  private readonly editandoConsecutivo = signal('');
+  readonly cargandoModal = signal(false);
+
+  readonly tituloModal = computed(() => {
+    if (this.cargandoModal()) return 'Cargando…';
+    if (this.detalle()) return this.detalle()!.consecutivo;
+    if (this.editandoId()) return `Editar ${this.editandoConsecutivo()}`;
+    return 'Nuevo documento';
+  });
 
   readonly ajuste = signal<Existencia | null>(null);
   readonly errorAjuste = signal<string | null>(null);
@@ -580,7 +614,10 @@ export class InventarioComponent {
 
   abrirNuevo(): void {
     this.detalle.set(null);
+    this.editandoId.set(null);
+    this.cargandoModal.set(false);
     this.errorModal.set(null);
+    this.form.controls.tipo.enable();
     this.form.reset({
       tipo: 'ENTRADA',
       bodegaId: '',
@@ -595,6 +632,53 @@ export class InventarioComponent {
   cerrarDoc(): void {
     this.modalDoc.set(false);
     this.detalle.set(null);
+    this.editandoId.set(null);
+    this.cargandoModal.set(false);
+    this.form.controls.tipo.enable();
+  }
+
+  /** Abre el formulario con los datos del documento en borrador para corregirlo. */
+  editar(doc: DocumentoResumen): void {
+    this.errorModal.set(null);
+    this.detalle.set(null);
+    this.cargandoModal.set(true);
+    this.modalDoc.set(true);
+    this.inventario.obtenerDocumento(doc.id).subscribe({
+      next: (d) => {
+        if (d.estado !== 'BORRADOR') {
+          this.cerrarDoc();
+          this.toast.error('Este documento ya no está en borrador y no se puede editar.');
+          this.cargar();
+          return;
+        }
+        this.form.reset({
+          tipo: d.tipo as TipoMovimientoManual,
+          bodegaId: d.bodegaId ?? '',
+          bodegaDestinoId: d.bodegaDestinoId ?? '',
+          observaciones: d.observaciones ?? '',
+        });
+        // El tipo define la numeración: no se cambia al editar.
+        this.form.controls.tipo.disable();
+        this.detalles.clear();
+        for (const det of d.detalles) {
+          const linea = this.nuevaLinea();
+          linea.patchValue({
+            productoId: det.productoId,
+            cantidad: aNumero(det.cantidad) ?? 0,
+            costoUnitario: det.costoUnitario == null ? '' : String(aNumero(det.costoUnitario) ?? ''),
+          });
+          this.detalles.push(linea);
+        }
+        if (this.detalles.length === 0) this.detalles.push(this.nuevaLinea());
+        this.editandoId.set(d.id);
+        this.editandoConsecutivo.set(d.consecutivo);
+        this.cargandoModal.set(false);
+      },
+      error: (err) => {
+        this.cerrarDoc();
+        this.toast.error(this.mensaje(err));
+      },
+    });
   }
 
   // ------------------------- Ajuste de cantidad ----------------------------
@@ -758,20 +842,24 @@ export class InventarioComponent {
 
     this.guardando.set(true);
     this.errorModal.set(null);
-    this.inventario
-      .crearDocumento({
-        tipo: valor.tipo,
-        bodegaId: valor.bodegaId,
-        bodegaDestinoId:
-          valor.tipo === 'TRANSFERENCIA' ? valor.bodegaDestinoId : undefined,
-        observaciones: valor.observaciones || undefined,
-        detalles,
-      })
+    const dto = {
+      tipo: valor.tipo,
+      bodegaId: valor.bodegaId,
+      bodegaDestinoId: valor.tipo === 'TRANSFERENCIA' ? valor.bodegaDestinoId : undefined,
+      observaciones: valor.observaciones || undefined,
+      detalles,
+    };
+    const id = this.editandoId();
+    (id ? this.inventario.actualizarDocumento(id, dto) : this.inventario.crearDocumento(dto))
       .subscribe({
         next: () => {
           this.guardando.set(false);
-          this.modalDoc.set(false);
-          this.toast.exito('Documento creado en borrador');
+          this.cerrarDoc();
+          this.toast.exito(
+            id
+              ? 'Documento actualizado. Sigue en borrador hasta que lo confirmes.'
+              : 'Documento creado en borrador',
+          );
           this.activa.set('documentos');
           this.cargar();
         },
@@ -784,12 +872,17 @@ export class InventarioComponent {
 
   verDetalle(doc: DocumentoResumen): void {
     this.detalle.set(null);
+    this.editandoId.set(null);
     this.errorModal.set(null);
+    this.cargandoModal.set(true);
     this.modalDoc.set(true);
     this.inventario.obtenerDocumento(doc.id).subscribe({
-      next: (d) => this.detalle.set(d),
+      next: (d) => {
+        this.detalle.set(d);
+        this.cargandoModal.set(false);
+      },
       error: (err) => {
-        this.modalDoc.set(false);
+        this.cerrarDoc();
         this.toast.error(this.mensaje(err));
       },
     });

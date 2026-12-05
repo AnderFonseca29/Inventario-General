@@ -384,3 +384,13 @@ tfoot td {
     align-items: flex-start;
   }
 }
+
+// Al editar un borrador el tipo queda fijo (define la numeración).
+.tipos-doc--bloqueado .tipo-doc:not(.is-activo) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tipos-doc--bloqueado .tipo-doc {
+  pointer-events: none;
+}

@@ -63,6 +63,11 @@ export class InventarioService {
     return this.http.post<Documento>(`${this.base}/documentos`, dto);
   }
 
+  /** Corrige un documento en borrador antes de confirmarlo. */
+  actualizarDocumento(id: string, dto: CrearDocumentoRequest): Observable<Documento> {
+    return this.http.patch<Documento>(`${this.base}/documentos/${id}`, dto);
+  }
+
   confirmarDocumento(id: string): Observable<Documento> {
     return this.http.post<Documento>(
       `${this.base}/documentos/${id}/confirmar`,
