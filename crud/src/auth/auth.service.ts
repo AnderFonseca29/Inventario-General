@@ -202,11 +202,13 @@ export class AuthService {
       select: {
         id: true,
         email: true,
+        nombre: true,
         activo: true,
         esSuperAdmin: true,
         esPropietario: true,
         empresaId: true,
         empresa: { select: { estado: true } },
+        roles: { select: { rol: { select: { nombre: true } } }, take: 1 },
       },
     });
 
@@ -227,6 +229,8 @@ export class AuthService {
       esSuperAdmin: usuario.esSuperAdmin,
       esPropietario: usuario.esPropietario,
       permisos,
+      nombre: usuario.nombre,
+      rol: usuario.esSuperAdmin ? 'Superadministrador' : (usuario.roles?.[0]?.rol.nombre ?? null),
     };
   }
 

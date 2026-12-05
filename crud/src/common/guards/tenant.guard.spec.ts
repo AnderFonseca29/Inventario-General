@@ -31,6 +31,7 @@ const usuarioEmpresa: AuthenticatedUser = {
   email: 'u@empresa.com',
   empresaId: 'e1',
   esSuperAdmin: false,
+  esPropietario: false,
   permisos: [],
 };
 
@@ -39,6 +40,7 @@ const superAdmin: AuthenticatedUser = {
   email: 'sa@plataforma.com',
   empresaId: null,
   esSuperAdmin: true,
+  esPropietario: false,
   permisos: [],
 };
 

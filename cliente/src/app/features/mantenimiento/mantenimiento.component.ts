@@ -1,3 +1,4 @@
+import { etiquetaPrioridad } from '../../shared/utils/formato';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MantenimientoService } from '../../core/services/mantenimiento.service';
@@ -94,7 +95,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
         <select id="mt-prioridad" class="form-control" [(ngModel)]="prioridad">
           <option value="">Todas</option>
           @for (p of prioridades; track p) {
-            <option [value]="p">{{ p }}</option>
+            <option [value]="p">{{ etiquetaPrioridad(p) }}</option>
           }
         </select>
       </div>
@@ -128,7 +129,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
             <div class="mt-cuerpo">
               <div class="mt-linea">
                 <h3>{{ i.titulo }}</h3>
-                <span [class]="'badge ' + clasePrioridad(i.prioridad)">{{ i.prioridad }}</span>
+                <span [class]="'badge ' + clasePrioridad(i.prioridad)">{{ etiquetaPrioridad(i.prioridad) }}</span>
                 <span [class]="'badge ' + claseEstado(i.estado)">{{ etiquetaEstado(i.estado) }}</span>
               </div>
               <p>{{ i.descripcion }}</p>
@@ -196,7 +197,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
                 <label for="mt-nueva-prioridad">Prioridad</label>
                 <select id="mt-nueva-prioridad" class="form-control" [(ngModel)]="nuevaPrioridad">
                   @for (p of prioridades; track p) {
-                    <option [value]="p">{{ p }}</option>
+                    <option [value]="p">{{ etiquetaPrioridad(p) }}</option>
                   }
                 </select>
               </div>
@@ -220,6 +221,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
   styleUrl: './mantenimiento.component.scss',
 })
 export class MantenimientoComponent {
+  readonly etiquetaPrioridad = etiquetaPrioridad;
   private readonly mantenimientoSvc = inject(MantenimientoService);
   private readonly toast = inject(ToastService);
 

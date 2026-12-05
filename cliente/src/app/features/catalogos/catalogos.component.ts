@@ -1,3 +1,4 @@
+import { formatoDinero } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -467,11 +468,7 @@ export class CatalogosComponent {
   }
 
   dinero(valor: unknown): string {
-    if (valor == null || valor === '') return '—';
-    return Number(valor).toLocaleString('es-CO', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    return formatoDinero(valor);
   }
 
   etiqueta(fila: Fila, key: string): string {

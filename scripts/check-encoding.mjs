@@ -138,7 +138,9 @@ if (listaRutas) {
   const rutas = readFileSync(listaRutas, 'utf8')
     .split(/\r?\n/)
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    // Igual que listar(): solo archivos de texto (no imágenes ni binarios).
+    .filter((r) => esTexto(r.split('/').pop()));
   archivos = rutas.map((r) => resolve(ROOT, r));
 } else {
   archivos = listar(ROOT);

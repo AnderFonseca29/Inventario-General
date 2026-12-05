@@ -21,6 +21,61 @@ interface RespuestaInterna {
   respuesta: string;
   herramientas: UsoHerramienta[];
   proveedor: string;
+  sugerencias?: string[];
+}
+
+/** Preguntas de seguimiento según la consulta que se acaba de hacer. */
+const SEGUIMIENTO: Record<string, string[]> = {
+  resumen_inventario: [
+    '¿Qué debo reponer?',
+    '¿Qué productos no se mueven?',
+    'Existencias por bodega',
+  ],
+  analisis_rotacion: [
+    '¿Qué productos están en stock bajo?',
+    'Existencias por bodega',
+    '¿Cómo registro una entrada?',
+  ],
+  existencias_por_bodega: [
+    '¿Cómo hago un traslado entre bodegas?',
+    '¿Qué debo reponer?',
+    '¿Cómo está el inventario hoy?',
+  ],
+  stock_bajo: ['¿Qué debo reponer?', '¿Cómo registro una entrada?', 'Productos agotados'],
+  movimientos_recientes: [
+    'Últimas entradas',
+    'Auditoría reciente',
+    '¿Cómo está el inventario hoy?',
+  ],
+  entradas_recientes: ['Últimos movimientos', '¿Qué debo reponer?'],
+  buscar_producto: ['Existencias por bodega', '¿Qué debo reponer?'],
+  incidencias_mantenimiento: ['¿Cómo está el inventario hoy?', 'Reporte general'],
+  usuarios_empresa: ['Auditoría reciente', 'Reporte general'],
+  auditoria_reciente: ['Últimos movimientos', 'Usuarios de la empresa'],
+};
+const SEGUIMIENTO_GUIA = [
+  '¿Cómo está el inventario hoy?',
+  '¿Qué debo reponer?',
+  '¿Cómo hago un cargue?',
+];
+
+function sugerenciasPara(herramientas: UsoHerramienta[]): string[] {
+  const ultima = [...herramientas].reverse().find((h) => h.ok);
+  return (ultima && SEGUIMIENTO[ultima.nombre]) || SEGUIMIENTO_GUIA;
+}
+
+/** Saludo según la hora de Colombia. */
+function saludoSegunHora(): string {
+  const hora = Number(
+    new Intl.DateTimeFormat('es-CO', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: 'America/Bogota',
+    }).format(new Date()),
+  );
+  if (hora < 12) return 'Buenos días';
+  if (hora < 19) return 'Buenas tardes';
+  return 'Buenas noches';
 }
 
 interface LlamadaHerramienta {
@@ -132,7 +187,7 @@ const GUIA: { patron: RegExp; respuesta: string }[] = [
       /(que es|significa|diferencia entre).*(existencia|stock|bodega|sku|costo|documento|borrador|confirmad|anulad)/,
     respuesta: [
       '**Conceptos básicos**',
-      '- **Producto / SKU**: el articulo que vendes y su codigo unico.',
+      '- **Producto / SKU**: el artículo que vendes y su código único.',
       '- **Bodega**: lugar físico donde guardas mercancía. Puedes tener varias.',
       '- **Existencia (stock)**: unidades de un producto en una bodega.',
       '- **Documento**: entrada, salida, ajuste o traslado. En **borrador** no mueve stock; al **confirmarlo**, sí.',
@@ -193,6 +248,11 @@ export class IaService {
       permisos: usuario.permisos,
     };
 
+    const perfil = await this.prisma.usuario
+      .findUnique({ where: { id: usuario.id }, select: { nombre: true } })
+      .catch(() => null);
+    const nombre = perfil?.nombre?.split(' ')[0];
+
     let resultado: RespuestaInterna;
     if (this.proveedorConfigurado()) {
       try {
@@ -201,13 +261,13 @@ export class IaService {
         this.logger.warn(
           `Proveedor de IA no disponible, se usa el motor local: ${(error as Error).message}`,
         );
-        resultado = await this.responderLocal(ctx, dto.mensaje);
+        resultado = await this.responderLocal(ctx, dto.mensaje, nombre);
         resultado.respuesta +=
-          '\n\n_El proveedor externo de IA no respondio; esta respuesta se genero con el motor local de Gestock usando datos reales._';
+          '\n\n_El proveedor externo de IA no respondió; esta respuesta se generó con el motor local de Gestock usando datos reales._';
         resultado.proveedor = 'local (respaldo)';
       }
     } else {
-      resultado = await this.responderLocal(ctx, dto.mensaje);
+      resultado = await this.responderLocal(ctx, dto.mensaje, nombre);
     }
 
     await this.prisma.mensajeIA.create({
@@ -237,10 +297,8 @@ export class IaService {
       respuesta: resultado.respuesta,
       herramientas: resultado.herramientas,
       proveedor: resultado.proveedor,
-      aviso:
-        resultado.proveedor === 'local'
-          ? 'Asistente local: respuestas deterministas sobre datos reales de Gestock, sin proveedor externo.'
-          : null,
+      sugerencias: resultado.sugerencias ?? sugerenciasPara(resultado.herramientas),
+      aviso: null,
     };
   }
 
@@ -377,7 +435,11 @@ export class IaService {
 
   // ------------------------------ Motor local ------------------------------
 
-  private async responderLocal(ctx: ContextoIa, mensaje: string): Promise<RespuestaInterna> {
+  private async responderLocal(
+    ctx: ContextoIa,
+    mensaje: string,
+    nombre?: string,
+  ): Promise<RespuestaInterna> {
     const usadas: UsoHerramienta[] = [];
     const ejecutar = async (
       nombre: string,
@@ -394,7 +456,35 @@ export class IaService {
     });
 
     const texto = normalizar(mensaje);
-    if (!texto || /^(ayuda|help|que puedes hacer|qué puedes hacer|hola|buenas)/.test(texto)) {
+    const trato = nombre ? `, ${nombre}` : '';
+
+    if (
+      /^(gracias|muchas gracias|mil gracias|te agradezco|perfecto|excelente|genial)\b/.test(texto)
+    ) {
+      return final(`Con gusto${trato}. Si necesitas revisar algo más del inventario, aquí estoy.`);
+    }
+    if (/^(adios|chao|hasta luego|nos vemos|bye)\b/.test(texto)) {
+      return final(`Hasta pronto${trato}. Que tengas una buena jornada.`);
+    }
+    if (
+      /^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal)\b/.test(texto) &&
+      texto.length < 30
+    ) {
+      return {
+        ...final(
+          [
+            `${saludoSegunHora()}${trato}. Soy el asistente de Gestock.`,
+            '',
+            'Puedo revisar tus datos reales y explicarte cómo usar el sistema. ¿Por dónde quieres empezar?',
+          ].join('\n'),
+        ),
+        sugerencias: ['¿Cómo está el inventario hoy?', '¿Qué debo reponer?', '¿Qué puedes hacer?'],
+      };
+    }
+    if (
+      !texto ||
+      /^(ayuda|help|que puedes hacer|que sabes hacer|en que me ayudas|como funcionas)/.test(texto)
+    ) {
       return final(AYUDA);
     }
 
@@ -487,12 +577,24 @@ export class IaService {
         [
           'No pude consultar el inventario con tu rol actual.',
           '',
-          '**Que si puedo hacer**',
+          '**Qué sí puedo hacer**',
           AYUDA,
         ].join('\n'),
       );
     }
-    return final(this.formatearResumen(resumen));
+    return {
+      ...final(
+        [
+          `No estoy seguro de haber entendido «${mensaje.trim().slice(0, 80)}»${trato}.`,
+          'Mientras tanto, este es el estado actual de tu inventario:',
+          '',
+          this.formatearResumen(resumen),
+          '',
+          'Puedes preguntarme por un producto concreto (por ejemplo, «stock del producto A»), por una bodega o por cómo hacer una operación.',
+        ].join('\n'),
+      ),
+      sugerencias: ['¿Qué puedes hacer?', '¿Qué debo reponer?', 'Existencias por bodega'],
+    };
   }
 
   private async reporteLocal(
@@ -514,7 +616,7 @@ export class IaService {
         '**Inventario**',
         `- Productos activos: ${d.productosActivos}`,
         `- Unidades en stock: ${numero(d.unidadesEnStock)}`,
-        `- Agotados: ${d.productosAgotados} · Stock bajo (<= ${d.umbralStockBajo}): ${d.productosStockBajo}`,
+        `- Agotados: ${d.productosAgotados} · Stock bajo (${d.umbralStockBajo} o menos): ${d.productosStockBajo}`,
         '',
       );
     }
@@ -529,7 +631,7 @@ export class IaService {
       secciones.push(
         '**Rotación (30 días)**',
         `- Productos por reponer: ${d.reponer.length}`,
-        `- Sin movimiento: ${d.sinMovimiento.length} (capital inmovilizado $ ${numero(d.capitalInmovilizado)})`,
+        `- Sin movimiento: ${d.sinMovimiento.length} (capital inmovilizado $\u00a0${numero(d.capitalInmovilizado)})`,
         '',
       );
     }
@@ -552,12 +654,12 @@ export class IaService {
     }
 
     if (secciones.length === 2) {
-      return 'Tu rol no tiene permisos para consultar los modulos del reporte operativo.';
+      return 'Tu rol no tiene permisos para consultar los módulos del reporte operativo.';
     }
 
     secciones.push(
-      '**Proximo paso**',
-      'Abre el modulo correspondiente para revisar el detalle y registrar las acciones necesarias.',
+      '**Próximo paso**',
+      'Abre el módulo correspondiente para revisar el detalle y registrar las acciones necesarias.',
     );
     return secciones.join('\n');
   }
@@ -581,8 +683,8 @@ export class IaService {
       '',
       `- Productos registrados: ${d.totalProductos} (${d.productosActivos} activos)`,
       `- Unidades en stock: ${numero(d.unidadesEnStock)}`,
-      `- Valor estimado a costo: $ ${numero(d.valorEstimadoInventario)}`,
-      `- Agotados: ${d.productosAgotados} · Stock bajo (<= ${d.umbralStockBajo}): ${d.productosStockBajo}`,
+      `- Valor estimado a costo: $\u00a0${numero(d.valorEstimadoInventario)}`,
+      `- Agotados: ${d.productosAgotados} · Stock bajo (${d.umbralStockBajo} o menos): ${d.productosStockBajo}`,
     ];
     if (d.mayoresExistencias.length > 0) {
       lineas.push('', '**Mayores existencias**');
@@ -635,7 +737,7 @@ export class IaService {
     }
     lineas.push(
       '',
-      '**Recomendacion**',
+      '**Recomendación**',
       'Programa reposicion de los productos criticos y confirma las entradas en Inventario.',
       '',
       '**Proximo paso**',
@@ -656,7 +758,7 @@ export class IaService {
       '',
       ...d.encontrados.map(
         (p) =>
-          `- ${p.nombre} (${p.sku}): ${numero(p.stock)} unidades · precio $ ${numero(
+          `- ${p.nombre} (${p.sku}): ${numero(p.stock)} unidades · precio $\u00a0${numero(
             p.precioVenta,
           )}${p.activo ? '' : ' · INACTIVO'}`,
       ),
@@ -757,13 +859,13 @@ export class IaService {
     for (const b of bodegas) {
       const participacion = total > 0 ? Math.round((b.valorCosto / total) * 100) : 0;
       lineas.push(
-        `**${b.bodega}** (${b.codigo}) · ${b.referencias} referencias · ${numero(b.unidades)} unidades · $ ${numero(b.valorCosto)} (${participacion}%)`,
+        `**${b.bodega}** (${b.codigo}) · ${b.referencias} referencias · ${numero(b.unidades)} unidades · $\u00a0${numero(b.valorCosto)} (${participacion}%)`,
       );
       for (const x of b.principales.slice(0, 3)) {
         lineas.push(`  - ${x.producto}: ${numero(x.cantidad)}`);
       }
     }
-    lineas.push('', '**Analisis**', `Valor total a costo: $ ${numero(total)}.`);
+    lineas.push('', '**Analisis**', `Valor total a costo: $\u00a0${numero(total)}.`);
     return lineas.join('\n');
   }
 
@@ -813,13 +915,13 @@ export class IaService {
     if (d.sinMovimiento.length > 0) {
       lineas.push('', '**Sin movimiento**');
       for (const x of d.sinMovimiento.slice(0, 5)) {
-        lineas.push(`- ${x.nombre}: ${numero(x.stock)} unidades · $ ${numero(x.valorCosto)}`);
+        lineas.push(`- ${x.nombre}: ${numero(x.stock)} unidades · $\u00a0${numero(x.valorCosto)}`);
       }
-      lineas.push(`Capital inmovilizado: $ ${numero(d.capitalInmovilizado)}.`);
+      lineas.push(`Capital inmovilizado: $\u00a0${numero(d.capitalInmovilizado)}.`);
     }
     lineas.push(
       '',
-      '**Recomendacion**',
+      '**Recomendación**',
       'Prioriza la compra de lo que tiene menos días de cobertura y evalúa promociones para lo que no se mueve.',
     );
     return lineas.join('\n');

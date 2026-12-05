@@ -58,6 +58,7 @@ export interface RespuestaIa {
   respuesta: string;
   herramientas: UsoHerramienta[];
   proveedor: string;
+  sugerencias?: string[];
   aviso: string | null;
 }
 
@@ -66,6 +67,10 @@ export interface MensajeChatIa {
   contenido: string;
   proveedor?: string | null;
   error?: boolean;
+  /** Consultas de datos que hizo el asistente, con nombre legible. */
+  consultas?: string[];
+  aviso?: string | null;
+  sugerencias?: string[];
 }
 
 // -------------------------------- Telegram ----------------------------------

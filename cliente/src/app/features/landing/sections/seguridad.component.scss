@@ -86,3 +86,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.seguridad__nota a {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.seguridad__list li {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+.seguridad__list li:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-teal-200);
+  box-shadow: var(--brand-shadow-md);
+}

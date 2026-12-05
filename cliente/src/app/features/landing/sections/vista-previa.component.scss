@@ -1,5 +1,10 @@
 .vista {
-  background: var(--brand-bg);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 85% 10%, color-mix(in srgb, var(--brand-teal-300) 18%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 5% 95%, color-mix(in srgb, var(--brand-teal-400) 12%, transparent), transparent 70%),
+    var(--brand-bg);
 }
 
 .vista__head {
@@ -7,278 +12,323 @@
   grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
   gap: 28px;
   align-items: end;
-  margin-bottom: 38px;
+  margin-bottom: 40px;
 }
 
-.vista__frame {
+.vista__layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.32fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* ---------- Pestañas ---------- */
+
+.vista__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vista__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  overflow: hidden;
+  padding: 14px 16px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  background: var(--brand-surface);
+  color: var(--brand-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vista__tab:hover {
+  border-color: var(--brand-teal-300);
+  transform: translateX(4px);
+}
+
+.vista__tab:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand-primary) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.vista__tab.is-active {
+  border-color: var(--brand-primary);
+  box-shadow: var(--brand-shadow-sm);
+  transform: translateX(6px);
+}
+
+.vista__tab-num {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-teal-50);
+  color: var(--brand-teal-700);
+  font-weight: 750;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.vista__tab.is-active .vista__tab-num {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.vista__tab-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vista__tab-copy strong {
+  font-size: 0.95rem;
+}
+
+.vista__tab-copy small {
+  overflow: hidden;
+  color: var(--brand-text-muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vista__tab-progreso {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--brand-primary);
+  transform-origin: left;
+  animation: vista-progreso linear forwards;
+}
+
+.vista__tab-progreso.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes vista-progreso {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Escena ---------- */
+
+.vista__escena {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.vista__window {
   overflow: hidden;
   border: 1px solid var(--brand-border);
   border-radius: var(--brand-radius-lg);
   background: var(--brand-surface);
-  box-shadow: var(--brand-shadow-sm);
+  box-shadow: var(--brand-shadow-lg);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vista__window:hover {
+  transform: translateY(-4px);
 }
 
 .vista__bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  padding: 9px 16px;
+  gap: 14px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--brand-border);
   background: var(--brand-surface-warm);
 }
 
-.vista__bar-title {
+.vista__dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.vista__dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand-neutral-300, #d4d4d4);
+}
+
+.vista__dots i:first-child {
+  background: #f87171;
+}
+
+.vista__dots i:nth-child(2) {
+  background: #fbbf24;
+}
+
+.vista__dots i:last-child {
+  background: #34d399;
+}
+
+.vista__url {
+  flex: 1;
+  max-width: 340px;
+  margin-inline: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--brand-border);
+  border-radius: 999px;
+  background: var(--brand-surface);
   color: var(--brand-text-muted);
   font-size: 0.75rem;
-  font-weight: 650;
-}
-
-.vista__demo,
-.vista__panel-tag {
-  margin-left: auto;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--brand-ochre-soft);
-  color: var(--brand-ochre-ink);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.vista__tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 10px;
-  border-bottom: 1px solid var(--brand-border);
-  background: var(--brand-surface);
-}
-
-.vista__tabs button {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--brand-radius-sm);
-  background: transparent;
-  color: var(--brand-text-muted);
-  font-size: 0.875rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition:
-    color var(--brand-transition),
-    background-color var(--brand-transition),
-    border-color var(--brand-transition);
-}
-
-.vista__tabs button:hover {
-  background: var(--brand-bg);
-  color: var(--brand-text);
-}
-
-.vista__tabs button.is-active {
-  border-color: var(--brand-border);
-  background: var(--brand-primary-soft);
-  color: var(--brand-primary-dark);
+  text-align: center;
 }
 
 .vista__panel {
-  padding: clamp(18px, 3.5vw, 32px);
-  animation: vistaIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--brand-surface-warm);
 }
 
-.vista__panel:focus-visible {
-  outline-offset: -4px;
+.vista__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 0.6s ease,
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.vista__panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+.vista__img.is-active {
+  opacity: 1;
+  transform: scale(1);
 }
 
-.vista__panel-head h3 {
-  margin: 0 0 4px;
-  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
-  line-height: 1.25;
-}
-
-.vista__panel-head p {
-  max-width: 58ch;
-  color: var(--brand-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.55;
-}
-
-.vista__kpis {
+.vista__info {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 28px;
+  align-items: start;
+  animation: vista-info 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-.vista__kpi {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--brand-border);
-  border-radius: var(--brand-radius);
-  background: var(--brand-bg);
-}
-
-.vista__kpi > span {
-  color: var(--brand-text-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.vista__kpi strong {
-  margin: 4px 0 2px;
-  color: var(--brand-text);
+.vista__info h3 {
+  margin: 0;
   font-family: var(--brand-font-display);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  font-size: 1.3rem;
 }
 
-.vista__kpi small {
+.vista__info p {
+  grid-column: 1;
+  margin: 0;
   color: var(--brand-text-muted);
-  font-size: 0.6875rem;
-  line-height: 1.4;
 }
 
-.vista__rows {
+.vista__info ul {
   display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 2;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.vista__row {
+.vista__info li {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--brand-border);
-  border-radius: var(--brand-radius-sm);
-  background: var(--brand-surface);
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
-.vista__row-mark {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--brand-ochre);
+.vista__info li::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--brand-primary);
 }
 
-.vista__row-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.vista__row-copy strong {
-  overflow: hidden;
-  color: var(--brand-text);
-  font-size: 0.875rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vista__row-copy span {
-  overflow: hidden;
-  color: var(--brand-text-muted);
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vista__status {
-  margin-left: auto;
-  padding: 4px 8px;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.vista__status--olive {
-  background: var(--brand-olive-soft);
-  color: var(--brand-olive);
-}
-
-.vista__status--ochre {
-  background: var(--brand-ochre-soft);
-  color: var(--brand-ochre-ink);
-}
-
-.vista__status--info {
-  background: var(--brand-info-soft);
-  color: var(--brand-info);
-}
-
-@keyframes vistaIn {
+@keyframes vista-info {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
 
-@media (max-width: 820px) {
-  .vista__head {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  .vista__head,
+  .vista__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .vista__tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+  }
+
+  .vista__tab {
+    flex: 0 0 auto;
+    width: auto;
+    scroll-snap-align: start;
+  }
+
+  .vista__tab:hover,
+  .vista__tab.is-active {
+    transform: none;
+  }
+
+  .vista__tab-copy small {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .vista__tabs {
-    padding: 7px;
+  .vista__info {
+    grid-template-columns: 1fr;
   }
 
-  .vista__tabs button {
-    padding-inline: 6px;
-    font-size: 0.8125rem;
+  .vista__info ul {
+    grid-column: 1;
+    grid-row: auto;
   }
 
-  .vista__panel {
-    padding: 16px;
+  .vista__url {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vista__tab-progreso {
+    display: none;
   }
 
-  .vista__panel-head {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .vista__panel-tag {
-    margin-left: 0;
-  }
-
-  .vista__kpis {
-    gap: 6px;
-  }
-
-  .vista__kpi {
-    padding: 11px;
-  }
-
-  .vista__kpi strong {
-    font-size: 1.45rem;
-  }
-
-  .vista__row {
-    align-items: flex-start;
-    padding: 10px;
-  }
-
-  .vista__status {
-    font-size: 0.625rem;
+  .vista__img,
+  .vista__window,
+  .vista__tab {
+    transition: none;
   }
 }

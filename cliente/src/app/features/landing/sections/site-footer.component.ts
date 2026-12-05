@@ -12,7 +12,7 @@ import { PrestadorLegalService } from '../../../core/legal/prestador.service';
     <footer class="footer">
       <div class="brand-container footer__grid">
         <div class="footer__brand">
-          <a class="footer__brand-link" routerLink="/" aria-label="ST Gestock, ir al inicio">
+          <a class="footer__brand-link" routerLink="/" aria-label="Gestock, ir al inicio">
             <app-brand-mark [invertido]="true" />
           </a>
           <p>

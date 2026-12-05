@@ -166,6 +166,150 @@
   color: #8a3d36;
 }
 
+.ia-mensaje {
+  animation: iaMensaje 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes iaMensaje {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.ia-rica {
+  white-space: normal;
+}
+
+.ia-rica p {
+  margin: 0 0 7px;
+}
+
+.ia-rica p:last-child,
+.ia-rica ul:last-child,
+.ia-rica ol:last-child {
+  margin-bottom: 0;
+}
+
+.ia-rica .ia-titulo {
+  margin: 10px 0 5px;
+  color: var(--color-primary-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ia-rica .ia-titulo:first-child {
+  margin-top: 0;
+}
+
+.ia-rica ul,
+.ia-rica ol {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.ia-rica li {
+  position: relative;
+  margin: 3px 0;
+  padding-left: 16px;
+}
+
+.ia-rica ul li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  opacity: 0.75;
+}
+
+.ia-rica ol {
+  counter-reset: paso;
+}
+
+.ia-rica ol li {
+  padding-left: 26px;
+  counter-increment: paso;
+}
+
+.ia-rica ol li::before {
+  content: counter(paso);
+  position: absolute;
+  top: 0.1em;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.ia-rica strong {
+  font-weight: 650;
+}
+
+.ia-nota {
+  margin-top: 8px !important;
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.ia-consultas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  color: var(--color-text-muted);
+  font-size: 10.5px;
+}
+
+.ia-consultas app-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--color-primary);
+}
+
+.ia-consultas span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+}
+
+.ia-sugerencias button {
+  animation: iaMensaje 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.ia-sugerencias button:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.ia-sugerencias button:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.ia-sugerencias button:hover {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-mensaje,
+  .ia-sugerencias button {
+    animation: none;
+  }
+}
+
 .ia-proveedor {
   font-size: 10.5px;
   color: var(--color-text-muted);

@@ -3,12 +3,14 @@ import { RouterLink } from '@angular/router';
 import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { DecorLeavesComponent } from './decor-leaves.component';
+import { ContadorDirective } from '../../../shared/directives/contador.directive';
 
 @Component({
   selector: 'app-landing-hero',
-  imports: [RouterLink, BrandIconComponent, RevealDirective, DecorLeavesComponent],
+  imports: [RouterLink, BrandIconComponent, RevealDirective, DecorLeavesComponent, ContadorDirective],
   template: `
     <section class="landing-hero" aria-labelledby="hero-title">
+      <div class="hero__aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="hero__leaves" aria-hidden="true">
         <app-decor-leaves />
       </div>
@@ -58,6 +60,7 @@ import { DecorLeavesComponent } from './decor-leaves.component';
             <div class="app-window__bar">
               <span class="app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="app-window__path">gestock / panel</span>
+              <span class="app-window__live"><i></i> En vivo</span>
               <span class="app-window__demo">Datos de ejemplo</span>
             </div>
 
@@ -65,8 +68,9 @@ import { DecorLeavesComponent } from './decor-leaves.component';
               <aside class="app-side" aria-hidden="true">
                 <svg class="app-side__mark" viewBox="0 0 64 64" aria-hidden="true">
                   <rect class="mark-tile" width="64" height="64" rx="16" />
-                  <path class="mark-g" d="M42.6 21.4A15 15 0 1 0 47 32H34" />
-                  <rect class="mark-block" x="44" y="11" width="9" height="9" rx="2.4" />
+                  <path class="mark-cara mark-cara--izq" d="M16.4 24 32 33v18l-15.6-9z" />
+                  <path class="mark-cara mark-cara--der" d="M32 33l15.6-9v18L32 51z" />
+                  <path class="mark-cara mark-cara--sup" d="M32 15l15.6 9L32 33l-15.6-9z" />
                 </svg>
                 <span class="app-side__item app-side__item--active"><app-brand-icon name="chart" class="brand-icon" /> Resumen</span>
                 <span class="app-side__item"><app-brand-icon name="box" class="brand-icon" /> Inventario</span>
@@ -87,17 +91,17 @@ import { DecorLeavesComponent } from './decor-leaves.component';
                 <div class="app-kpis">
                   <div class="app-kpi">
                     <span class="app-kpi__icon app-kpi__icon--olive"><app-brand-icon name="box" class="brand-icon" /></span>
-                    <strong>248</strong>
+                    <strong [appContador]="248">248</strong>
                     <span>Productos</span>
                   </div>
                   <div class="app-kpi">
                     <span class="app-kpi__icon app-kpi__icon--ochre"><app-brand-icon name="refresh" class="brand-icon" /></span>
-                    <strong>32</strong>
+                    <strong [appContador]="32">32</strong>
                     <span>Movimientos</span>
                   </div>
                   <div class="app-kpi">
                     <span class="app-kpi__icon app-kpi__icon--info"><app-brand-icon name="warning" class="brand-icon" /></span>
-                    <strong>5</strong>
+                    <strong [appContador]="5">5</strong>
                     <span>Alertas</span>
                   </div>
                 </div>

@@ -43,6 +43,26 @@ const RESPALDO_CORREO: Partial<Record<(typeof CAMPOS_PRESTADOR)[number], 'CORREO
 };
 
 /**
+ * Valores para los campos opcionales que no se configuren, para que los
+ * documentos nunca muestren un dato «pendiente» que no es obligatorio.
+ */
+const POR_DEFECTO: Partial<Record<(typeof CAMPOS_PRESTADOR)[number], string>> = {
+  TELEFONO: 'No disponible; la atención se presta por correo electrónico',
+  MATRICULA: 'No aplica',
+  HORARIO: 'Lunes a viernes de 8:00 a. m. a 5:00 p. m. (hora de Colombia), excepto festivos',
+};
+
+/** Dominio público a partir de APP_URL (sin protocolo ni barra final). */
+function dominioDe(appUrl: string | undefined): string | undefined {
+  if (!appUrl) return undefined;
+  try {
+    return new URL(appUrl).host;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Datos publicos del prestador del servicio (variables LEGAL_*). Los documentos
  * legales del cliente reemplazan sus marcadores con estos valores; mientras
  * falte un obligatorio se muestran como borrador.
@@ -60,7 +80,11 @@ export class PrestadorController {
     for (const campo of CAMPOS_PRESTADOR) {
       const valor = configurados[`LEGAL_${campo}`];
       const respaldo = RESPALDO_CORREO[campo];
-      const final = valor ?? (respaldo ? configurados[`LEGAL_${respaldo}`] : undefined);
+      const final =
+        valor ??
+        (respaldo ? configurados[`LEGAL_${respaldo}`] : undefined) ??
+        (campo === 'DOMINIO' ? dominioDe(this.config.get<string>('APP_URL')) : undefined) ??
+        POR_DEFECTO[campo];
       if (final) datos[campo] = final;
     }
     const faltantes = OBLIGATORIOS.filter((campo) => !datos[campo]);

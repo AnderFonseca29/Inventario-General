@@ -55,8 +55,8 @@ function crearPrisma() {
     create: jest.fn(
       ({ data }: { data: Omit<Fila, 'id' | 'intentos' | 'usadoEn' | 'creadoEn'> }) => {
         const fila: Fila = {
-          usuarioId: null,
           ...data,
+          usuarioId: data.usuarioId ?? null,
           id: `c${++secuencia}`,
           intentos: 0,
           usadoEn: null,

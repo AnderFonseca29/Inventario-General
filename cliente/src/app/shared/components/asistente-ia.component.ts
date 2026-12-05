@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   ElementRef,
   inject,
   signal,
@@ -12,6 +13,7 @@ import {
   RespuestaIa,
 } from '../../core/models/integraciones.model';
 import { IconComponent } from '../../shared/icons';
+import { BloqueIa, interpretarRespuesta, NOMBRE_CONSULTA } from './formato-ia';
 
 const BIENVENIDA: MensajeChatIa = {
   rol: 'assistant',
@@ -80,11 +82,63 @@ const SUGERENCIAS = [
               [class.usuario]="mensaje.rol === 'user'"
               [class.error]="mensaje.error"
             >
-              <div class="ia-burbuja">{{ mensaje.contenido }}</div>
-              @if (mensaje.proveedor) {
-                <span class="ia-proveedor">
-                  {{ mensaje.proveedor === 'local' || mensaje.proveedor.startsWith('local') ? 'Motor local' : 'Proveedor externo' }}
-                </span>
+              @if (mensaje.rol === 'user') {
+                <div class="ia-burbuja">{{ mensaje.contenido }}</div>
+              } @else {
+                <div class="ia-burbuja ia-rica">
+                  @for (bloque of bloques(mensaje.contenido); track $index) {
+                    @switch (bloque.tipo) {
+                      @case ('titulo') {
+                        <p class="ia-titulo">{{ bloque.texto }}</p>
+                      }
+                      @case ('parrafo') {
+                        <p>
+                          @for (s of bloque.segmentos; track $index) {
+                            @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                          }
+                        </p>
+                      }
+                      @case ('nota') {
+                        <p class="ia-nota">
+                          @for (s of bloque.segmentos; track $index) {{{ s.texto }}}
+                        </p>
+                      }
+                      @case ('lista') {
+                        <ul>
+                          @for (item of bloque.items; track $index) {
+                            <li>
+                              @for (s of item; track $index) {
+                                @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                              }
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @case ('pasos') {
+                        <ol>
+                          @for (item of bloque.items; track $index) {
+                            <li>
+                              @for (s of item; track $index) {
+                                @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                              }
+                            </li>
+                          }
+                        </ol>
+                      }
+                    }
+                  }
+                  @if (mensaje.aviso) {
+                    <p class="ia-nota">{{ mensaje.aviso }}</p>
+                  }
+                </div>
+                @if (mensaje.consultas?.length) {
+                  <div class="ia-consultas" aria-label="Datos consultados">
+                    <app-icon name="check" />
+                    @for (c of mensaje.consultas; track c) {
+                      <span>{{ c }}</span>
+                    }
+                  </div>
+                }
               }
             </div>
           }
@@ -98,9 +152,9 @@ const SUGERENCIAS = [
           }
         </div>
 
-        @if (mensajes().length <= 1 && !enviando()) {
+        @if (!enviando() && sugerenciasActuales().length) {
           <div class="ia-sugerencias">
-            @for (sugerencia of sugerencias; track sugerencia) {
+            @for (sugerencia of sugerenciasActuales(); track sugerencia) {
               <button type="button" (click)="usarSugerencia(sugerencia)">
                 {{ sugerencia }}
               </button>
@@ -147,7 +201,24 @@ export class AsistenteIaComponent {
   readonly abierto = signal(false);
   readonly enviando = signal(false);
   readonly mensajes = signal<MensajeChatIa[]>([BIENVENIDA]);
-  readonly sugerencias = SUGERENCIAS;
+  /** Sugerencias iniciales o las que propuso la última respuesta. */
+  readonly sugerenciasActuales = computed(() => {
+    const lista = this.mensajes();
+    const ultimo = lista[lista.length - 1];
+    if (lista.length <= 1) return SUGERENCIAS;
+    return ultimo?.rol === 'assistant' && !ultimo.error ? (ultimo.sugerencias ?? []).slice(0, 3) : [];
+  });
+
+  private readonly cacheBloques = new Map<string, BloqueIa[]>();
+
+  bloques(texto: string): BloqueIa[] {
+    let bloques = this.cacheBloques.get(texto);
+    if (!bloques) {
+      bloques = interpretarRespuesta(texto);
+      this.cacheBloques.set(texto, bloques);
+    }
+    return bloques;
+  }
 
   texto = '';
   private conversacionId?: string;
@@ -192,18 +263,22 @@ export class AsistenteIaComponent {
     this.ia.chat(pregunta, this.conversacionId).subscribe({
       next: (respuesta: RespuestaIa) => {
         this.conversacionId = respuesta.conversacionId;
-        const herramientas = respuesta.herramientas.length
-          ? `\n\nConsultas: ${respuesta.herramientas
-              .map((h) => `${h.nombre}${h.ok ? '' : ' (sin datos)'}`)
-              .join(', ')}`
-          : '';
-        const aviso = respuesta.aviso ? `\n\n_${respuesta.aviso}_` : '';
+        const consultas = [
+          ...new Set(
+            respuesta.herramientas
+              .filter((h) => h.ok)
+              .map((h) => NOMBRE_CONSULTA[h.nombre] ?? h.nombre),
+          ),
+        ];
         this.mensajes.update((mensajes) => [
           ...mensajes,
           {
             rol: 'assistant',
-            contenido: `${respuesta.respuesta}${herramientas}${aviso}`,
+            contenido: respuesta.respuesta,
             proveedor: respuesta.proveedor,
+            aviso: respuesta.aviso,
+            consultas,
+            sugerencias: respuesta.sugerencias,
           },
         ]);
         this.enviando.set(false);

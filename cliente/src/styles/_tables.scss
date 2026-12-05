@@ -17,6 +17,42 @@
   min-width: 220px;
 }
 
+/*
+ * Filtros de las tablas en una sola fila ordenada: los selectores con ancho
+ * propio, el buscador ocupa el resto y las acciones quedan a la derecha.
+ */
+.table-toolbar > .filtros,
+.table-toolbar > form.filtros {
+  display: flex;
+  flex: 1 1 520px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.filtros > select.form-control,
+.filtros > input[type="date"].form-control,
+.filtros > input[type="month"].form-control {
+  flex: 0 1 220px;
+  width: auto;
+  min-width: 170px;
+}
+
+.filtros > .control-icon,
+.filtros > .search,
+.filtros > input[type="search"].form-control,
+.filtros > input[type="text"].form-control {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+.table-toolbar > .btn,
+.table-toolbar > .toolbar-acciones {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
 .table-wrap {
   overflow-x: auto;
   border-radius: var(--radius-lg);
@@ -92,6 +128,18 @@ table.table td.actions {
 
   .table-toolbar .search {
     min-width: 100%;
+  }
+
+  .filtros > select.form-control,
+  .filtros > input.form-control,
+  .filtros > .control-icon {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .table-toolbar > .btn {
+    flex: 1 1 100%;
+    margin-left: 0;
   }
 
   // Sin scroll horizontal: cada fila se convierte en una tarjeta y cada celda

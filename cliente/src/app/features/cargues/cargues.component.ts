@@ -1,3 +1,4 @@
+import { formatoDinero } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
@@ -288,7 +289,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                       <div class="linea__campo">
                         <label class="linea__etiqueta" [for]="'costo-' + i">Costo unitario</label>
                         <input [id]="'costo-' + i" class="form-control" type="number" step="any" min="0"
-                          formControlName="costoUnitario" placeholder="Del producto" />
+                          formControlName="costoUnitario" placeholder="Automático" />
                       </div>
                       <button type="button" class="btn btn-danger btn-sm" (click)="quitarLinea(i)"
                         [disabled]="detalles.length === 1" [attr.aria-label]="'Quitar la línea ' + (i + 1)">
@@ -592,11 +593,7 @@ export class CarguesComponent {
   }
 
   dinero(valor: unknown): string {
-    if (valor == null || valor === '') return '—';
-    return Number(valor).toLocaleString('es-CO', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    return formatoDinero(valor);
   }
 
   fecha(valor: string | null): string {

@@ -1,3 +1,4 @@
+import { formatoDinero } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReportesService } from '../../core/services/reportes.service';
@@ -344,11 +345,8 @@ export class ReportesComponent {
     });
   }
 
-  dinero(valor: number): string {
-    return Number(valor).toLocaleString('es-CO', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+  dinero(valor: unknown): string {
+    return formatoDinero(valor);
   }
 
   etiquetaMovimiento(tipo: string): string {

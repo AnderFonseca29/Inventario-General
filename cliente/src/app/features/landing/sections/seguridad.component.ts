@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { SEGURIDAD } from '../landing.data';
 
 @Component({
   selector: 'app-seguridad',
-  imports: [BrandIconComponent, RevealDirective],
+  imports: [BrandIconComponent, RevealDirective, RouterLink],
   template: `
     <section class="brand-section brand-section--warm seguridad" aria-labelledby="seguridad-title">
       <div class="brand-container seguridad__grid">
@@ -17,8 +18,8 @@ import { SEGURIDAD } from '../landing.data';
             prácticas implementadas y verificables en la plataforma.
           </p>
           <p class="seguridad__nota">
-            La revisión legal y de seguridad independiente sigue pendiente y se
-            documenta fuera de esta página.
+            Consulta cómo tratamos tus datos en el
+            <a routerLink="/legal">centro legal y de privacidad</a>.
           </p>
         </div>
 

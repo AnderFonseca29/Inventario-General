@@ -7,6 +7,9 @@ export interface AuthenticatedUser {
   // dueno ve y administra el modulo de membresias.
   esPropietario: boolean;
   permisos: string[];
+  /** Nombre visible y rol principal, para mostrar en la interfaz. */
+  nombre?: string;
+  rol?: string | null;
 }
 
 export interface JwtPayload {

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { SeoService } from '../../core/services/seo.service';
 import { LandingNavComponent } from './sections/landing-nav.component';
 import { LandingHeroComponent } from './sections/landing-hero.component';
+import { CintaCapacidadesComponent } from './sections/cinta-capacidades.component';
 import { ParaQuienComponent } from './sections/para-quien.component';
 import { CaracteristicasComponent } from './sections/caracteristicas.component';
 import { ModulosComponent } from './sections/modulos.component';
@@ -19,6 +20,7 @@ import { PLANES } from './landing.data';
   imports: [
     LandingNavComponent,
     LandingHeroComponent,
+    CintaCapacidadesComponent,
     ParaQuienComponent,
     CaracteristicasComponent,
     ModulosComponent,
@@ -37,6 +39,7 @@ import { PLANES } from './landing.data';
 
       <main id="contenido" class="landing" tabindex="-1">
         <app-landing-hero />
+        <app-cinta-capacidades />
 
       <div id="para-quien" class="defer-anchor" aria-hidden="false">
         @defer (on viewport; prefetch on idle) {

@@ -1,3 +1,4 @@
+import { etiquetaModulo } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RolesService } from '../../core/services/roles.service';
@@ -157,7 +158,7 @@ interface GrupoPermisos {
                 <div class="grupo">
                   <button type="button" class="grupo-head" (click)="toggleGrupo(g.modulo)">
                     <app-icon name="chevron" class="chev" [class.abierto]="!colapsados().has(g.modulo)" />
-                    <span class="grupo-titulo">{{ g.modulo }}</span>
+                    <span class="grupo-titulo">{{ etiquetaModulo(g.modulo) }}</span>
                     <span class="grupo-count">{{ contarSeleccionados(g.modulo) }}/{{ g.permisos.length }}</span>
                     <label class="grupo-all" (click)="$event.stopPropagation()">
                       <input type="checkbox" [checked]="todosModulo(g.modulo)" (change)="toggleModulo(g.modulo)" />
@@ -192,6 +193,7 @@ interface GrupoPermisos {
   styleUrl: './roles.component.scss',
 })
 export class RolesComponent {
+  readonly etiquetaModulo = etiquetaModulo;
   private readonly rolesService = inject(RolesService);
   private readonly permisosService = inject(PermisosService);
   private readonly auth = inject(AuthService);

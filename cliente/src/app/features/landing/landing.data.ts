@@ -58,8 +58,9 @@ export interface PantallaDemo {
   etiqueta: string;
   titulo: string;
   descripcion: string;
-  kpis: Array<{ etiqueta: string; valor: string; detalle: string }>;
-  filas: Array<{ nombre: string; detalle: string; estado: string; tono: 'olive' | 'ochre' | 'info' }>;
+  imagen: string;
+  alt: string;
+  puntos: string[];
 }
 
 export const ENLACES_NAVEGACION: EnlaceNavegacion[] = [
@@ -200,6 +201,12 @@ export const SEGURIDAD: LimiteSeguridad[] = [
     texto:
       'El sistema registra eventos con empresa, usuario, acción, entidad y fecha para las operaciones que lo requieren.',
   },
+  {
+    icono: 'shield',
+    titulo: 'Protección del navegador',
+    texto:
+      'Política de seguridad de contenido estricta, HTTPS obligatorio, protección CSRF y bloqueo de intentos repetidos de acceso.',
+  },
 ];
 
 export const PREGUNTAS: Pregunta[] = [
@@ -309,55 +316,40 @@ export const NOTA_PRECIOS = 'Precios mensuales en pesos colombianos (COP).';
 
 export const PANTALLAS_DEMO: PantallaDemo[] = [
   {
-    id: 'dashboard',
-    etiqueta: 'Dashboard',
-    titulo: 'Resumen de la operación',
-    descripcion:
-      'Una vista para revisar existencias, movimientos y alertas antes de empezar el día.',
-    kpis: [
-      { etiqueta: 'Productos activos', valor: '248', detalle: 'Ilustrativo' },
-      { etiqueta: 'Movimientos de hoy', valor: '32', detalle: 'Entradas y salidas' },
-      { etiqueta: 'Alertas', valor: '5', detalle: 'Stock bajo' },
-    ],
-    filas: [
-      { nombre: 'Bodega principal', detalle: 'Inventario · 1.240 unidades', estado: 'Al día', tono: 'olive' },
-      { nombre: 'Orden de producción', detalle: 'Producción · 240 unidades', estado: 'En proceso', tono: 'ochre' },
-      { nombre: 'Cargue a ruta', detalle: 'Cargues · 2 bodegas', estado: 'Confirmado', tono: 'info' },
-    ],
+    id: 'inicio',
+    etiqueta: 'Panel de inicio',
+    titulo: 'Tu operación en una sola mirada',
+    descripcion: 'Saludo personalizado, indicadores de la empresa y las alertas del asistente apenas entras.',
+    imagen: '/img/producto-inicio.webp',
+    alt: 'Panel de inicio de Gestock con indicadores de usuarios, roles, permisos y el resumen del asistente',
+    puntos: ['Valor total del inventario', 'Productos por reponer', 'Capital sin rotar'],
   },
   {
     id: 'inventario',
     etiqueta: 'Inventario',
-    titulo: 'Existencias con contexto',
-    descripcion:
-      'Consulta por bodega, revisa mínimos y abre el documento que explica cada movimiento.',
-    kpis: [
-      { etiqueta: 'Existencias', valor: '1.240', detalle: 'Unidades' },
-      { etiqueta: 'Bajo mínimo', valor: '8', detalle: 'Productos por revisar' },
-      { etiqueta: 'Bodegas', valor: '3', detalle: 'Sedes activas' },
-    ],
-    filas: [
-      { nombre: 'Producto A', detalle: 'Bodega principal · 480 unidades', estado: 'Disponible', tono: 'olive' },
-      { nombre: 'Producto B', detalle: 'Bodega norte · 12 unidades', estado: 'Bajo mínimo', tono: 'ochre' },
-      { nombre: 'Insumo C', detalle: 'Bodega norte · 1.200 unidades', estado: 'Disponible', tono: 'olive' },
-    ],
+    titulo: 'Existencias reales por bodega',
+    descripcion: 'Cada producto con su cantidad en cada bodega, movimientos y documentos en pestañas.',
+    imagen: '/img/producto-inventario.webp',
+    alt: 'Módulo de inventario con recomendaciones de reposición y existencias por bodega',
+    puntos: ['Filtro por bodega y búsqueda', 'Entradas, salidas, traslados y ajustes', 'Recomendaciones automáticas'],
+  },
+  {
+    id: 'cargue',
+    etiqueta: 'Cargues',
+    titulo: 'Un cargue, varias bodegas',
+    descripcion: 'Arma el pedido del vendedor tomando cada producto de la bodega que lo tiene.',
+    imagen: '/img/producto-cargue.webp',
+    alt: 'Detalle de un cargue confirmado con productos de la bodega principal y la bodega norte',
+    puntos: ['Costo y subtotal por línea', 'Confirmación que descuenta stock', 'Anulación con reversa'],
   },
   {
     id: 'asistente',
     etiqueta: 'Asistente IA',
-    titulo: 'Tus datos, explicados',
-    descripcion:
-      'El asistente detecta qué reponer, qué no rota y cuánto capital está quieto, y lo explica en palabras simples.',
-    kpis: [
-      { etiqueta: 'Valor del inventario', valor: '$ 48 M', detalle: 'A costo' },
-      { etiqueta: 'Por reponer', valor: '6', detalle: 'Cobertura < 15 días' },
-      { etiqueta: 'Sin rotación', valor: '9', detalle: 'Últimos 30 días' },
-    ],
-    filas: [
-      { nombre: 'Reponer Producto B', detalle: 'Cobertura de 4 días · sugerido 120 u.', estado: 'Crítico', tono: 'ochre' },
-      { nombre: 'Insumo C sin salidas', detalle: '30 días sin movimiento', estado: 'Revisar', tono: 'info' },
-      { nombre: 'Producto A', detalle: 'Mayor rotación del mes', estado: 'Saludable', tono: 'olive' },
-    ],
+    titulo: 'Pregunta en lenguaje natural',
+    descripcion: 'El asistente consulta tus datos y responde qué reponer, qué no rota y cómo hacer cada proceso.',
+    imagen: '/img/producto-asistente.webp',
+    alt: 'Asistente de Gestock respondiendo qué productos reponer y cuáles no tienen movimiento',
+    puntos: ['Respuestas con tus cifras', 'Sugerencias de seguimiento', 'Solo lectura: no cambia datos'],
   },
 ];
 

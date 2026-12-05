@@ -65,6 +65,8 @@ function crearServicio(
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
+    {} as never,
   );
 
   const interno = servicio as unknown as ServicioInterno;

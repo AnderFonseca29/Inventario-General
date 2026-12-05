@@ -53,15 +53,26 @@
 }
 
 .hero__title {
-  max-width: 14ch;
-  margin: 24px 0 22px;
-  font-size: clamp(2.55rem, 5.8vw, 4.85rem);
-  line-height: 1.045;
+  max-width: 15ch;
+  margin: 22px 0 20px;
+  font-size: clamp(2.35rem, 4.4vw, 4.05rem);
+  line-height: 1.06;
   letter-spacing: -0.035em;
 }
 
 .hero__title span {
-  color: var(--brand-primary);
+  background: linear-gradient(100deg, var(--brand-teal-700), var(--brand-teal-400) 45%, var(--brand-teal-700) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-brillo 6s ease-in-out infinite;
+}
+
+@keyframes hero-brillo {
+  50% {
+    background-position: 100% 0;
+  }
 }
 
 .hero__lead {
@@ -601,15 +612,21 @@
   fill: var(--brand-primary);
 }
 
-.app-side__mark .mark-g {
-  fill: none;
-  stroke: var(--brand-primary-contrast);
-  stroke-width: 6.5;
-  stroke-linecap: round;
+.app-side__mark .mark-cara {
+  stroke: var(--brand-primary);
+  stroke-width: 2;
   stroke-linejoin: round;
 }
 
-.app-side__mark .mark-block {
+.app-side__mark .mark-cara--sup {
+  fill: var(--brand-primary-contrast);
+}
+
+.app-side__mark .mark-cara--izq {
+  fill: var(--brand-teal-100);
+}
+
+.app-side__mark .mark-cara--der {
   fill: var(--brand-teal-300);
 }
 
@@ -641,4 +658,162 @@
   .hero__escribiendo {
     border-right: 0;
   }
+}
+
+// --- Fondo con destellos animados ----------------------------------------------
+
+.hero__aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__aurora i {
+  position: absolute;
+  width: 46vw;
+  max-width: 640px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.32;
+  animation: hero-aurora 18s ease-in-out infinite alternate;
+}
+
+.hero__aurora i:nth-child(1) {
+  top: -18%;
+  right: -8%;
+  background: var(--brand-teal-300);
+}
+
+.hero__aurora i:nth-child(2) {
+  bottom: -30%;
+  left: -12%;
+  background: var(--brand-teal-200);
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+
+.hero__aurora i:nth-child(3) {
+  top: 30%;
+  left: 38%;
+  width: 26vw;
+  background: var(--brand-ochre-soft);
+  opacity: 0.4;
+  animation-duration: 26s;
+  animation-delay: -12s;
+}
+
+@keyframes hero-aurora {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(4%, 6%) scale(1.08);
+  }
+
+  100% {
+    transform: translate(-5%, -3%) scale(0.95);
+  }
+}
+
+// --- Vista previa con vida --------------------------------------------------------
+
+.app-window {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s;
+}
+
+.hero__visual:hover .app-window {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: var(--brand-shadow-lg);
+}
+
+.app-window__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-right: 8px;
+  color: var(--brand-primary);
+  font-size: 0.6875rem;
+  font-weight: 650;
+}
+
+.app-window__live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-teal-500);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-teal-500) 60%, transparent);
+  animation: hero-pulso 1.8s ease-out infinite;
+}
+
+@keyframes hero-pulso {
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.app-kpi,
+.app-row {
+  animation: hero-entra 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-kpi:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.app-kpi:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.app-row:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.app-row:nth-child(2) {
+  animation-delay: 0.42s;
+}
+
+.app-row:nth-child(3) {
+  animation-delay: 0.54s;
+}
+
+.app-row {
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+
+.app-row:hover {
+  transform: translateX(3px);
+  border-color: var(--brand-teal-300);
+}
+
+@keyframes hero-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__aurora i,
+  .app-window__live i,
+  .app-kpi,
+  .app-row,
+  .hero__title span {
+    animation: none;
+  }
+}
+
+.app-window__live + .app-window__demo {
+  margin-left: 0;
 }

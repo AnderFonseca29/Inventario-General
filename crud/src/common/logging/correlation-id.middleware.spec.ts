@@ -20,7 +20,7 @@ describe('CorrelationIdMiddleware (hallazgo N)', () => {
   it('genera un identificador cuando la peticion no trae ninguno', () => {
     const { req, setHeader, next } = ejecutar({});
     expect(req.correlationId).toBeDefined();
-    expect(req.correlationId.length).toBeGreaterThan(0);
+    expect(req.correlationId?.length).toBeGreaterThan(0);
     expect(setHeader).toHaveBeenCalledWith('X-Correlation-Id', req.correlationId);
     expect(next).toHaveBeenCalled();
   });
@@ -33,7 +33,7 @@ describe('CorrelationIdMiddleware (hallazgo N)', () => {
   it('ignora un identificador vacio', () => {
     const { req } = ejecutar({ 'x-correlation-id': '   ' });
     expect(req.correlationId).not.toBe('   ');
-    expect(req.correlationId.length).toBeGreaterThan(0);
+    expect(req.correlationId?.length).toBeGreaterThan(0);
   });
 
   it('genera identificadores distintos por peticion', () => {

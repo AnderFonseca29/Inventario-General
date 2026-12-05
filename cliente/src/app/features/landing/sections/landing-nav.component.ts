@@ -19,13 +19,17 @@ import { ENLACES_NAVEGACION } from '../landing.data';
   template: `
     <header class="nav" [class.nav--solid]="desplazado() || abierto()">
       <div class="nav__inner">
-        <a class="nav__brand" routerLink="/" aria-label="ST Gestock, ir al inicio">
+        <a class="nav__brand" routerLink="/" aria-label="Gestock, ir al inicio">
           <app-brand-mark />
         </a>
 
         <nav class="nav__links" aria-label="Navegación principal">
           @for (enlace of enlaces; track enlace.id) {
-            <a [href]="'#' + enlace.id">{{ enlace.etiqueta }}</a>
+            <a
+              [href]="'#' + enlace.id"
+              [class.is-active]="seccionActiva() === enlace.id"
+              [attr.aria-current]="seccionActiva() === enlace.id ? 'location' : null"
+            >{{ enlace.etiqueta }}</a>
           }
         </nav>
 
@@ -46,6 +50,7 @@ import { ENLACES_NAVEGACION } from '../landing.data';
           <app-brand-icon [name]="abierto() ? 'close' : 'menu'" class="brand-icon" />
         </button>
       </div>
+      <span class="nav__progreso" [style.transform]="'scaleX(' + progreso() + ')'" aria-hidden="true"></span>
     </header>
 
     @if (abierto()) {
@@ -102,16 +107,31 @@ export class LandingNavComponent implements OnDestroy {
   readonly enlaces = ENLACES_NAVEGACION;
   readonly abierto = signal(false);
   readonly desplazado = signal(false);
+  readonly progreso = signal(0);
+  readonly seccionActiva = signal<string | null>(null);
 
   private overflowAnterior = '';
 
   constructor() {
-    this.desplazado.set(window.scrollY > 12);
+    this.onScroll();
   }
 
   @HostListener('window:scroll')
+  @HostListener('window:resize')
   onScroll(): void {
-    this.desplazado.set(window.scrollY > 12);
+    const y = window.scrollY;
+    this.desplazado.set(y > 12);
+
+    const recorrido = this.document.documentElement.scrollHeight - window.innerHeight;
+    this.progreso.set(recorrido > 0 ? Math.min(1, y / recorrido) : 0);
+
+    // La sección activa es la última cuyo inicio ya pasó bajo el encabezado.
+    let activa: string | null = null;
+    for (const enlace of this.enlaces) {
+      const destino = this.document.getElementById(enlace.id);
+      if (destino && destino.getBoundingClientRect().top <= 140) activa = enlace.id;
+    }
+    this.seccionActiva.set(activa);
   }
 
   @HostListener('document:keydown.escape')

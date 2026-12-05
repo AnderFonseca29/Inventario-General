@@ -1,3 +1,4 @@
+import { BrandMarkComponent } from '../shared/brand-mark.component';
 import {
   AfterViewInit,
   Component,
@@ -102,6 +103,7 @@ function leerPreferencia(): PreferenciaMenu {
 @Component({
   selector: 'app-shell',
   imports: [
+    BrandMarkComponent,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -123,7 +125,7 @@ function leerPreferencia(): PreferenciaMenu {
           <app-icon name="close" />
         </button>
         <div class="brand">
-          <span class="brand-logo" aria-hidden="true">ST</span>
+          <app-brand-mark class="brand-logo" [conTexto]="false" />
           <span class="brand-text">
             Gestock
             <small>Panel de gestión</small>
@@ -198,7 +200,7 @@ function leerPreferencia(): PreferenciaMenu {
               <input
                 class="form-control"
                 type="search"
-                placeholder="Buscar módulo⬦"
+                placeholder="Buscar módulo…"
                 [value]="busqueda()"
                 (input)="alBuscar($event)"
               />
@@ -298,8 +300,8 @@ function leerPreferencia(): PreferenciaMenu {
               <button class="user-btn" (click)="toggleUser($event)" aria-haspopup="menu" [attr.aria-expanded]="userAbierto()">
                 <span class="avatar avatar-sm">{{ iniciales() }}</span>
                 <span class="user-meta">
-                  <span class="user-name">{{ user()?.email }}</span>
-                  <span class="user-role">{{ esSuperAdmin() ? 'Superadmin' : 'Empresa' }}</span>
+                  <span class="user-name">{{ user()?.nombre || user()?.email }}</span>
+                  <span class="user-role">{{ user()?.rol || (esSuperAdmin() ? 'Superadministrador' : 'Usuario de empresa') }}</span>
                 </span>
                 <app-icon name="chevron" />
               </button>
@@ -309,9 +311,12 @@ function leerPreferencia(): PreferenciaMenu {
                   <div class="dd-user">
                     <span class="avatar">{{ iniciales() }}</span>
                     <div>
+                      @if (user()?.nombre) {
+                        <div class="dd-nombre">{{ user()?.nombre }}</div>
+                      }
                       <div class="dd-email">{{ user()?.email }}</div>
                       <span class="badge" [class.badge-primary]="esSuperAdmin()" [class.badge-muted]="!esSuperAdmin()">
-                        {{ esSuperAdmin() ? 'Superadministrador' : 'Usuario de empresa' }}
+                        {{ user()?.rol || (esSuperAdmin() ? 'Superadministrador' : 'Usuario de empresa') }}
                       </span>
                     </div>
                   </div>
@@ -544,8 +549,12 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   });
 
   readonly iniciales = computed(() => {
-    const email = this.user()?.email ?? '';
-    return email.slice(0, 2).toUpperCase();
+    const nombre = this.user()?.nombre?.trim();
+    if (nombre) {
+      const partes = nombre.split(/\s+/);
+      return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? partes[0]?.[1] ?? '')).toUpperCase();
+    }
+    return (this.user()?.email ?? '').slice(0, 2).toUpperCase();
   });
 
   readonly secciones = computed<NavSeccion[]>(() => {

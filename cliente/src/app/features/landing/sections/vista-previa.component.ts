@@ -1,8 +1,22 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  PLATFORM_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { PANTALLAS_DEMO } from '../landing.data';
 
+const INTERVALO_MS = 6500;
+
+/**
+ * Galería con capturas reales del producto. Rota sola cada pocos segundos
+ * (se detiene al pasar el cursor, al enfocar o si el usuario prefiere menos
+ * movimiento) y se controla con pestañas accesibles y flechas del teclado.
+ */
 @Component({
   selector: 'app-vista-previa',
   imports: [RevealDirective],
@@ -12,78 +26,95 @@ import { PANTALLAS_DEMO } from '../landing.data';
         <div class="vista__head" appReveal>
           <div>
             <span class="brand-eyebrow">Vista previa</span>
-            <h2 id="vista-title" class="brand-h2">Así se ve la operación por dentro</h2>
+            <h2 id="vista-title" class="brand-h2">Así se ve Gestock por dentro</h2>
           </div>
           <p class="brand-lead">
-            Tres pantallas de ejemplo para mostrar cómo se organiza la
-            información. Los datos son ilustrativos.
+            Capturas reales de la aplicación con una empresa de demostración:
+            el mismo panel que usarás desde el primer día.
           </p>
         </div>
 
-        <div class="vista__frame" appReveal [retraso]="80">
-          <div class="vista__bar">
-            <span class="vista__bar-title">Panel de operación</span>
-            <span class="vista__demo">Datos de ejemplo</span>
-          </div>
-
-          <div class="vista__tabs" role="tablist" aria-label="Pantallas de ejemplo">
+        <div
+          class="vista__layout"
+          appReveal
+          [retraso]="80"
+          (mouseenter)="pausada.set(true)"
+          (mouseleave)="pausada.set(false)"
+          (focusin)="pausada.set(true)"
+          (focusout)="pausada.set(false)"
+        >
+          <div class="vista__tabs" role="tablist" aria-label="Pantallas de Gestock">
             @for (pantalla of pantallas; track pantalla.id; let i = $index) {
               <button
                 type="button"
                 role="tab"
+                class="vista__tab"
                 [id]="'tab-' + pantalla.id"
-                [attr.aria-selected]="activa() === pantalla.id"
-                [attr.aria-controls]="'panel-' + pantalla.id"
-                [attr.tabindex]="activa() === pantalla.id ? 0 : -1"
-                [class.is-active]="activa() === pantalla.id"
-                (click)="activa.set(pantalla.id)"
+                [attr.aria-selected]="activa() === i"
+                [attr.aria-controls]="'panel-vista'"
+                [attr.tabindex]="activa() === i ? 0 : -1"
+                [class.is-active]="activa() === i"
+                (click)="seleccionar(i)"
                 (keydown)="mover($event, i)"
               >
-                {{ pantalla.etiqueta }}
+                <span class="vista__tab-num">{{ i + 1 }}</span>
+                <span class="vista__tab-copy">
+                  <strong>{{ pantalla.etiqueta }}</strong>
+                  <small>{{ pantalla.titulo }}</small>
+                </span>
+                @if (activa() === i) {
+                  <span
+                    class="vista__tab-progreso"
+                    [class.is-paused]="pausada() || !rotando"
+                    [style.animation-duration.ms]="intervalo"
+                    aria-hidden="true"
+                    (animationend)="siguiente()"
+                  ></span>
+                }
               </button>
             }
           </div>
 
-          @if (pantallaActiva(); as pantalla) {
-            <div
-              class="vista__panel"
-              role="tabpanel"
-              [id]="'panel-' + pantalla.id"
-              [attr.aria-labelledby]="'tab-' + pantalla.id"
-              tabindex="0"
-            >
-              <div class="vista__panel-head">
-                <div>
-                  <h3>{{ pantalla.titulo }}</h3>
-                  <p>{{ pantalla.descripcion }}</p>
-                </div>
-                <span class="vista__panel-tag">Datos de ejemplo</span>
+          <div class="vista__escena">
+            <div class="vista__window">
+              <div class="vista__bar" aria-hidden="true">
+                <span class="vista__dots"><i></i><i></i><i></i></span>
+                <span class="vista__url">gestock.app/{{ pantallaActiva().id }}</span>
               </div>
-
-              <div class="vista__kpis">
-                @for (kpi of pantalla.kpis; track kpi.etiqueta) {
-                  <div class="vista__kpi">
-                    <span>{{ kpi.etiqueta }}</span>
-                    <strong>{{ kpi.valor }}</strong>
-                    <small>{{ kpi.detalle }}</small>
-                  </div>
-                }
-              </div>
-
-              <div class="vista__rows">
-                @for (fila of pantalla.filas; track fila.nombre) {
-                  <div class="vista__row">
-                    <span class="vista__row-mark" aria-hidden="true"></span>
-                    <div class="vista__row-copy">
-                      <strong>{{ fila.nombre }}</strong>
-                      <span>{{ fila.detalle }}</span>
-                    </div>
-                    <span [class]="'vista__status vista__status--' + fila.tono">{{ fila.estado }}</span>
-                  </div>
+              <div
+                class="vista__panel"
+                role="tabpanel"
+                id="panel-vista"
+                [attr.aria-labelledby]="'tab-' + pantallaActiva().id"
+              >
+                @for (pantalla of pantallas; track pantalla.id; let i = $index) {
+                  <img
+                    class="vista__img"
+                    [class.is-active]="activa() === i"
+                    [src]="pantalla.imagen"
+                    [alt]="activa() === i ? pantalla.alt : ''"
+                    [attr.aria-hidden]="activa() === i ? null : 'true'"
+                    width="1600"
+                    height="1000"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 }
               </div>
             </div>
-          }
+
+            @if (pantallaActiva(); as pantalla) {
+              <div class="vista__info" aria-live="polite">
+                <h3>{{ pantalla.titulo }}</h3>
+                <p>{{ pantalla.descripcion }}</p>
+                <ul>
+                  @for (punto of pantalla.puntos; track punto) {
+                    <li>{{ punto }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
         </div>
       </div>
     </section>
@@ -92,31 +123,46 @@ import { PANTALLAS_DEMO } from '../landing.data';
 })
 export class VistaPreviaComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly navegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly pantallas = PANTALLAS_DEMO;
-  readonly activa = signal(PANTALLAS_DEMO[0].id);
-  readonly pantallaActiva = computed(() =>
-    this.pantallas.find((pantalla) => pantalla.id === this.activa()),
-  );
+  readonly intervalo = INTERVALO_MS;
+  readonly activa = signal(0);
+  readonly pausada = signal(false);
+  readonly pantallaActiva = computed(() => this.pantallas[this.activa()]);
+
+  /** Sin rotación automática si el usuario pide menos movimiento. */
+  readonly rotando =
+    this.navegador &&
+    !(this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.pausada.set(true));
+  }
+
+  seleccionar(indice: number): void {
+    this.activa.set(indice);
+  }
+
+  siguiente(): void {
+    this.activa.update((i) => (i + 1) % this.pantallas.length);
+  }
 
   mover(event: KeyboardEvent, indice: number): void {
-    const teclas = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
-    if (!teclas.includes(event.key)) return;
+    const total = this.pantallas.length;
+    const destinos: Record<string, number> = {
+      ArrowRight: (indice + 1) % total,
+      ArrowDown: (indice + 1) % total,
+      ArrowLeft: (indice - 1 + total) % total,
+      ArrowUp: (indice - 1 + total) % total,
+      Home: 0,
+      End: total - 1,
+    };
+    const destino = destinos[event.key];
+    if (destino === undefined) return;
 
     event.preventDefault();
-    let destino = indice;
-
-    if (event.key === 'ArrowRight') destino = (indice + 1) % this.pantallas.length;
-    if (event.key === 'ArrowLeft') {
-      destino = (indice - 1 + this.pantallas.length) % this.pantallas.length;
-    }
-    if (event.key === 'Home') destino = 0;
-    if (event.key === 'End') destino = this.pantallas.length - 1;
-
-    const id = this.pantallas[destino].id;
-    this.activa.set(id);
-    setTimeout(() =>
-      this.document.getElementById(`tab-${id}`)?.focus(),
-    );
+    this.activa.set(destino);
+    setTimeout(() => this.document.getElementById(`tab-${this.pantallas[destino].id}`)?.focus());
   }
 }

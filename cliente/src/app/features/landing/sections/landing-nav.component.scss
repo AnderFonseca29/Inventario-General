@@ -219,3 +219,20 @@
     display: inline-flex;
   }
 }
+
+.nav__links a.is-active {
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
+}
+
+.nav__progreso {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-teal-400), var(--brand-teal-600));
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}

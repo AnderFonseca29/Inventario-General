@@ -6,6 +6,8 @@ export interface AuthenticatedUser {
   // Dueno de la empresa: unica cuenta que ve el modulo de membresias.
   esPropietario: boolean;
   permisos: string[];
+  nombre?: string;
+  rol?: string | null;
 }
 
 export interface SesionResponse {

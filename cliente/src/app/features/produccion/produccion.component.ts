@@ -1,3 +1,4 @@
+import { formatoDinero } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProduccionService } from '../../core/services/produccion.service';
@@ -1307,11 +1308,7 @@ export class ProduccionComponent {
   }
 
   dinero(valor: unknown): string {
-    if (valor == null || valor === '') return '—';
-    return Number(valor).toLocaleString('es-CO', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+    return formatoDinero(valor);
   }
 
   fecha(valor: string | null): string {

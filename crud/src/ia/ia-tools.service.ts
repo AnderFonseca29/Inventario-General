@@ -599,7 +599,7 @@ export class IaToolsService {
     if (r.productosStockBajo > 0) {
       recomendaciones.push({
         tipo: 'alerta',
-        texto: `${r.productosStockBajo} producto(s) con stock bajo (<= ${r.umbralStockBajo} unidades).`,
+        texto: `${r.productosStockBajo} producto(s) con stock bajo (${r.umbralStockBajo} unidades o menos).`,
       });
     }
     if (a.sinMovimiento.length > 0) {

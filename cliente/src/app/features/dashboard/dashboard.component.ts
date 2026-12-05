@@ -1,3 +1,5 @@
+import { etiquetaModulo } from '../../shared/utils/formato';
+import { PanelIaInventarioComponent } from '../../shared/components/panel-ia-inventario.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin, Observable } from 'rxjs';
@@ -75,7 +77,7 @@ const ACCESOS: Acceso[] = [
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, IconComponent],
+  imports: [RouterLink, IconComponent, PanelIaInventarioComponent],
   template: `
     <section class="hero anim-up">
       <h1>{{ saludo() }}, {{ nombreCorto() }}</h1>
@@ -226,6 +228,10 @@ const ACCESOS: Acceso[] = [
         }
       </div>
 
+      @if (!esSuperAdmin() && puedeUsarIa()) {
+        <app-panel-ia-inventario />
+      }
+
       <div class="grid-main-side" [class.sin-lateral]="!hayContenidoLateral()">
         <div class="card card-body anim-up">
           @if (esSuperAdmin()) {
@@ -279,7 +285,7 @@ const ACCESOS: Acceso[] = [
               </div>
             }
           } @else {
-            <div class="section-title"><app-icon name="shield" /> Permisos por módulo</div>
+            <div class="section-title"><app-icon name="shield" /> Tus accesos por módulo</div>
             @if (modulos().length === 0) {
               <div class="empty">
                 <app-icon name="shield" />
@@ -289,7 +295,7 @@ const ACCESOS: Acceso[] = [
             } @else {
               @for (m of modulos(); track m.modulo) {
                 <div class="bar-row">
-                  <span class="bar-label">{{ m.modulo }}</span>
+                  <span class="bar-label">{{ etiquetaModulo(m.modulo) }}</span>
                   <div class="progress">
                     <div class="progress-bar" [style.width.%]="m.porcentaje"></div>
                   </div>
@@ -385,8 +391,9 @@ export class DashboardComponent {
   readonly resumen = signal<MiResumen | null>(null);
 
   readonly nombreCorto = computed(() => {
-    const email = this.user()?.email ?? '';
-    const base = email.split('@')[0];
+    const nombre = this.user()?.nombre?.trim().split(/\s+/)[0];
+    if (nombre) return nombre;
+    const base = (this.user()?.email ?? '').split('@')[0].split(/[._-]/)[0];
     return base.charAt(0).toUpperCase() + base.slice(1);
   });
 
@@ -402,6 +409,10 @@ export class DashboardComponent {
     if (this.esOperativo()) return 'Vendedor';
     return 'Administrador de empresa';
   });
+
+  readonly puedeUsarIa = computed(() => !!this.user() && this.auth.hasPermiso('ia.usar'));
+
+  readonly etiquetaModulo = etiquetaModulo;
 
   readonly modulos = computed<ModuloPermisos[]>(() => {
     const permisos = this.user()?.permisos ?? [];
