@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const rutaDatos = join(raiz, 'src/app/features/landing/landing.data.ts');
-const rutaSeed = join(raiz, '..', 'backend/prisma/seed.ts');
+const rutaSeed = join(raiz, '..', 'crud/prisma/seed.ts');
 const rutaSecciones = join(raiz, 'src/app/features/landing/sections');
 
 const errores = [];
@@ -48,7 +48,7 @@ function extraerPlanes(contenido, etiqueta) {
 
 const [datos, seed] = await Promise.all([readFile(rutaDatos, 'utf8'), readFile(rutaSeed, 'utf8')]);
 const planesLanding = extraerPlanes(datos, 'landing.data.ts');
-const planesSeed = extraerPlanes(seed, 'backend/prisma/seed.ts');
+const planesSeed = extraerPlanes(seed, 'crud/prisma/seed.ts');
 
 for (const codigo of ['basico', 'pro', 'empresa']) {
   const landing = planesLanding.get(codigo);
@@ -101,4 +101,4 @@ if (errores.length > 0) {
 }
 
 console.log('Planes verificados: Básico $60.000, Medio $90.000 y Premium $120.000 COP.');
-console.log('Nombres y límites coinciden con backend/prisma/seed.ts.');
+console.log('Nombres y límites coinciden con crud/prisma/seed.ts.');

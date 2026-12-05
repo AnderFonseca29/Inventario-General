@@ -39,7 +39,7 @@ export class CsrfGuard implements CanActivate {
     // enviar la cabecera CSRF. Su autenticacion propia es el secreto
     // compartido de la URL y la cabecera oficial
     // `X-Telegram-Bot-Api-Secret-Token`, validados en el controlador.
-    if (req.path.startsWith('/api/telegram/webhook/')) {
+    if (req.path?.startsWith('/api/telegram/webhook/')) {
       return true;
     }
 

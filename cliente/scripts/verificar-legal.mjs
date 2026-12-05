@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const dirLegal = join(raiz, 'public', 'legal');
 const rutaCatalogo = join(raiz, 'src', 'app', 'core', 'legal', 'documentos.ts');
-const rutaBackend = join(raiz, '..', 'backend', 'src', 'legal', 'documentos-legales.ts');
+const rutaBackend = join(raiz, '..', 'crud', 'src', 'legal', 'documentos-legales.ts');
 const rutaManifiesto = join(dirLegal, 'MANIFEST.md');
 const rutaEntornoProd = join(raiz, 'src', 'environments', 'environment.prod.ts');
 
