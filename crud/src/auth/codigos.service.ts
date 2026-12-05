@@ -101,6 +101,14 @@ export class CodigosService {
    * Valida y consume el codigo vigente del correo y proposito. Devuelve el
    * registro canjeado (con usuarioId si se emitio para un usuario).
    */
+  /**
+   * Elimina un código que no llegó a enviarse, para que un fallo del correo no
+   * deje al usuario esperando el tiempo entre reenvíos.
+   */
+  async anular(id: string): Promise<void> {
+    await this.prisma.codigoVerificacion.deleteMany({ where: { id } });
+  }
+
   async canjear(
     email: string,
     proposito: PropositoCodigo,

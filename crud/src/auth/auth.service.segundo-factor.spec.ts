@@ -52,6 +52,7 @@ function crearServicio(opciones: { segundoFactor?: boolean; usuarioExiste?: bool
       }),
     ),
     canjear: jest.fn(() => Promise.resolve({ id: 'desafio-1', usuarioId: 'usr-1' })),
+    anular: jest.fn(() => Promise.resolve()),
     desafioVigente: jest.fn(() =>
       Promise.resolve({
         id: 'desafio-1',
@@ -100,6 +101,15 @@ function crearServicio(opciones: { segundoFactor?: boolean; usuarioExiste?: bool
 }
 
 describe('AuthService · verificación en dos pasos', () => {
+  it('si el correo falla, anula el código para no bloquear el reintento', async () => {
+    const { servicio, codigos, correo } = crearServicio();
+    correo.enviarObligatorio.mockRejectedValueOnce(new Error('SMTP caído'));
+    await expect(
+      servicio.login({ email: 'ana@empresa.com', password: 'Clave-Correcta-2026' }),
+    ).rejects.toThrow('SMTP caído');
+    expect(codigos.anular).toHaveBeenCalledWith('desafio-1');
+  });
+
   it('con la contraseña correcta no abre sesión: envía un código al correo', async () => {
     const { servicio, correo } = crearServicio();
     const resultado = await servicio.login({

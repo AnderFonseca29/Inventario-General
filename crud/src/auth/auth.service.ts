@@ -405,7 +405,7 @@ export class AuthService {
       usuarioId: usuario.id,
       ip,
     });
-    await this.correo.enviarObligatorio({
+    await this.enviarCodigo(emitido.id, {
       para: usuario.email,
       asunto: `${emitido.codigo} es tu código de acceso a Gestock`,
       titulo: 'Confirma que eres tú',
@@ -459,7 +459,7 @@ export class AuthService {
       usuarioId: usuario.id,
       ip,
     });
-    await this.correo.enviarObligatorio({
+    await this.enviarCodigo(emitido.id, {
       para: usuario.email,
       asunto: `${emitido.codigo} es tu nuevo código de acceso a Gestock`,
       titulo: 'Tu nuevo código de acceso',
@@ -473,6 +473,19 @@ export class AuthService {
       destino: enmascararCorreo(usuario.email),
       expiraEn: emitido.expiraEn.toISOString(),
     };
+  }
+
+  /** Envía un código; si el correo falla, lo anula antes de propagar el error. */
+  private async enviarCodigo(
+    codigoId: string,
+    mensaje: Parameters<CorreoService['enviarObligatorio']>[0],
+  ): Promise<void> {
+    try {
+      await this.correo.enviarObligatorio(mensaje);
+    } catch (error) {
+      await this.codigos.anular(codigoId).catch(() => undefined);
+      throw error;
+    }
   }
 
   // ------------------------- Verificacion del correo ------------------------
@@ -490,7 +503,7 @@ export class AuthService {
       );
     }
     const emitido = await this.codigos.emitir(email, 'REGISTRO', { ip });
-    await this.correo.enviarObligatorio({
+    await this.enviarCodigo(emitido.id, {
       para: email,
       asunto: `${emitido.codigo} es tu código para crear tu cuenta en Gestock`,
       titulo: 'Verifica tu correo',
