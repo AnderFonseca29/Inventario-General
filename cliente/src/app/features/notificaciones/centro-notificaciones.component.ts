@@ -16,8 +16,6 @@ import { formatearFechaHora } from '../../core/utils/fechas';
 
 const CATEGORIAS: { valor: CategoriaNotificacion; etiqueta: string }[] = [
   { valor: 'INVENTARIO', etiqueta: 'Inventario' },
-  { valor: 'RECEPCION', etiqueta: 'Recepción' },
-  { valor: 'IOT', etiqueta: 'IoT' },
   { valor: 'MANTENIMIENTO', etiqueta: 'Mantenimiento' },
   { valor: 'SEGURIDAD', etiqueta: 'Seguridad' },
   { valor: 'AUDITORIA', etiqueta: 'Auditoría' },
@@ -35,7 +33,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
       <div>
         <div class="page-title">Centro de notificaciones</div>
         <div class="page-subtitle">
-          Alertas de inventario, recepción IoT, mantenimiento y seguridad de tu
+          Alertas de inventario, cargues, mantenimiento y seguridad de tu
           empresa. El canal de tiempo real usa tu sesión, sin tokens expuestos.
         </div>
       </div>
@@ -281,9 +279,15 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
             <span class="nf-side-icon"><app-icon name="settings" /></span>
             <div>
               <h2>Preferencias</h2>
-              <p>Elige qué categorías quieres recibir por Telegram.</p>
+              <p>Elige por dónde y qué alertas quieres recibir. En la app siempre las verás.</p>
             </div>
           </header>
+
+          <label class="nf-switch">
+            <input type="checkbox" [(ngModel)]="correoActivo" />
+            <span class="nf-switch-track"><span></span></span>
+            <span>Recibir alertas en mi correo</span>
+          </label>
 
           <label class="nf-switch">
             <input type="checkbox" [(ngModel)]="telegramActivo" />
@@ -345,6 +349,7 @@ export class CentroNotificacionesComponent {
   estado: '' | 'no-leidas' | 'leidas' = '';
 
   telegramActivo = false;
+  correoActivo = true;
   seleccion: CategoriaNotificacion[] = CATEGORIAS.map((c) => c.valor);
 
   readonly todasSeleccionadas = (): boolean =>
@@ -478,6 +483,7 @@ export class CentroNotificacionesComponent {
     this.notificacionesSvc
       .actualizarPreferencias({
         telegramActivo: this.telegramActivo,
+        correoActivo: this.correoActivo,
         categorias: this.todasSeleccionadas() ? [] : this.seleccion,
       })
       .subscribe({
@@ -524,6 +530,7 @@ export class CentroNotificacionesComponent {
 
   private aplicarPreferencias(pref: PreferenciasNotificacion): void {
     this.telegramActivo = pref.telegramActivo;
+    this.correoActivo = pref.correoActivo ?? true;
     this.seleccion =
       pref.categorias.length > 0
         ? pref.categorias

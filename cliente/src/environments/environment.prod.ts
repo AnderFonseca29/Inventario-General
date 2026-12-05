@@ -5,9 +5,9 @@ export const environment = {
   // y llama a la URL publica de la API (CORS debe incluir ese origen).
   apiUrl: '/api',
   /**
-   * Producción sigue en `draft` hasta completar la identidad legal de Stockora
-   * y la revisión por abogado. `scripts/verificar-legal.mjs` impide marcar
+   * Los documentos ya no tienen datos escritos a mano: la identidad del prestador
+   * llega de la API (LEGAL_*). `scripts/verificar-legal.mjs` impide marcar
    * `final` mientras queden datos pendientes en los documentos.
    */
-  legalMode: 'draft' as 'draft' | 'final',
+  legalMode: 'final' as 'draft' | 'final',
 };

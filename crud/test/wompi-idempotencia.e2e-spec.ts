@@ -19,9 +19,9 @@ const describeSiHayBase = databaseUrl ? describe : describe.skip;
 
 describeSiHayBase('Idempotencia de pago Wompi', () => {
   // Cliente explícito a la base de pruebas: nunca debe caer en el .env real.
-  const prisma = new PrismaClient({
-    datasources: { db: { url: databaseUrl } },
-  }) as unknown as PrismaService;
+  // Se crea en beforeAll: jest ejecuta el cuerpo del describe aunque la suite
+  // se omita, y sin URL el constructor de Prisma falla.
+  let prisma: PrismaService;
   const referencia = `STK-E2E-${Date.now()}`;
   const transaccion: WompiTransaction = {
     id: `tx-e2e-${Date.now()}`,
@@ -39,6 +39,9 @@ describeSiHayBase('Idempotencia de pago Wompi', () => {
   let servicio: SuscripcionesPagosService;
 
   beforeAll(async () => {
+    prisma = new PrismaClient({
+      datasources: { db: { url: databaseUrl } },
+    }) as unknown as PrismaService;
     await prisma.$connect();
 
     const plan = await prisma.plan.findFirstOrThrow({ where: { codigo: 'pro' } });

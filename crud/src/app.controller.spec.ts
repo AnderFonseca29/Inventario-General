@@ -16,7 +16,7 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return the service status message', () => {
-      expect(appController.getHello()).toBe('Stockora CRUD operativo');
+      expect(appController.getHello()).toBe('Gestock CRUD operativo');
     });
   });
 });

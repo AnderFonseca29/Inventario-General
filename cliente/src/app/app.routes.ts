@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./features/auth/login.component').then((m) => m.LoginComponent),
   },
   {
+    path: 'recuperar',
+    loadComponent: () =>
+      import('./features/auth/recuperar.component').then((m) => m.RecuperarComponent),
+  },
+  {
     path: 'registro',
     loadComponent: () =>
       import('./features/auth/registro.component').then((m) => m.RegistroComponent),
@@ -129,14 +134,6 @@ export const routes: Routes = [
             (m) => m.AuditoriasComponent,
           ),
         canActivate: [permisoGuard('auditoria.ver')],
-      },
-      {
-        path: 'recepcion-iot',
-        loadComponent: () =>
-          import('./features/recepcion-iot/recepcion-iot.component').then(
-            (m) => m.RecepcionIotComponent,
-          ),
-        canActivate: [permisoGuard('iot.ver')],
       },
       {
         path: 'mantenimiento',

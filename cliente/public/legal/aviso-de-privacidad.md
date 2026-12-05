@@ -1,17 +1,16 @@
 # Aviso de Privacidad
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
 Este aviso se muestra antes de recolectar datos personales en formularios, registros, solicitudes de contacto y canales equivalentes.
 
 ## 1. Responsable
 
-- **Razón social:** [DATO PENDIENTE: razón social de la S.A.S.]
-- **NIT:** [DATO PENDIENTE: NIT]
-- **Domicilio:** [DATO PENDIENTE: ciudad y dirección]
-- **Correo:** [DATO PENDIENTE: correo de contacto]
-- **Teléfono:** [DATO PENDIENTE: teléfono]
+- **Razón social:** {{prestador.RAZON_SOCIAL}}
+- **NIT:** {{prestador.NIT}}
+- **Domicilio:** {{prestador.DOMICILIO}}
+- **Correo:** {{prestador.CORREO_CONTACTO}}
+- **Teléfono:** {{prestador.TELEFONO}}
 
 ## 2. Datos que se recolectan
 
@@ -32,7 +31,7 @@ No se usan para fines distintos sin su autorización.
 
 Usted puede conocer, actualizar, rectificar y suprimir sus datos, solicitar prueba de la autorización, revocarla y presentar quejas ante la Superintendencia de Industria y Comercio (SIC).
 
-Para ejercerlos use el **[formulario de derechos y PQR](../derechos)**, que genera un radicado inmediato, o escriba a **[DATO PENDIENTE: privacidad@dominio]** o a **[DATO PENDIENTE: pqr@dominio]**. Las consultas se responden en **10 días hábiles** y los reclamos en **15 días hábiles**.
+Para ejercerlos use el **[formulario de derechos y PQR](../derechos)**, que genera un radicado inmediato, o escriba a **{{prestador.CORREO_PRIVACIDAD}}** o a **{{prestador.CORREO_PQR}}**. Las consultas se responden en **10 días hábiles** y los reclamos en **15 días hábiles**.
 
 ## 5. Política completa
 

@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env node
 /**
- * Stockora - Normalizador de codificacion.
+ * Gestock - Normalizador de codificacion.
  *
  * Acciones:
  *  1. Quita el BOM UTF-8 de los archivos de texto (solo el BOM, no el contenido).

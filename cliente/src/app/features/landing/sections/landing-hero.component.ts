@@ -25,9 +25,9 @@ import { DecorLeavesComponent } from './decor-leaves.component';
           </h1>
 
           <p class="hero__lead">
-            Catálogo, inventario, cargues, botellones, producción y membresías en
-            una sola plataforma. Cada empresa con sus datos, sus roles y su
-            historial de movimientos.
+            Productos, bodegas, entradas, salidas, cargues y producción en una
+            sola plataforma, con alertas en tiempo real y un asistente de IA que
+            te explica tus números. Empieza en blanco y configúralo a tu medida.
           </p>
 
           <div class="hero__actions">
@@ -41,9 +41,9 @@ import { DecorLeavesComponent } from './decor-leaves.component';
           </div>
 
           <ul class="hero__checks" aria-label="Características de la plataforma">
-            <li><app-brand-icon name="check" class="brand-icon" /> Datos separados por empresa</li>
-            <li><app-brand-icon name="check" class="brand-icon" /> Permisos por rol</li>
-            <li><app-brand-icon name="check" class="brand-icon" /> Movimientos auditables</li>
+            <li><app-brand-icon name="check" class="brand-icon" /> Asistente de IA incluido</li>
+            <li><app-brand-icon name="check" class="brand-icon" /> Acceso en dos pasos</li>
+            <li><app-brand-icon name="check" class="brand-icon" /> Alertas en app y correo</li>
           </ul>
         </div>
 
@@ -52,23 +52,27 @@ import { DecorLeavesComponent } from './decor-leaves.component';
           appReveal
           [retraso]="140"
           role="img"
-          aria-label="Vista previa de ejemplo del panel de Stockora: productos, movimientos y bodegas."
+          aria-label="Vista previa de ejemplo del panel de Gestock: productos, movimientos y bodegas."
         >
           <div class="app-window">
             <div class="app-window__bar">
               <span class="app-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="app-window__path">stockora / panel</span>
+              <span class="app-window__path">gestock / panel</span>
               <span class="app-window__demo">Datos de ejemplo</span>
             </div>
 
             <div class="app-window__body">
               <aside class="app-side" aria-hidden="true">
-                <span class="app-side__mark">ST</span>
+                <svg class="app-side__mark" viewBox="0 0 64 64" aria-hidden="true">
+                  <rect class="mark-tile" width="64" height="64" rx="16" />
+                  <path class="mark-g" d="M42.6 21.4A15 15 0 1 0 47 32H34" />
+                  <rect class="mark-block" x="44" y="11" width="9" height="9" rx="2.4" />
+                </svg>
                 <span class="app-side__item app-side__item--active"><app-brand-icon name="chart" class="brand-icon" /> Resumen</span>
                 <span class="app-side__item"><app-brand-icon name="box" class="brand-icon" /> Inventario</span>
                 <span class="app-side__item"><app-brand-icon name="truck" class="brand-icon" /> Cargues</span>
                 <span class="app-side__item"><app-brand-icon name="factory" class="brand-icon" /> Producción</span>
-                <span class="app-side__item"><app-brand-icon name="users" class="brand-icon" /> Membresía</span>
+                <span class="app-side__item"><app-brand-icon name="spark" class="brand-icon" /> Asistente IA</span>
               </aside>
 
               <div class="app-main">
@@ -77,7 +81,7 @@ import { DecorLeavesComponent } from './decor-leaves.component';
                     <span class="app-main__eyebrow">Operación de hoy</span>
                     <strong>Todo a la vista</strong>
                   </div>
-                  <span class="app-main__period">Octubre</span>
+                  <span class="app-main__period">{{ mes }}</span>
                 </div>
 
                 <div class="app-kpis">
@@ -92,39 +96,54 @@ import { DecorLeavesComponent } from './decor-leaves.component';
                     <span>Movimientos</span>
                   </div>
                   <div class="app-kpi">
-                    <span class="app-kpi__icon app-kpi__icon--info"><app-brand-icon name="factory" class="brand-icon" /></span>
+                    <span class="app-kpi__icon app-kpi__icon--info"><app-brand-icon name="warning" class="brand-icon" /></span>
                     <strong>5</strong>
-                    <span>Órdenes</span>
+                    <span>Alertas</span>
                   </div>
                 </div>
 
                 <div class="app-list">
                   <div class="app-row">
-                    <span class="app-row__avatar">BC</span>
+                    <span class="app-row__avatar">BP</span>
                     <div class="app-row__copy">
-                      <strong>Bodega Central</strong>
+                      <strong>Bodega principal</strong>
                       <span>Inventario · 1.240 unidades</span>
                     </div>
                     <span class="app-status app-status--olive">Al día</span>
                   </div>
                   <div class="app-row">
-                    <span class="app-row__avatar">PN</span>
+                    <span class="app-row__avatar">OP</span>
                     <div class="app-row__copy">
-                      <strong>Planta Norte</strong>
-                      <span>Producción · Orden 184</span>
+                      <strong>Orden de producción</strong>
+                      <span>Producción · 240 unidades</span>
                     </div>
                     <span class="app-status app-status--ochre">En proceso</span>
                   </div>
                   <div class="app-row">
-                    <span class="app-row__avatar">R3</span>
+                    <span class="app-row__avatar">CR</span>
                     <div class="app-row__copy">
-                      <strong>Ruta Vendedor 3</strong>
-                      <span>Cargues · 18 envases</span>
+                      <strong>Cargue a ruta norte</strong>
+                      <span>Cargues · 2 bodegas</span>
                     </div>
                     <span class="app-status app-status--info">Confirmado</span>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="hero__flotante hero__flotante--ia" aria-hidden="true">
+            <span class="hero__flotante-icono"><app-brand-icon name="spark" class="brand-icon" /></span>
+            <div>
+              <strong>Asistente Gestock</strong>
+              <span class="hero__escribiendo">Repón 120 u. del Producto B: quedan 4 días de stock.</span>
+            </div>
+          </div>
+          <div class="hero__flotante hero__flotante--alerta" aria-hidden="true">
+            <span class="hero__flotante-icono hero__flotante-icono--alerta"><app-brand-icon name="bell" class="brand-icon" /></span>
+            <div>
+              <strong>Stock bajo</strong>
+              <span>Aviso enviado a tu correo</span>
             </div>
           </div>
         </div>
@@ -133,4 +152,9 @@ import { DecorLeavesComponent } from './decor-leaves.component';
   `,
   styleUrl: './landing-hero.component.scss',
 })
-export class LandingHeroComponent {}
+export class LandingHeroComponent {
+  /** Mes actual para que la vista previa no se vea desactualizada. */
+  readonly mes = new Intl.DateTimeFormat('es-CO', { month: 'long' })
+    .format(new Date())
+    .replace(/^./, (letra) => letra.toUpperCase());
+}

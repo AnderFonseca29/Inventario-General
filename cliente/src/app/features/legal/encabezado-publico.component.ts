@@ -9,7 +9,7 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
   template: `
     <header class="pub-top">
       <div class="brand-container pub-top__inner">
-        <a class="pub-top__brand" routerLink="/" aria-label="Stockora, ir al inicio">
+        <a class="pub-top__brand" routerLink="/" aria-label="Gestock, ir al inicio">
           <app-brand-mark />
         </a>
 

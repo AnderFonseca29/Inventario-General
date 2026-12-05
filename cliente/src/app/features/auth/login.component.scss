@@ -52,7 +52,7 @@
 .auth__aside-title {
   margin: 0 0 18px;
   color: var(--brand-text);
-  font-family: var(--brand-font-serif);
+  font-family: var(--brand-font-display);
   font-size: clamp(2rem, 3.4vw, 3.15rem);
   font-weight: 600;
   letter-spacing: -0.032em;
@@ -454,4 +454,114 @@
   .auth__header h1 {
     font-size: 2rem;
   }
+}
+
+// --- Verificación en dos pasos y recuperación ---------------------------------
+
+.auth__label-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.auth__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--brand-transition);
+}
+
+.auth__link:hover:not(:disabled) {
+  color: var(--brand-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth__link:disabled {
+  color: var(--brand-text-muted);
+  cursor: default;
+}
+
+.auth__link:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--brand-ring);
+}
+
+.auth__codigo-acciones {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.auth__ayuda {
+  margin-top: 14px;
+  color: var(--brand-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.auth__paso {
+  animation: auth-paso 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes auth-paso {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__paso {
+    animation: none;
+  }
+}
+
+.auth__ayuda--arriba {
+  margin: 0 0 18px;
+}
+
+.auth__pasos {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.auth__pasos li {
+  flex: 1;
+  padding-top: 10px;
+  border-top: 3px solid var(--brand-border);
+  color: var(--brand-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color var(--brand-transition), color var(--brand-transition);
+}
+
+.auth__pasos li.activo {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+.auth__pasos li.hecho {
+  border-color: var(--brand-teal-300);
+  color: var(--brand-text);
 }

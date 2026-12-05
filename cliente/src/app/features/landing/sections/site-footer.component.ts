@@ -3,8 +3,7 @@ import { RouterLink } from '@angular/router';
 import { BrandMarkComponent } from '../../../shared/brand-mark.component';
 import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { ConsentimientoService } from '../../../core/services/consentimiento.service';
-import { IDENTIDAD_STOCKORA } from '../../../core/legal/documentos';
-import { environment } from '../../../../environments/environment';
+import { PrestadorLegalService } from '../../../core/legal/prestador.service';
 
 @Component({
   selector: 'app-site-footer',
@@ -13,7 +12,7 @@ import { environment } from '../../../../environments/environment';
     <footer class="footer">
       <div class="brand-container footer__grid">
         <div class="footer__brand">
-          <a class="footer__brand-link" routerLink="/" aria-label="ST Stockora, ir al inicio">
+          <a class="footer__brand-link" routerLink="/" aria-label="ST Gestock, ir al inicio">
             <app-brand-mark [invertido]="true" />
           </a>
           <p>
@@ -57,15 +56,11 @@ import { environment } from '../../../../environments/environment';
 
       <div class="brand-container footer__bottom">
         <div class="footer__legal">
-          <span>© {{ anio }} Stockora. Todos los derechos reservados.</span>
-          @if (borrador) {
-            <span class="footer__pendiente">
-              Identidad del prestador pendiente de completar (modo borrador).
-            </span>
-          } @else {
+          <span>© {{ anio }} Gestock. Todos los derechos reservados.</span>
+          @if (prestador.completo()) {
             <span>
-              {{ identidad.razonSocial }} · NIT {{ identidad.nit }} ·
-              {{ identidad.domicilio }}
+              {{ prestador.valor('RAZON_SOCIAL') }} · NIT {{ prestador.valor('NIT') }} ·
+              {{ prestador.valor('DOMICILIO') }}
             </span>
           }
         </div>
@@ -81,8 +76,11 @@ import { environment } from '../../../../environments/environment';
 export class SiteFooterComponent {
   private readonly consentimiento = inject(ConsentimientoService);
   readonly anio = new Date().getFullYear();
-  readonly borrador = environment.legalMode === 'draft';
-  readonly identidad = IDENTIDAD_STOCKORA;
+  protected readonly prestador = inject(PrestadorLegalService);
+
+  constructor() {
+    this.prestador.cargar().subscribe();
+  }
 
   abrirCookies(): void {
     this.consentimiento.abrirPanel();

@@ -1,20 +1,19 @@
 # Derechos de los Titulares de Datos Personales
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
 Este documento explica cómo ejercer los derechos previstos en la Ley 1581 de 2012 y en el Capítulo 25 del Decreto 1074 de 2015.
 
 ## 1. Responsable
 
-- **Razón social:** [DATO PENDIENTE: razón social de la S.A.S.]
-- **NIT:** [DATO PENDIENTE: NIT]
-- **Domicilio:** [DATO PENDIENTE: ciudad y dirección]
-- **Correo para derechos:** [DATO PENDIENTE: privacidad@dominio]
-- **Correo para PQR:** [DATO PENDIENTE: pqr@dominio]
-- **Teléfono:** [DATO PENDIENTE: teléfono]
+- **Razón social:** {{prestador.RAZON_SOCIAL}}
+- **NIT:** {{prestador.NIT}}
+- **Domicilio:** {{prestador.DOMICILIO}}
+- **Correo para derechos:** {{prestador.CORREO_PRIVACIDAD}}
+- **Correo para PQR:** {{prestador.CORREO_PQR}}
+- **Teléfono:** {{prestador.TELEFONO}}
 - **Formulario web:** `/derechos`
-- **Horario de atención:** [DATO PENDIENTE: días y horas]
+- **Horario de atención:** {{prestador.HORARIO}}
 
 ## 2. Quiénes pueden ejercer
 
@@ -27,7 +26,7 @@ Este documento explica cómo ejercer los derechos previstos en la Ley 1581 de 20
 
 El Titular puede:
 
-- **Conocer** los datos que Stockora tiene sobre él y el uso que les da.
+- **Conocer** los datos que Gestock tiene sobre él y el uso que les da.
 - **Actualizar** los datos desactualizados.
 - **Rectificar** los datos inexactos o incompletos.
 - **Solicitar prueba** de la autorización otorgada.
@@ -43,9 +42,9 @@ El Titular puede:
 Puede presentar la solicitud por cualquiera de estos medios:
 
 1. Formulario web: **[formulario de derechos y PQR](../derechos)** (recomendado; genera radicado inmediato).
-2. Correo: [DATO PENDIENTE: privacidad@dominio].
-3. Correo PQR: [DATO PENDIENTE: pqr@dominio].
-4. Escrito físico: [DATO PENDIENTE: dirección], con copia del documento de identidad.
+2. Correo: {{prestador.CORREO_PRIVACIDAD}}.
+3. Correo PQR: {{prestador.CORREO_PQR}}.
+4. Escrito físico: {{prestador.DIRECCION}}, con copia del documento de identidad.
 
 No se aceptan solicitudes anónimas. La identidad se verifica con documento y correo de contacto.
 
@@ -60,7 +59,7 @@ La solicitud debe incluir:
 - La manifestación de que la información es veraz.
 - La autorización para tratar los datos necesarios para atender la solicitud.
 
-Si la solicitud está incompleta, Stockora pedirá subsanarla dentro de los **5 días** siguientes. Si no se subsana, se declarará desistida.
+Si la solicitud está incompleta, Gestock pedirá subsanarla dentro de los **5 días** siguientes. Si no se subsana, se declarará desistida.
 
 ## 6. Procedimiento y plazos
 
@@ -73,13 +72,13 @@ Si la solicitud está incompleta, Stockora pedirá subsanarla dentro de los **5 
 7. **Cierre:** la solicitud pasa a `RESPONDIDA` o `CERRADA`.
 8. **Queja ante la SIC:** si el Titular no está conforme, puede acudir a la SIC una vez agotado el requisito de procedibilidad.
 
-Los plazos se cuentan en días hábiles y se calculan sin descontar festivos en la primera versión del sistema. **[VERIFICAR: calibrar con el calendario de festivos de Colombia.]**
+Los plazos se cuentan en días hábiles (lunes a viernes, sin festivos nacionales).
 
 ## 7. Casos especiales
 
 ### 7.1 Datos cargados por una empresa-cliente
 
-Si el dato fue cargado por una empresa que usa Stockora (por ejemplo, un cliente, proveedor o empleado de esa empresa), la empresa-cliente es la **Responsable**. El Titular debe dirigirse a ella. Si la solicitud se presenta a Stockora, se remitirá a la empresa-cliente y se informará al Titular, sin perjuicio de las obligaciones de Stockora como Encargada.
+Si el dato fue cargado por una empresa que usa Gestock (por ejemplo, un cliente, proveedor o empleado de esa empresa), la empresa-cliente es la **Responsable**. El Titular debe dirigirse a ella. Si la solicitud se presenta a Gestock, se remitirá a la empresa-cliente y se informará al Titular, sin perjuicio de las obligaciones de Gestock como Encargada.
 
 ### 7.2 Datos sensibles
 
@@ -87,7 +86,7 @@ No se solicitan datos sensibles. Si la solicitud involucra datos de salud, biome
 
 ### 7.3 Niños, niñas y adolescentes
 
-Las solicitudes sobre datos de menores se atienden con intervención del representante legal y con el interés superior del menor como criterio principal. Stockora no crea cuentas para menores de 18 años.
+Las solicitudes sobre datos de menores se atienden con intervención del representante legal y con el interés superior del menor como criterio principal. Gestock no crea cuentas para menores de 18 años.
 
 ### 7.4 Titular fallecido
 
@@ -106,7 +105,7 @@ El ejercicio de los derechos es gratuito. Solo se podrán cobrar costos de repro
 
 ## 10. Registro
 
-Stockora lleva un registro de:
+Gestock lleva un registro de:
 
 - Fecha y hora de radicación.
 - Tipo de solicitud.
@@ -123,27 +122,8 @@ El registro se conserva conforme a la Política de Retención.
 - Ley 1581 de 2012, artículos 8, 14, 15 y 16.
 - Decreto 1074 de 2015, artículos 2.2.2.25.4.1 y siguientes.
 - Ley 527 de 1999, para la validez de la solicitud electrónica.
-- Instrucciones de la SIC. **[VERIFICAR: circular vigente.]**
+- Circular Única y demás instrucciones vigentes de la SIC.
 
-## Anexo A — Cláusulas para revisión del abogado
-
-### A.1 Verificación de identidad
-
-- **Opción A (recomendada):** documento + correo registrado + verificación por enlace. Impacto: equilibrio entre seguridad y fricción.
-- **Opción B:** solo correo. Impacto: menor fricción, mayor riesgo de suplantación.
-- **Opción C:** presencial o notarial. Impacto: alta seguridad, baja usabilidad.
-
-### A.2 Plazo de conservación de la solicitud
-
-- **Opción A:** 5 años desde el cierre. Impacto: permite defensa ante reclamaciones.
-- **Opción B:** 2 años. Impacto: menor retención, menor trazabilidad.
-- **Opción C:** 1 año. Impacto: riesgo de perder evidencia.
-
-### A.3 Solicitudes de datos de empresas-cliente
-
-- **Opción A (recomendada):** remitir a la empresa-cliente y dejar constancia. Impacto: respeta el rol de Encargada.
-- **Opción B:** atender directamente. Impacto: puede exceder las instrucciones del Responsable.
-- **Opción C:** rechazar de plano. Impacto: riesgo de vulnerar el derecho de acceso.
 
 ---
 

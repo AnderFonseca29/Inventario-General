@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Instala el hook pre-commit de Stockora en el repositorio local.
+ * Instala el hook pre-commit de Gestock en el repositorio local.
  *
  * Uso: node scripts/install-hooks.mjs
  *

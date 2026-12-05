@@ -3,12 +3,6 @@ export interface ResumenConteo {
   cantidad: number;
 }
 
-export interface ResumenBotellonTipo {
-  tipo: string;
-  movimientos: number;
-  cantidad: number;
-}
-
 export interface ResumenCargue {
   id: string;
   consecutivo: string;
@@ -17,14 +11,6 @@ export interface ResumenCargue {
   items: number;
   creadoEn: string;
   confirmadoEn: string | null;
-}
-
-export interface ResumenBotellon {
-  id: string;
-  tipo: string;
-  cantidad: number;
-  producto: string;
-  creadoEn: string;
 }
 
 export interface ResumenMembresia {
@@ -42,16 +28,10 @@ export interface MiResumen {
     porEstado: ResumenConteo[];
     recientes: ResumenCargue[];
   };
-  botellones: {
-    total: number;
-    porTipo: ResumenBotellonTipo[];
-    recientes: ResumenBotellon[];
-  };
   membresias: {
     total: number;
     activas: number;
     porEstado: ResumenConteo[];
     recientes: ResumenMembresia[];
   };
-  conciliacionesPendientes: number;
 }

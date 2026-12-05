@@ -20,12 +20,13 @@ import {
   TipoMovimientoManual,
 } from '../../core/models/inventario.model';
 import { IconComponent } from '../../shared/icons';
+import { PanelIaInventarioComponent } from '../../shared/components/panel-ia-inventario.component';
 import { aNumero } from '../../core/utils/numeros';
 import { formatearFechaHora } from '../../core/utils/fechas';
 
 @Component({
   selector: 'app-inventario',
-  imports: [ReactiveFormsModule, IconComponent],
+  imports: [ReactiveFormsModule, IconComponent, PanelIaInventarioComponent],
   template: `
     <div class="page-header">
       <div>
@@ -40,6 +41,10 @@ import { formatearFechaHora } from '../../core/utils/fechas';
         </button>
       }
     </div>
+
+    @if (puedeUsarIa()) {
+      <app-panel-ia-inventario />
+    }
 
     <div class="segmented inv-tabs">
       <button [class.active]="activa() === 'existencias'" (click)="cambiarTab('existencias')">
@@ -426,6 +431,7 @@ export class InventarioComponent {
   });
 
   readonly puedeOperar = () => this.auth.hasPermiso('inventario.operar');
+  readonly puedeUsarIa = () => this.auth.hasPermiso('ia.usar');
   readonly puedeConfirmar = () => this.auth.hasPermiso('inventario.confirmar');
   readonly puedeAnular = () => this.auth.hasPermiso('inventario.anular');
   // Fijar la cantidad exige crear el ajuste (operar) y aplicarlo (confirmar).

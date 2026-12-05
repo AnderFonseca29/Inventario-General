@@ -16,7 +16,7 @@ import { TIPOS_NEGOCIO } from '../landing.data';
           </div>
           <p class="brand-lead">
             No es un catálogo de promesas: es el tipo de operación para el que
-            están construidos los módulos de Stockora.
+            están construidos los módulos de Gestock.
           </p>
         </div>
 

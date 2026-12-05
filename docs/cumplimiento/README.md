@@ -1,4 +1,4 @@
-# Cumplimiento legal de Stockora
+# Cumplimiento legal de Gestock
 
 > **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
 

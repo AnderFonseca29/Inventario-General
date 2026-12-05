@@ -1,10 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MantenimientoService } from '../../core/services/mantenimiento.service';
-import { IotService } from '../../core/services/iot.service';
 import { ToastService } from '../../core/services/toast.service';
 import {
-  DispositivoIoT,
   EstadoIncidencia,
   Incidencia,
   PrioridadNotificacion,
@@ -23,7 +21,7 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
       <div>
         <div class="page-title">Mantenimiento</div>
         <div class="page-subtitle">
-          Incidencias de equipos, sensores y dispositivos IoT. Cada cambio queda
+          Incidencias de equipos, instalaciones y procesos. Cada cambio queda
           auditado y genera notificación al equipo.
         </div>
       </div>
@@ -138,10 +136,6 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
                 <span>Creada por {{ i.creadaPor?.nombre ?? 'Sistema' }}</span>
                 <span>•</span>
                 <span>{{ fecha(i.creadaEn) }}</span>
-                @if (i.dispositivo) {
-                  <span>•</span>
-                  <span>{{ i.dispositivo.nombre }} ({{ i.dispositivo.deviceId }})</span>
-                }
                 @if (i.resueltaEn) {
                   <span>•</span>
                   <span>Resuelta {{ fecha(i.resueltaEn) }}</span>
@@ -206,15 +200,6 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
                   }
                 </select>
               </div>
-              <div class="form-group">
-                <label for="mt-dispositivo">Dispositivo (opcional)</label>
-                <select id="mt-dispositivo" class="form-control" [(ngModel)]="nuevoDispositivoId">
-                  <option value="">Sin dispositivo</option>
-                  @for (d of dispositivos(); track d.id) {
-                    <option [value]="d.id">{{ d.nombre }} ({{ d.deviceId }})</option>
-                  }
-                </select>
-              </div>
             </div>
             <p class="mt-nota">
               <app-icon name="info" />
@@ -236,11 +221,9 @@ const PRIORIDADES: PrioridadNotificacion[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'
 })
 export class MantenimientoComponent {
   private readonly mantenimientoSvc = inject(MantenimientoService);
-  private readonly iot = inject(IotService);
   private readonly toast = inject(ToastService);
 
   readonly incidencias = signal<Incidencia[]>([]);
-  readonly dispositivos = signal<DispositivoIoT[]>([]);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly modalAbierto = signal(false);
@@ -255,14 +238,9 @@ export class MantenimientoComponent {
   nuevoTitulo = '';
   nuevaDescripcion = '';
   nuevaPrioridad: PrioridadNotificacion = 'MEDIA';
-  nuevoDispositivoId = '';
 
   constructor() {
     this.cargar();
-    this.iot.dispositivos().subscribe({
-      next: (dispositivos) => this.dispositivos.set(dispositivos ?? []),
-      error: () => undefined,
-    });
   }
 
   cargar(): void {
@@ -305,7 +283,6 @@ export class MantenimientoComponent {
     this.nuevoTitulo = '';
     this.nuevaDescripcion = '';
     this.nuevaPrioridad = 'MEDIA';
-    this.nuevoDispositivoId = '';
     this.modalAbierto.set(true);
   }
 
@@ -326,7 +303,6 @@ export class MantenimientoComponent {
         titulo,
         descripcion,
         prioridad: this.nuevaPrioridad,
-        dispositivoId: this.nuevoDispositivoId || undefined,
       })
       .subscribe({
         next: () => {

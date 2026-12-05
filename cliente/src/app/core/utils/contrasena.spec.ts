@@ -21,7 +21,7 @@ describe('evaluarContrasena', () => {
   it('rechaza claves comunes, sin importar mayúsculas ni tildes', () => {
     expect(evaluarContrasena('password1').valida).toBe(false);
     expect(evaluarContrasena('Contraseña').valida).toBe(false);
-    expect(evaluarContrasena('STOCKORA123').valida).toBe(false);
+    expect(evaluarContrasena('Gestock123').valida).toBe(false);
   });
 
   it('rechaza caracteres repetidos tres veces', () => {

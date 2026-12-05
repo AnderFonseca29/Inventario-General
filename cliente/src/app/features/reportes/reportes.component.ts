@@ -247,7 +247,6 @@ export class ReportesComponent {
     mermasPendientes: 0,
     documentosBorrador: 0,
     carguesBorrador: 0,
-    movimientosBotellonPendientes: 0,
     valorInventario: 0,
     unidadesInventario: 0,
   });
@@ -284,7 +283,6 @@ export class ReportesComponent {
       { label: 'Órdenes en proceso', valor: r.ordenesEnProceso, icono: 'factory' },
       { label: 'Mermas pendientes', valor: r.mermasPendientes, icono: 'warning' },
       { label: 'Docs. en borrador', valor: r.documentosBorrador, icono: 'box' },
-      { label: 'Botellones pendientes', valor: r.movimientosBotellonPendientes, icono: 'bottle' },
     );
     return kpis;
   });

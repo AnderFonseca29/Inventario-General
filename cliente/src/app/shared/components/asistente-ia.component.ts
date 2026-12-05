@@ -16,14 +16,15 @@ import { IconComponent } from '../../shared/icons';
 const BIENVENIDA: MensajeChatIa = {
   rol: 'assistant',
   contenido:
-    'Hola. Soy el asistente de GESTOCK. Consulto datos reales de tu empresa y solo leo: no registro, no confirmo y no modifico operaciones.\n\nPuedes preguntarme por inventario, stock bajo, movimientos, recepción IoT, incidencias o auditoría.',
+    'Hola. Soy el asistente de Gestock. Consulto datos reales de tu empresa y solo leo: no registro, no confirmo y no modifico operaciones.\n\nPregúntame qué reponer, qué no rota, cuánto vale tu inventario o cómo hacer una operación (por ejemplo, «¿cómo hago un cargue?»).',
 };
 
 const SUGERENCIAS = [
   '¿Cómo está el inventario hoy?',
   '¿Qué productos están en stock bajo?',
-  'Últimos movimientos',
-  '¿Cómo va la recepción IoT?',
+  '¿Qué debo reponer?',
+  'Existencias por bodega',
+  '¿Cómo hago un cargue?',
 ];
 
 @Component({
@@ -35,19 +36,19 @@ const SUGERENCIAS = [
       type="button"
       (click)="abrir()"
       [attr.aria-expanded]="abierto()"
-      aria-label="Abrir asistente de GESTOCK"
+      aria-label="Abrir asistente de Gestock"
     >
       <app-icon name="spark" />
       <span>Asistente</span>
     </button>
 
     @if (abierto()) {
-      <section class="ia-panel" role="dialog" aria-label="Asistente GESTOCK">
+      <section class="ia-panel" role="dialog" aria-label="Asistente Gestock">
         <header class="ia-head">
           <div class="ia-title">
             <span class="ia-orb"><app-icon name="spark" /></span>
             <div>
-              <strong>Asistente GESTOCK</strong>
+              <strong>Asistente Gestock</strong>
               <small>Solo lectura · datos de tu empresa</small>
             </div>
           </div>

@@ -14,7 +14,7 @@ import { NOTA_PRECIOS, PLANES } from '../landing.data';
           <span class="brand-eyebrow">Planes</span>
           <h2 id="planes-title" class="brand-h2">Un precio para cada tamaño de operación</h2>
           <p class="brand-lead">
-            Los límites salen de la configuración de los planes de Stockora. Elige
+            Los límites salen de la configuración de los planes de Gestock. Elige
             el que corresponda a tu equipo y a tus bodegas.
           </p>
         </div>

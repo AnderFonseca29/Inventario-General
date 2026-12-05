@@ -1,9 +1,6 @@
 import {
   DOCUMENTOS_LEGALES,
-  IDENTIDAD_STOCKORA,
-  datosIdentidadPendientes,
   documentosPorGrupo,
-  esDatoPendiente,
   rutaDocumento,
   urlArchivoLegal,
 } from './documentos';
@@ -48,9 +45,4 @@ describe('documentos legales', () => {
     ).toBe('https://ejemplo.github.io/Inventario-General/legal/terminos-y-condiciones.md');
   });
 
-  it('marca la identidad pendiente mientras no existan los datos reales', () => {
-    expect(esDatoPendiente('[DATO PENDIENTE: NIT]')).toBe(true);
-    expect(esDatoPendiente('900.123.456-7')).toBe(false);
-    expect(datosIdentidadPendientes()).toBe(Object.keys(IDENTIDAD_STOCKORA).length);
-  });
 });

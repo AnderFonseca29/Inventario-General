@@ -21,6 +21,8 @@ export interface CargueResumen {
   vendedor: { id: string; nombre: string; email: string };
   usuario: { id: string; nombre: string; email: string };
   _count?: { detalles: number };
+  /** Bodegas de las que sale el cargue (una por línea, sin repetir). */
+  bodegas?: { id: string; nombre: string }[];
 }
 
 export interface CargueDetalle {
@@ -30,6 +32,8 @@ export interface CargueDetalle {
   costoUnitario: string;
   subtotal: string;
   nombreSnapshot: string | null;
+  bodegaId: string;
+  bodega?: { id: string; nombre: string } | null;
   producto: { id: string; sku: string; nombre: string };
 }
 
@@ -39,12 +43,14 @@ export interface Cargue extends CargueResumen {
 
 export interface CargueDetalleRequest {
   productoId: string;
+  /** Bodega de la que sale esta línea. Si se omite, la bodega por defecto. */
+  bodegaId?: string;
   cantidad: number;
   costoUnitario?: number;
 }
 
 export interface CrearCargueRequest {
-  bodegaOrigenId: string;
+  bodegaOrigenId?: string;
   vendedorId: string;
   observaciones?: string;
   detalles: CargueDetalleRequest[];

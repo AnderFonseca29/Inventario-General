@@ -7,7 +7,7 @@ describe('evaluarContrasena (backend)', () => {
 
   it('rechaza claves comunes', () => {
     expect(evaluarContrasena('password1').valida).toBe(false);
-    expect(evaluarContrasena('STOCKORA123').valida).toBe(false);
+    expect(evaluarContrasena('Gestock123').valida).toBe(false);
   });
 
   it('rechaza secuencias y repeticiones', () => {

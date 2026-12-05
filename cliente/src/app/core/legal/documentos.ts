@@ -23,10 +23,10 @@ export interface DocumentoLegalPublico {
   aceptacion?: 'TERMINOS' | 'PRIVACIDAD' | 'USO_ACEPTABLE';
 }
 
-export const VERSION_LEGAL = '0.2-borrador';
-export const FECHA_LEGAL = '2026-10-30';
+export const VERSION_LEGAL = '1.0';
+export const FECHA_LEGAL = '2026-12-04';
 /** Fecha legible en español, para mostrar en pantalla. */
-export const FECHA_LEGAL_TEXTO = '30 de octubre de 2026';
+export const FECHA_LEGAL_TEXTO = '4 de diciembre de 2026';
 
 export const RUTA_CENTRO_LEGAL = '/legal';
 
@@ -81,7 +81,7 @@ export const DOCUMENTOS_LEGALES: readonly DocumentoLegalPublico[] = [
     clave: 'derechos',
     titulo: 'Derechos de los Titulares',
     archivo: 'derechos-de-los-titulares.md',
-    resumen: 'Cómo ejercer acceso, corrección, supresión, revocatoria y reclamos ante Stockora.',
+    resumen: 'Cómo ejercer acceso, corrección, supresión, revocatoria y reclamos ante Gestock.',
     grupo: 'Datos personales',
     exigidoEnRegistro: false,
   },
@@ -99,7 +99,7 @@ export const DOCUMENTOS_LEGALES: readonly DocumentoLegalPublico[] = [
     titulo: 'Contrato de Encargo de Datos',
     archivo: 'contrato-de-encargo.md',
     resumen:
-      'Acuerdo de tratamiento entre el Cliente, responsable del dato, y Stockora como encargado.',
+      'Acuerdo de tratamiento entre el Cliente, responsable del dato, y Gestock como encargado.',
     grupo: 'Datos personales',
     exigidoEnRegistro: false,
   },
@@ -135,38 +135,4 @@ export function rutaDocumento(clave: string): string {
  */
 export function urlArchivoLegal(archivo: string, base: string): string {
   return new URL(`legal/${archivo}`, base).href;
-}
-
-/**
- * Identidad legal del prestador. Mientras no exista el dato real se conserva un
- * marcador explícito en lugar de inventar razón social, NIT o domicilio.
- * El modo borrador (`environment.legalMode`) hace visible ese estado.
- */
-export const IDENTIDAD_STOCKORA = {
-  razonSocial: '[DATO PENDIENTE: razón social de la S.A.S.]',
-  nit: '[DATO PENDIENTE: NIT]',
-  domicilio: '[DATO PENDIENTE: ciudad y dirección]',
-  telefono: '[DATO PENDIENTE: teléfono]',
-  matricula: '[DATO PENDIENTE: matrícula mercantil]',
-  representante: '[DATO PENDIENTE: representante legal]',
-  sitioWeb: '[DATO PENDIENTE: dominio definitivo]',
-  correoContacto: '[DATO PENDIENTE: correo de contacto]',
-  correoPrivacidad: '[DATO PENDIENTE: privacidad@dominio]',
-  correoPqr: '[DATO PENDIENTE: pqr@dominio]',
-  correoSeguridad: '[DATO PENDIENTE: seguridad@dominio]',
-  horario: '[DATO PENDIENTE: días y horas de atención]',
-} as const;
-
-export type CampoIdentidad = keyof typeof IDENTIDAD_STOCKORA;
-
-const MARCADOR_PENDIENTE = '[DATO PENDIENTE';
-
-/** Detecta los marcadores que deben reemplazarse antes de publicar en modo final. */
-export function esDatoPendiente(valor: string): boolean {
-  return valor.includes(MARCADOR_PENDIENTE);
-}
-
-/** Cantidad de datos de identidad aún sin completar (0 = listo para `final`). */
-export function datosIdentidadPendientes(): number {
-  return Object.values(IDENTIDAD_STOCKORA).filter((valor) => esDatoPendiente(valor)).length;
 }

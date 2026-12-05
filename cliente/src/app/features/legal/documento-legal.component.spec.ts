@@ -30,11 +30,25 @@ describe('DocumentoLegalComponent', () => {
 
   afterEach(() => http.verify());
 
-  function crear() {
+  function crear(datos: Record<string, string> = {}, completo = false) {
     const fixture = TestBed.createComponent(DocumentoLegalComponent);
     fixture.detectChanges();
+    // Primero se piden los datos del prestador (una sola vez por sesión).
+    http.expectOne((r) => r.url.endsWith('/legal/prestador')).flush({ datos, completo, faltantes: [] });
     return fixture;
   }
+
+  it('reemplaza los datos del prestador y avisa los pendientes', () => {
+    const fixture = crear({ RAZON_SOCIAL: 'Gestock S.A.S.' });
+    const url = new URL('legal/terminos-y-condiciones.md', base).href;
+    http.expectOne(url).flush('# T\n\nRazón social: {{prestador.RAZON_SOCIAL}}. NIT: {{prestador.NIT}}.');
+    fixture.detectChanges();
+    const texto = fixture.nativeElement.textContent as string;
+    expect(texto).toContain('Razón social: Gestock S.A.S.');
+    expect(texto).toContain('[pendiente: NIT]');
+    expect(texto).not.toContain('{{prestador');
+    expect(texto).toContain('Datos del prestador en actualización');
+  });
 
   it('carga el Markdown y quita el título duplicado', () => {
     const fixture = crear();

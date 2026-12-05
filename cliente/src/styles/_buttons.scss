@@ -46,7 +46,7 @@
 }
 
 .btn-primary:not(:disabled):hover {
-  box-shadow: 0 12px 26px -6px rgba(156, 68, 38, 0.55);
+  box-shadow: 0 12px 26px -6px rgba(15, 118, 110, 0.55);
   transform: translateY(-1px);
 }
 
@@ -67,7 +67,7 @@
 }
 
 .btn-soft:not(:disabled):hover {
-  background: var(--brand-terracotta-100);
+  background: var(--brand-teal-100);
 }
 
 .btn-danger {
@@ -76,7 +76,7 @@
 }
 
 .btn-danger:not(:disabled):hover {
-  background: var(--brand-terracotta-700);
+  background: var(--brand-teal-700);
   transform: translateY(-1px);
 }
 

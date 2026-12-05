@@ -1,10 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IDENTIDAD_STOCKORA, esDatoPendiente } from '../../core/legal/documentos';
+import { CampoPrestador, PrestadorLegalService } from '../../core/legal/prestador.service';
 import { SeoService } from '../../core/services/seo.service';
 import { SiteFooterComponent } from '../landing/sections/site-footer.component';
 import { EncabezadoPublicoComponent } from './encabezado-publico.component';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-contacto',
@@ -15,16 +14,25 @@ import { environment } from '../../../environments/environment';
 export class ContactoComponent {
   private readonly seo = inject(SeoService);
 
-  readonly identidad = IDENTIDAD_STOCKORA;
-  readonly esPendiente = esDatoPendiente;
-  readonly borrador = environment.legalMode === 'draft';
+  private readonly prestador = inject(PrestadorLegalService);
+  readonly borrador = () => !this.prestador.completo();
+
+  /** Valor configurado o null si falta. */
+  dato(campo: CampoPrestador): string | null {
+    return this.prestador.valor(campo);
+  }
+
+  pendiente(campo: CampoPrestador): string {
+    return this.prestador.pendiente(campo);
+  }
 
   constructor() {
     this.seo.setPagina({
-      titulo: 'Contacto | Stockora',
+      titulo: 'Contacto | Gestock',
       descripcion:
-        'Canales de Stockora para soporte, privacidad, seguridad y ejercicio de derechos sobre datos personales.',
+        'Canales de Gestock para soporte, privacidad, seguridad y ejercicio de derechos sobre datos personales.',
       ruta: '/contacto',
     });
+    this.prestador.cargar().subscribe();
   }
 }

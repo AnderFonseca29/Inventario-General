@@ -17,7 +17,7 @@ import { DecorLeavesComponent } from './decor-leaves.component';
         <span class="cta__eyebrow">Empieza por ordenar lo que ya tienes</span>
         <h2 id="cta-title">Tu próxima operación puede empezar con los datos en su lugar.</h2>
         <p>
-          Crea tu cuenta y revisa cómo Stockora organiza inventario, cargues,
+          Crea tu cuenta y revisa cómo Gestock organiza inventario, cargues,
           producción y membresías para tu empresa.
         </p>
         <a class="brand-btn brand-btn--inverse brand-btn--lg" routerLink="/registro">

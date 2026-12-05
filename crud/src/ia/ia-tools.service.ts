@@ -581,7 +581,7 @@ export class IaToolsService {
       recomendaciones.push({
         tipo: 'info',
         texto:
-          'Aun no hay productos. Crea tus categorias, unidades y productos en Catalogos y registra una entrada para empezar.',
+          'Aún no hay productos. Crea tus bodegas, categorías, unidades y productos en Catálogos y registra una entrada para empezar.',
       });
     }
     if (r.productosAgotados > 0) {
@@ -593,7 +593,7 @@ export class IaToolsService {
     for (const p of a.reponer.slice(0, 3)) {
       recomendaciones.push({
         tipo: 'alerta',
-        texto: `${p.nombre}: quedan ~${p.diasCobertura} dias de stock. Sugerido reponer ${p.sugerido} unidades.`,
+        texto: `${p.nombre}: quedan ~${p.diasCobertura} días de stock. Sugerido reponer ${p.sugerido} unidades.`,
       });
     }
     if (r.productosStockBajo > 0) {
@@ -605,13 +605,13 @@ export class IaToolsService {
     if (a.sinMovimiento.length > 0) {
       recomendaciones.push({
         tipo: 'info',
-        texto: `${a.sinMovimiento.length} producto(s) sin salidas en 30 dias inmovilizan capital. Evalua promociones o traslados.`,
+        texto: `${a.sinMovimiento.length} producto(s) sin salidas en 30 días inmovilizan capital. Evalúa promociones o traslados.`,
       });
     }
     if (recomendaciones.length === 0) {
       recomendaciones.push({
         tipo: 'ok',
-        texto: 'Tu inventario esta sano: sin agotados ni alertas de cobertura.',
+        texto: 'Tu inventario está sano: sin agotados ni alertas de cobertura.',
       });
     }
 

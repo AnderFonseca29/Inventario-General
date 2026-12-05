@@ -104,3 +104,75 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+// -----------------------------------------------------------------------------
+// Transiciones entre pantallas (View Transitions API)
+// -----------------------------------------------------------------------------
+
+@keyframes vtSalir {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vtEntrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+::view-transition-old(root) {
+  animation: vtSalir 0.16s ease both;
+}
+
+::view-transition-new(root) {
+  animation: vtEntrar 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+// Microinteracciones comunes del panel.
+.card {
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+@keyframes skeletonBrillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-2) 25%,
+    var(--color-border) 50%,
+    var(--color-surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonBrillo 1.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .btn:not(:disabled):active {
+    transform: none;
+  }
+}

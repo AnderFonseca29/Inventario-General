@@ -125,21 +125,21 @@ export class LandingComponent {
 
   constructor() {
     this.seo.setPagina({
-      titulo: 'Stockora | Inventario, producción y membresías en una sola plataforma',
+      titulo: 'Gestock | Inventario inteligente para tu empresa',
       descripcion:
-        'Controla catálogo, inventario, cargues, botellones, producción y membresías con datos separados por empresa y trazabilidad de cada movimiento.',
+        'Inventario general para empresas: productos, bodegas, entradas, salidas, cargues y producción con trazabilidad, alertas y un asistente de IA que explica tus datos.',
       ruta: '/',
     });
 
     this.seo.setDatosEstructurados({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'Stockora',
+      name: 'Gestock',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
       inLanguage: 'es-CO',
       description:
-        'Plataforma de inventario multiempresa para catálogo, inventario, cargues, botellones, producción, membresías y auditoría.',
+        'Plataforma de inventario general multiempresa con bodegas, cargues, producción, alertas por correo, verificación en dos pasos y asistente de IA.',
       offers: PLANES.map((plan) => ({
         '@type': 'Offer',
         name: plan.nombre,

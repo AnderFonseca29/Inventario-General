@@ -222,7 +222,7 @@ export const CATALOGO_PERMISOS: PermisoDefinicion[] = [
   },
   {
     codigo: PERMISOS.IA_USAR,
-    nombre: 'Usar el asistente GESTOCK AI',
+    nombre: 'Usar el asistente Gestock IA',
     modulo: 'ia',
   },
   {

@@ -53,24 +53,24 @@ interface ProductoStock {
 const AYUDA = [
   '**Soy el asistente de Gestock**',
   '',
-  'Analizo tus datos reales y te explico como usar el sistema.',
+  'Analizo tus datos reales y te explico cómo usar el sistema.',
   '',
   '**Datos que puedo consultar**',
   '- Resumen del inventario, agotados y stock bajo.',
   '- Existencias por bodega y valor a costo.',
-  '- Rotacion: que se vende mas, que no se mueve y que reponer.',
+  '- Rotación: qué se vende más, qué no se mueve y qué reponer.',
   '- Movimientos y entradas recientes.',
-  '- Incidencias, usuarios y auditoria (si tu rol lo permite).',
+  '- Incidencias, usuarios y auditoría (si tu rol lo permite).',
   '',
-  '**Tambien te explico**',
-  '- "Como registro una entrada"',
-  '- "Que es un cargue"',
-  '- "Como hago un traslado entre bodegas"',
+  '**También te explico**',
+  '- "Cómo registro una entrada"',
+  '- "Qué es un cargue"',
+  '- "Cómo hago un traslado entre bodegas"',
   '',
   '**Ejemplos**',
-  '- "Que debo reponer esta semana"',
-  '- "Cuanto tengo en cada bodega"',
-  '- "Que productos no se mueven"',
+  '- "Qué debo reponer esta semana"',
+  '- "Cuánto tengo en cada bodega"',
+  '- "Qué productos no se mueven"',
   '',
   'Soy de solo lectura: no registro ni confirmo operaciones.',
 ].join('\n');
@@ -83,14 +83,14 @@ const GUIA: { patron: RegExp; respuesta: string }[] = [
   {
     patron: /(cargue|cargar (un |el )?vendedor|despacho)/,
     respuesta: [
-      '**Que es un cargue**',
-      'Es la mercancia que entregas a un vendedor o repartidor para que la lleve a la calle. Al confirmarlo, Gestock descuenta el stock de las bodegas de origen.',
+      '**Qué es un cargue**',
+      'Es la mercancía que entregas a un vendedor o repartidor para que la lleve a la calle. Al confirmarlo, Gestock descuenta el stock de las bodegas de origen.',
       '',
-      '**Como crearlo**',
+      '**Cómo crearlo**',
       '1. Ve a **Cargues** → **Nuevo cargue**.',
       '2. Elige el vendedor.',
       '3. Agrega cada producto con su cantidad y la **bodega de donde sale**: puedes combinar varias bodegas en el mismo cargue.',
-      '4. Guarda el borrador y pulsa **Confirmar** cuando la mercancia salga.',
+      '4. Guarda el borrador y pulsa **Confirmar** cuando la mercancía salga.',
       '',
       'Si te equivocas, **Anular** devuelve el stock a cada bodega.',
     ].join('\n'),
@@ -108,7 +108,7 @@ const GUIA: { patron: RegExp; respuesta: string }[] = [
   {
     patron: /(registr|crear|hacer|ingresar).*(entrada|compra|mercancia nueva)|como (entra|ingreso)/,
     respuesta: [
-      '**Registrar una entrada de mercancia**',
+      '**Registrar una entrada de mercancía**',
       '1. Ve a **Inventario** → **Documentos** → **Nuevo documento**.',
       '2. Tipo **Entrada** y la bodega que recibe.',
       '3. Agrega cada producto con su cantidad y costo unitario.',
@@ -121,21 +121,21 @@ const GUIA: { patron: RegExp; respuesta: string }[] = [
     patron: /(ajuste|conteo|inventario fisico|diferencia de stock|cuadrar)/,
     respuesta: [
       '**Ajustes de inventario**',
-      'Usa un documento de **Ajuste** cuando el conteo fisico no coincide con el sistema (roturas, perdidas o sobrantes).',
+      'Usa un documento de **Ajuste** cuando el conteo físico no coincide con el sistema (roturas, pérdidas o sobrantes).',
       '1. **Inventario** → **Documentos** → **Nuevo documento** → tipo **Ajuste**.',
       '2. Indica la bodega, el producto, la cantidad y el motivo.',
-      '3. Confirma. Queda en auditoria quien lo hizo y por que.',
+      '3. Confirma. Queda en auditoría quién lo hizo y por qué.',
     ].join('\n'),
   },
   {
     patron:
       /(que es|significa|diferencia entre).*(existencia|stock|bodega|sku|costo|documento|borrador|confirmad|anulad)/,
     respuesta: [
-      '**Conceptos basicos**',
+      '**Conceptos básicos**',
       '- **Producto / SKU**: el articulo que vendes y su codigo unico.',
-      '- **Bodega**: lugar fisico donde guardas mercancia. Puedes tener varias.',
+      '- **Bodega**: lugar físico donde guardas mercancía. Puedes tener varias.',
       '- **Existencia (stock)**: unidades de un producto en una bodega.',
-      '- **Documento**: entrada, salida, ajuste o traslado. En **borrador** no mueve stock; al **confirmarlo** si.',
+      '- **Documento**: entrada, salida, ajuste o traslado. En **borrador** no mueve stock; al **confirmarlo**, sí.',
       '- **Anular**: revierte un documento o cargue confirmado y deja el historial.',
       '- **Costo**: lo que te cuesta el producto; con el se calcula el valor del inventario.',
     ].join('\n'),
@@ -527,7 +527,7 @@ export class IaService {
         capitalInmovilizado: number;
       };
       secciones.push(
-        '**Rotacion (30 dias)**',
+        '**Rotación (30 días)**',
         `- Productos por reponer: ${d.reponer.length}`,
         `- Sin movimiento: ${d.sinMovimiento.length} (capital inmovilizado $ ${numero(d.capitalInmovilizado)})`,
         '',
@@ -685,7 +685,7 @@ export class IaService {
       return '**No hay movimientos de inventario registrados.**';
     }
     return [
-      '**Ultimos movimientos**',
+      '**Últimos movimientos**',
       '',
       ...d.movimientos.map(
         (m) =>
@@ -694,7 +694,7 @@ export class IaService {
           )} · ${m.bodega} · ${m.responsable}`,
       ),
       '',
-      '**Ultimos 30 dias por tipo**',
+      '**Últimos 30 días por tipo**',
       ...d.porTipoUltimos30Dias.map((t) => `- ${t.tipo}: ${t.cantidad} movimientos`),
     ].join('\n');
   }
@@ -798,7 +798,7 @@ export class IaService {
     } else {
       for (const x of d.reponer) {
         lineas.push(
-          `- ${x.nombre} (${x.sku}): ${numero(x.stock)} en stock · ~${x.diasCobertura} dias · sugerido ${numero(x.sugerido)}`,
+          `- ${x.nombre} (${x.sku}): ${numero(x.stock)} en stock · ~${x.diasCobertura} días · sugerido ${numero(x.sugerido)}`,
         );
       }
     }
@@ -820,7 +820,7 @@ export class IaService {
     lineas.push(
       '',
       '**Recomendacion**',
-      'Prioriza la compra de lo que tiene menos dias de cobertura y evalua promociones para lo que no se mueve.',
+      'Prioriza la compra de lo que tiene menos días de cobertura y evalúa promociones para lo que no se mueve.',
     );
     return lineas.join('\n');
   }
@@ -925,11 +925,17 @@ export class IaService {
 }
 
 function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+  return (
+    texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      // Los signos de apertura del español (¿ ¡) no deben impedir que una
+      // pregunta como «¿Cómo hago un cargue?» se reconozca por su inicio.
+      .replace(/[¿¡?!]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 function extraerBusqueda(mensaje: string): string | null {

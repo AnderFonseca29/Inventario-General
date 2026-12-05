@@ -2,7 +2,7 @@
 
 > **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
 > Fecha de corte: 5 de noviembre de 2026 · Mercado: Colombia · Moneda: COP
-> Esta matriz separa **implementación técnica verificada** de **cumplimiento legal definitivo**. No declara que Stockora cumpla al 100 %: enumera evidencias, fallas y pendientes.
+> Esta matriz separa **implementación técnica verificada** de **cumplimiento legal definitivo**. No declara que Gestock cumpla al 100 %: enumera evidencias, fallas y pendientes.
 
 ## 1. Cómo leer esta matriz
 
@@ -17,7 +17,7 @@ Estados: **Aprobado** = evidencia revisada; **Falló** = prueba en rojo o requis
 
 ## 2. Alcance y roles
 
-- **Stockora S.A.S.** es **Responsable** de los datos de sus propios usuarios (cuenta, acceso, facturación) y **Encargada** de los datos que cada empresa-cliente carga en la plataforma.
+- **Gestock S.A.S.** es **Responsable** de los datos de sus propios usuarios (cuenta, acceso, facturación) y **Encargada** de los datos que cada empresa-cliente carga en la plataforma.
 - La **empresa-cliente** es **Responsable** de los datos de sus clientes, proveedores, usuarios y operación.
 - El tratamiento se documenta en la Política de Tratamiento, la Política de Privacidad, el Aviso de Privacidad, el Uso Aceptable y el Contrato de Encargo (DPA).
 - Los documentos son **borradores** versionados; cualquier cambio exige nueva versión, fecha, hash y aceptación.

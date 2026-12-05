@@ -43,7 +43,7 @@ export class SeoService {
     this.title.setTitle(pagina.titulo);
     this.meta.updateTag({ name: 'description', content: pagina.descripcion });
     this.meta.updateTag({ name: 'robots', content: 'index, follow' });
-    this.meta.updateTag({ property: 'og:site_name', content: 'Stockora' });
+    this.meta.updateTag({ property: 'og:site_name', content: 'Gestock' });
     this.meta.updateTag({ property: 'og:type', content: pagina.tipo ?? 'website' });
     this.meta.updateTag({ property: 'og:locale', content: 'es_CO' });
     this.meta.updateTag({ property: 'og:title', content: pagina.titulo });
@@ -52,7 +52,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:image', content: imagen });
     this.meta.updateTag({
       property: 'og:image:alt',
-      content: 'Stockora, inventario y operación en una sola plataforma',
+      content: 'Gestock, inventario y operación en una sola plataforma',
     });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: pagina.titulo });
@@ -63,7 +63,7 @@ export class SeoService {
   }
 
   setDatosEstructurados(datos: DatosEstructurados): void {
-    const id = 'stockora-datos-estructurados';
+    const id = 'gestock-datos-estructurados';
     let script = this.document.getElementById(id) as HTMLScriptElement | null;
     if (!script) {
       script = this.document.createElement('script');

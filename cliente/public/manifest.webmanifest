@@ -1,16 +1,16 @@
 {
   "id": "./",
-  "name": "Stockora - Inventario General",
-  "short_name": "Stockora",
-  "description": "Inventario, cargues, botellones, producción y membresías con datos separados por empresa.",
+  "name": "Gestock - Inventario inteligente",
+  "short_name": "Gestock",
+  "description": "Inventario general para empresas: productos, bodegas, entradas, salidas, cargues y producción con trazabilidad, alertas y un asistente de IA que explica tus datos.",
   "lang": "es-CO",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAF6F0",
-  "theme_color": "#9C4426",
+  "background_color": "#F6F8F9",
+  "theme_color": "#0F766E",
   "categories": ["business", "productivity"],
   "icons": [
     {

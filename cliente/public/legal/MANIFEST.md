@@ -1,45 +1,31 @@
 # Registro de versiones y hashes
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Fecha de cálculo: 1 de noviembre de 2026 · Algoritmo: SHA-256
+> Fecha de cálculo: 4 de diciembre de 2026 · Algoritmo: SHA-256
 
 Cualquier cambio en un documento exige: (1) nueva versión, (2) nueva fecha, (3) nuevo hash y (4) registro en este manifiesto. No se debe publicar un documento sin hash actualizado.
 
 | Documento | Versión | Fecha | SHA-256 | Estado | Rama |
 |---|---|---|---|---|---|
-| `aviso-de-privacidad.md` | 0.2-borrador | 2026-10-30 | `eeb9e847b6b30e5493a8d328d5621117eb2f8b4b720a539e2af4bd55ca062ea5` | Borrador | `feat/registro-directo` |
-| `contrato-de-encargo.md` | 0.2-borrador | 2026-10-30 | `6d65f343f4dddcd24fcd14798a45323a18dd58a8b59216d1cc862568586b3f84` | Borrador | `feat/registro-directo` |
-| `derechos-de-los-titulares.md` | 0.2-borrador | 2026-10-30 | `9122a31f572e2b1742448e56fd44c27ad8ca4b36a5e77c1b3fee42d02c8dbd31` | Borrador | `feat/registro-directo` |
-| `politica-de-cookies.md` | 0.2-borrador | 2026-10-30 | `406b0594ba44cf46efde33581dad1c5902c26d27d9736bf85b3cae116d0c963a` | Borrador | `feat/registro-directo` |
-| `politica-de-privacidad.md` | 0.2-borrador | 2026-10-30 | `e9caa7a2abff0fc92b769e51c970a7c0d633c73cf922da87202261a51e1d6c0a` | Borrador | `feat/registro-directo` |
-| `politica-de-retencion.md` | 0.2-borrador | 2026-10-30 | `b9a11d34cc55c1f188d61c6397c1202955a482952cf8dec218df671eb9b8a47e` | Borrador | `feat/registro-directo` |
-| `politica-de-tratamiento-de-datos.md` | 0.2-borrador | 2026-10-30 | `b2a9db942c5cb2727c982cd6ee63d5e8bc47622f0b934e2b062c42d1ae0dbf0d` | Borrador | `feat/registro-directo` |
-| `terminos-y-condiciones.md` | 0.2-borrador | 2026-10-30 | `8352867ad633d1bb6eaae10120fd3a7ba59c068f88d56c06c1f1c86eebc91965` | Borrador | `feat/registro-directo` |
-| `uso-aceptable.md` | 0.2-borrador | 2026-10-30 | `793971d6364e17a67d666479d0a8f9c185e951b8451bd6fa2384c5d6c23db198` | Borrador | `feat/registro-directo` |
+| `aviso-de-privacidad.md` | 1.0 | 2026-12-04 | `a113edc5eaddeca24c17b5ff195fff484f6c780a65f842ec38ff5dfe87f0df02` | Vigente | `main` |
+| `contrato-de-encargo.md` | 1.0 | 2026-12-04 | `e520a1f8515ed2056d8145cf362979793175c703dd0e279ee91412f8d39bd3e0` | Vigente | `main` |
+| `derechos-de-los-titulares.md` | 1.0 | 2026-12-04 | `c63d097a523ca61307a5c642f3f3dde1c81f38f1b48dc8ef4e3cbaec1852087e` | Vigente | `main` |
+| `politica-de-cookies.md` | 1.0 | 2026-12-04 | `21d535e769a501fa724df8d83ef5606e8a403c870437668c260475a22f01e269` | Vigente | `main` |
+| `politica-de-privacidad.md` | 1.0 | 2026-12-04 | `89678d681255a0e188ac2348e3aa1400a81a748734406e926811ef0f3717c8c8` | Vigente | `main` |
+| `politica-de-retencion.md` | 1.0 | 2026-12-04 | `d3ffbbe17b57f083f49da1425e5ff7abe0b9a19915abe4e294ae8dbbf4c8341f` | Vigente | `main` |
+| `politica-de-tratamiento-de-datos.md` | 1.0 | 2026-12-04 | `306d02aacbae4f939d14b2153ef12350bbe0fc986008ae9998dc68d2fe960628` | Vigente | `main` |
+| `terminos-y-condiciones.md` | 1.0 | 2026-12-04 | `94d593f46435d44e326d21002a70879ca1253e6aeb29d484d65d94b4de42bbed` | Vigente | `main` |
+| `uso-aceptable.md` | 1.0 | 2026-12-04 | `9fe8d23a83ee332d08b7cc7154462f6822b32932620807226c50b70975769247` | Vigente | `main` |
 
-## Pendientes de esta rama
+## Datos del prestador
 
-- Revisión por abogado con licencia en Colombia.
-- Completar la identidad legal del prestador (razón social, NIT, domicilio, correo, teléfono, matrícula y representante legal) en los nueve documentos y en `src/app/core/legal/documentos.ts`.
-- Actualizar los documentos del plan cuando exista facturación electrónica y pasarela de pagos habilitada.
+Los documentos no contienen la identidad del prestador escrita a mano: usan marcadores `{{prestador.CAMPO}}` que la aplicación reemplaza con las variables `LEGAL_*` del servidor (endpoint público `GET /api/legal/prestador`). Mientras falte un dato obligatorio, el documento lo muestra como «pendiente». Cambiar esos datos no altera el hash del documento.
 
 ## Aceptaciones electrónicas
 
-- Versión vigente: `0.2-borrador` (2026-10-30).
+- Versión vigente: `1.0` (2026-12-04).
 - Documentos exigidos al usuario: Términos y Condiciones, Política de Privacidad y Uso Aceptable.
-- Fuente de verdad de versión y hash: `backend/src/legal/documentos-legales.ts`.
-- Registro: tabla `aceptaciones_legales` con usuario, documento, versión, hash, método, IP, agente de usuario y fecha.
-- El modal de aceptación no se puede cerrar con Escape ni con clic fuera; la única salida es aceptar o cerrar sesión.
-- Al cambiar un documento se debe crear una nueva versión, actualizar su hash, desplegar el backend y volver a pedir la aceptación.
+- Fuente de verdad de versión y hash: `crud/src/legal/documentos-legales.ts`.
 
-## Verificación
+## Recomendación
 
-`npm run verificar:legal` comprueba que estos hashes coincidan con los archivos, que el catálogo del frontend y el backend registren la misma versión y que no se publique en modo `final` con datos pendientes.
-
-Para recalcular manualmente:
-
-```powershell
-Get-ChildItem frontend/public/legal/*.md |
-  Where-Object { $_.Name -notin @('MANIFEST.md','README.md') } |
-  ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
-```
+Antes de un lanzamiento comercial amplio, conviene que un abogado con licencia en Colombia revise los documentos con los datos reales del prestador.

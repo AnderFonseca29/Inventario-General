@@ -46,6 +46,18 @@ describe('RegistroComponent', () => {
     confirmar: 'Roble*2026',
   };
 
+  /** Responde el envío del código y escribe el código recibido por correo. */
+  function verificarCorreo(componente: RegistroComponent) {
+    const http = TestBed.inject(HttpTestingController);
+    const solicitud = http.expectOne((r) => r.url.endsWith('/auth/registro/codigo'));
+    expect(solicitud.request.body).toEqual({ email: 'ana@empresa.com' });
+    solicitud.flush({ ok: true, destino: 'a***a@empresa.com', expiraEn: new Date().toISOString() });
+    expect(componente.verificando()).toBe(true);
+    componente.codigo.set('482913');
+    componente.crearCuenta();
+    return http;
+  }
+
   it('se crea correctamente', () => {
     const fixture = crear();
     expect(fixture.componentInstance).toBeTruthy();
@@ -94,17 +106,17 @@ describe('RegistroComponent', () => {
     expect(form.controls.email.hasError('email')).toBe(true);
   });
 
-  it('exige minimo 8 caracteres en la contrasena', () => {
+  it('exige minimo 10 caracteres en la contrasena', () => {
     const fixture = crear();
     const { form } = fixture.componentInstance;
     form.controls.password.setValue('corta');
     expect(form.controls.password.hasError('minlength')).toBe(true);
   });
 
-  it('rechaza contrasenas comunes aunque tengan 8 caracteres', () => {
+  it('rechaza contrasenas comunes aunque sean largas', () => {
     const fixture = crear();
     const { form } = fixture.componentInstance;
-    form.controls.password.setValue('password1');
+    form.controls.password.setValue('password1234');
     expect(form.controls.password.hasError('contrasenaDebil')).toBe(true);
   });
 
@@ -151,9 +163,10 @@ describe('RegistroComponent', () => {
     });
     componente.enviar();
 
-    const http = TestBed.inject(HttpTestingController);
+    const http = verificarCorreo(componente);
     const req = http.expectOne((r) => r.url.endsWith('/auth/registro'));
     expect(req.request.method).toBe('POST');
+    expect(req.request.body.codigoVerificacion).toBe('482913');
     expect(req.request.body).toMatchObject({
       razonSocial: 'Distribuidora El Roble S.A.S.',
       correoDatos: 'privacidad@elroble.com',
@@ -203,7 +216,7 @@ describe('RegistroComponent', () => {
     });
     componente.enviar();
 
-    const http = TestBed.inject(HttpTestingController);
+    const http = verificarCorreo(componente);
     const req = http.expectOne((r) => r.url.endsWith('/auth/registro'));
     expect(req.request.body.nit).toBeUndefined();
     expect(req.request.body.sitioWeb).toBeUndefined();
@@ -220,13 +233,28 @@ describe('RegistroComponent', () => {
     componente.enviar();
 
     const http = TestBed.inject(HttpTestingController);
-    const req = http.expectOne((r) => r.url.endsWith('/auth/registro'));
+    const req = http.expectOne((r) => r.url.endsWith('/auth/registro/codigo'));
     req.flush(
       { message: 'Ese correo ya tiene una cuenta. Inicia sesión.' },
       { status: 409, statusText: 'Conflict' },
     );
 
     expect(componente.error()).toContain('Ese correo ya tiene una cuenta');
+    expect(componente.verificando()).toBe(false);
     expect(componente.enviado()).toBe(false);
+  });
+
+  it('si el código es incorrecto se queda en el paso de verificación', () => {
+    const fixture = crear();
+    const componente = fixture.componentInstance;
+    componente.form.patchValue({ ...empresaValida, ...adminValido, aceptaTerminos: true });
+    componente.enviar();
+    const http = verificarCorreo(componente);
+    http
+      .expectOne((r) => r.url.endsWith('/auth/registro'))
+      .flush({ message: 'Código incorrecto. Te quedan 4 intentos.' }, { status: 400, statusText: 'Bad Request' });
+    expect(componente.verificando()).toBe(true);
+    expect(componente.codigo()).toBe('');
+    expect(componente.error()).toContain('Te quedan 4 intentos');
   });
 });

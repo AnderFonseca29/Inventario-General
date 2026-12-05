@@ -1,15 +1,15 @@
 // =============================================================================
-// Marca pública «Otoño suave»
+// Marca Gestock
 // =============================================================================
 // Único archivo autorizado para declarar colores literales de la marca.
-// Las páginas públicas (landing, navegación, pie, login y registro) deben usar
-// exclusivamente las variables --brand-* definidas aquí.
+// Las páginas públicas y la app usan exclusivamente las variables --brand-*.
 //
-// Escala terracota (acción principal): 50 fondos muy suaves, 100–200 bordes y
-// rellenos, 300–400 detalles, 500–700 texto y botones, 800–950 texto oscuro.
-// Escala neutra cálida: 50 fondo, 100 superficies cálidas, 200 bordes,
+// Escala teal (acción principal): 50 fondos muy suaves, 100–200 bordes y
+// rellenos, 300–400 detalles decorativos, 600 botones y enlaces (5,5:1 sobre
+// blanco), 700–950 texto oscuro y superficies profundas.
+// Escala neutra fría (pizarra): 50 fondo, 100 superficies, 200 bordes,
 // 300–400 separadores, 500 bordes de control, 600 texto secundario,
-// 700–800 texto fuerte, 900 texto principal, 950 espresso.
+// 700–800 texto fuerte, 900 texto principal, 950 tinta.
 // =============================================================================
 
 // Las declaraciones @font-face viven en src/index.html para conservar rutas
@@ -18,34 +18,34 @@
 
 :root {
   // Tipografía
-  --brand-font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --brand-font-display: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --brand-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  // Terracota 50–950
-  --brand-terracotta-50: #fdf4ef;
-  --brand-terracotta-100: #fae6db;
-  --brand-terracotta-200: #f4ccb8;
-  --brand-terracotta-300: #e9a98a;
-  --brand-terracotta-400: #db7f5a;
-  --brand-terracotta-500: #c95e38;
-  --brand-terracotta-600: #9c4426;
-  --brand-terracotta-700: #7e3720;
-  --brand-terracotta-800: #662d1d;
-  --brand-terracotta-900: #54261b;
-  --brand-terracotta-950: #2e130d;
+  // Teal 50–950
+  --brand-teal-50: #effcf9;
+  --brand-teal-100: #d5f5ee;
+  --brand-teal-200: #ade9dd;
+  --brand-teal-300: #76d6c6;
+  --brand-teal-400: #2fb8a5;
+  --brand-teal-500: #14998a;
+  --brand-teal-600: #0f766e;
+  --brand-teal-700: #115e59;
+  --brand-teal-800: #134e4a;
+  --brand-teal-900: #0f3d3a;
+  --brand-teal-950: #052927;
 
-  // Neutro cálido 50–950
-  --brand-neutral-50: #faf6f0;
-  --brand-neutral-100: #f4ece1;
-  --brand-neutral-200: #e6dccf;
-  --brand-neutral-300: #d6c7b6;
-  --brand-neutral-400: #b8a794;
-  --brand-neutral-500: #8c7a68;
-  --brand-neutral-600: #6a5b4e;
-  --brand-neutral-700: #54483e;
-  --brand-neutral-800: #3d332b;
-  --brand-neutral-900: #2b2118;
-  --brand-neutral-950: #1b140f;
+  // Neutro pizarra 50–950
+  --brand-neutral-50: #f6f8f9;
+  --brand-neutral-100: #eef2f4;
+  --brand-neutral-200: #e1e7ea;
+  --brand-neutral-300: #cbd4d9;
+  --brand-neutral-400: #9aa8b0;
+  --brand-neutral-500: #6b7a84;
+  --brand-neutral-600: #4c5a63;
+  --brand-neutral-700: #374349;
+  --brand-neutral-800: #263036;
+  --brand-neutral-900: #141c22;
+  --brand-neutral-950: #0b1220;
 
   // Semánticos de superficie
   --brand-bg: var(--brand-neutral-50);
@@ -57,33 +57,33 @@
   --brand-text-muted: var(--brand-neutral-600);
 
   // Acción y acentos
-  --brand-primary: var(--brand-terracotta-600);
-  --brand-primary-dark: var(--brand-terracotta-700);
-  --brand-primary-soft: #f6e6dc;
+  --brand-primary: var(--brand-teal-600);
+  --brand-primary-dark: var(--brand-teal-700);
+  --brand-primary-soft: #e3f4f0;
   --brand-primary-contrast: #ffffff;
-  --brand-olive: #586b3a;
-  --brand-olive-soft: #ecefdf;
-  --brand-ochre: #d9a441;
+  --brand-olive: #3f6b4f;
+  --brand-olive-soft: #e4f0e8;
+  --brand-ochre: #e5a93b;
   --brand-ochre-deep: #b7791f;
-  --brand-ochre-soft: #faefd6;
+  --brand-ochre-soft: #fdf3dc;
   --brand-ochre-ink: #6b4a0b;
 
   // Superficies oscuras
-  --brand-espresso: #2a1f18;
-  --brand-burgundy: #4a2230;
-  --brand-peach: #f0b89e;
-  --brand-ochre-light: #e8b85c;
-  --brand-on-dark: #faf6f0;
+  --brand-espresso: #0b1220;
+  --brand-burgundy: #0f3d3a;
+  --brand-peach: #76d6c6;
+  --brand-ochre-light: #f2c46b;
+  --brand-on-dark: #f6f8f9;
 
   // Estado (siempre con su fondo suave)
-  --brand-success: #4d6b3a;
-  --brand-success-soft: #e7eedd;
+  --brand-success: #2f6b46;
+  --brand-success-soft: #e2f1e7;
   --brand-warn: #8a5a0a;
   --brand-warn-soft: #faefd6;
   --brand-danger: #a12f2b;
   --brand-danger-soft: #f8e2df;
-  --brand-info: #3c6e7a;
-  --brand-info-soft: #e2eef0;
+  --brand-info: #2c6a8a;
+  --brand-info-soft: #e1eef5;
 
   // Espacio, formas y elevación
   --brand-max: 1160px;
@@ -126,7 +126,7 @@
 .brand-page h3,
 .brand-page h4 {
   color: inherit;
-  font-family: var(--brand-font-serif);
+  font-family: var(--brand-font-display);
   font-weight: 600;
   letter-spacing: -0.022em;
 }
