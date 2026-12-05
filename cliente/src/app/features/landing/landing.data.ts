@@ -80,7 +80,7 @@ export const TIPOS_NEGOCIO: TipoNegocio[] = [
   {
     icono: 'factory',
     titulo: 'Plantas de producción',
-    texto: 'Fórmulas, órdenes, materias primas y mermas con costos reales.',
+    texto: 'Órdenes de producción, materias primas y recepciones con costos reales.',
   },
   {
     icono: 'truck',
@@ -134,7 +134,7 @@ export const CARACTERISTICAS: Caracteristica[] = [
     icono: 'factory',
     titulo: 'Producción conectada',
     texto:
-      'Fórmulas, órdenes de producción y consumo de materias primas con costos internos.',
+      'Órdenes de producción, recepción y consumo de materias primas con costos internos.',
   },
 ];
 
@@ -142,7 +142,7 @@ export const MODULOS: Modulo[] = [
   { icono: 'catalog', nombre: 'Catálogo', texto: 'Productos, categorías, unidades y presentaciones.' },
   { icono: 'box', nombre: 'Inventario', texto: 'Existencias por bodega, movimientos y documentos.' },
   { icono: 'truck', nombre: 'Cargues', texto: 'Salidas a vendedores y rutas desde una o varias bodegas.' },
-  { icono: 'factory', nombre: 'Producción', texto: 'Fórmulas, órdenes y consumo de materias primas.' },
+  { icono: 'factory', nombre: 'Producción', texto: 'Materias primas, recepciones y órdenes de producción.' },
   { icono: 'spark', nombre: 'Asistente IA', texto: 'Indicadores, rotación y sugerencias de reposición.' },
   { icono: 'users', nombre: 'Membresía', texto: 'Clientes, planes, vigencias y renovaciones.' },
   { icono: 'report', nombre: 'Reportes', texto: 'Indicadores operativos para revisar el negocio.' },

@@ -40,7 +40,7 @@ export const MODULOS_SISTEMA: ModuloSistemaDefinicion[] = [
   {
     clave: 'produccion',
     nombre: 'Producción',
-    descripcion: 'Materias primas, fórmulas y órdenes de producción',
+    descripcion: 'Materias primas, recepciones y órdenes de producción',
     icono: 'factory',
     orden: 4,
     ruta: '/produccion',

@@ -1,4 +1,4 @@
-import { etiquetaModulo } from '../../shared/utils/formato';
+import { MODULOS_OCULTOS, etiquetaModulo } from '../../shared/utils/formato';
 import { PanelIaInventarioComponent } from '../../shared/components/panel-ia-inventario.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -420,6 +420,7 @@ export class DashboardComponent {
     const conteo = new Map<string, number>();
     for (const p of permisos) {
       const modulo = p.split('.')[0];
+      if (MODULOS_OCULTOS.has(modulo)) continue;
       conteo.set(modulo, (conteo.get(modulo) ?? 0) + 1);
     }
     const max = Math.max(...conteo.values());

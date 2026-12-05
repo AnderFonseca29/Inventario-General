@@ -1,4 +1,4 @@
-import { etiquetaModulo } from '../../shared/utils/formato';
+import { MODULOS_OCULTOS, etiquetaModulo } from '../../shared/utils/formato';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RolesService } from '../../core/services/roles.service';
@@ -240,7 +240,7 @@ export class RolesComponent {
   constructor() {
     this.cargar();
     this.permisosService.listar().subscribe({
-      next: (permisos) => this.permisos.set(permisos),
+      next: (permisos) => this.permisos.set(permisos.filter((p) => !MODULOS_OCULTOS.has(p.modulo))),
       error: () => this.permisos.set([]),
     });
   }

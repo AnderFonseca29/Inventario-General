@@ -12,9 +12,7 @@ import {
   ReporteResumen,
 } from '../../core/models/reportes.model';
 import {
-  ETIQUETA_ESTADO_MERMA,
   ETIQUETA_ESTADO_ORDEN,
-  EstadoMerma,
   EstadoOrdenProduccion,
 } from '../../core/models/produccion.model';
 import {
@@ -137,20 +135,6 @@ import { IconComponent } from '../../shared/icons';
                 }
               </tbody>
             </table>
-          </div>
-        }
-        <div class="subtitle">Mermas por estado</div>
-        @if (produccion().mermas.length === 0) {
-          <div class="empty small"><app-icon name="warning" /><div>Sin mermas.</div></div>
-        } @else {
-          <div class="chips">
-            @for (m of produccion().mermas; track m.estado) {
-              <span class="chip">
-                {{ etiquetaMerma(m.estado) }}
-                <strong>{{ m.mermas }}</strong>
-                <span class="cell-muted">({{ numero(m.cantidad) }})</span>
-              </span>
-            }
           </div>
         }
       </div>
@@ -282,7 +266,6 @@ export class ReportesComponent {
     }
     kpis.push(
       { label: 'Órdenes en proceso', valor: r.ordenesEnProceso, icono: 'factory' },
-      { label: 'Mermas pendientes', valor: r.mermasPendientes, icono: 'warning' },
       { label: 'Docs. en borrador', valor: r.documentosBorrador, icono: 'box' },
     );
     return kpis;
@@ -385,9 +368,6 @@ export class ReportesComponent {
     }
   }
 
-  etiquetaMerma(estado: string): string {
-    return ETIQUETA_ESTADO_MERMA[estado as EstadoMerma] ?? estado;
-  }
 
   etiquetaMembresia(estado: string): string {
     return ETIQUETA_ESTADO_MEMBRESIA[estado as EstadoMembresia] ?? estado;

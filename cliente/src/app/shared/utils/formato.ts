@@ -47,3 +47,6 @@ const ETIQUETAS_PRIORIDAD: Record<string, string> = {
 export function etiquetaPrioridad(clave: string): string {
   return ETIQUETAS_PRIORIDAD[clave] ?? clave;
 }
+
+/** Módulos retirados de la interfaz: sus permisos no se muestran. */
+export const MODULOS_OCULTOS = new Set(['mermas']);
