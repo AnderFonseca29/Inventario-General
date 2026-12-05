@@ -191,6 +191,19 @@ type Fila = Record<string, unknown>;
                 </div>
               }
 
+              @if (activa() === 'productos') {
+                <div class="sku-auto">
+                  <app-icon name="tag" />
+                  @if (editando(); as fila) {
+                    <span>SKU <strong class="code-pill">{{ valor(fila, 'sku') }}</strong></span>
+                    <small>Asignado por el sistema; no se puede cambiar.</small>
+                  } @else {
+                    <span>SKU <strong>automático</strong></span>
+                    <small>Se asigna al guardar con el siguiente consecutivo (PRD-000001, PRD-000002…). Es único en tu empresa.</small>
+                  }
+                </div>
+              }
+
               <div class="form-grid">
                 @for (c of entidad().campos; track c.key) {
                   @if (c.tipo === 'checkbox') {
@@ -272,8 +285,7 @@ export class CatalogosComponent {
       singular: 'producto',
       icono: 'box',
       campos: [
-        { key: 'sku', label: 'SKU', tipo: 'text', requerido: true },
-        { key: 'nombre', label: 'Nombre', tipo: 'text', requerido: true },
+        { key: 'nombre', label: 'Nombre', tipo: 'text', requerido: true, full: true },
         { key: 'descripcion', label: 'Descripción', tipo: 'text', full: true },
         {
           key: 'categoriaId',

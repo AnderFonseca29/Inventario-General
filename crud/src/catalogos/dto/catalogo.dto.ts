@@ -104,11 +104,8 @@ export class UpdatePresentacionDto {
 
 // ------------------------------- Productos ---------------------------------
 
+// El SKU no se recibe: el sistema lo asigna (PRD-000001) y no se puede editar.
 export class CreateProductoDto {
-  @IsString()
-  @MinLength(1)
-  sku!: string;
-
   @IsString()
   @MinLength(2)
   nombre!: string;
@@ -149,11 +146,6 @@ export class CreateProductoDto {
 }
 
 export class UpdateProductoDto {
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  sku?: string;
-
   @IsOptional()
   @IsString()
   @MinLength(2)

@@ -187,7 +187,7 @@ const GUIA: { patron: RegExp; respuesta: string }[] = [
       /(que es|significa|diferencia entre).*(existencia|stock|bodega|sku|costo|documento|borrador|confirmad|anulad)/,
     respuesta: [
       '**Conceptos básicos**',
-      '- **Producto / SKU**: el artículo que vendes y su código único.',
+      '- **Producto / SKU**: el artículo que vendes y su código único; Gestock asigna el SKU automáticamente (PRD-000001, PRD-000002…).',
       '- **Bodega**: lugar físico donde guardas mercancía. Puedes tener varias.',
       '- **Existencia (stock)**: unidades de un producto en una bodega.',
       '- **Documento**: entrada, salida, ajuste o traslado. En **borrador** no mueve stock; al **confirmarlo**, sí.',

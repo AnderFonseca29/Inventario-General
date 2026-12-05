@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import {
@@ -366,22 +367,24 @@ export class CatalogosService {
     await this.validarRefsProducto(empresaId, dto);
     const creado = await this.ejecutar(
       () =>
-        this.prisma.producto.create({
-          data: {
-            empresaId,
-            sku: dto.sku,
-            nombre: dto.nombre,
-            descripcion: dto.descripcion,
-            categoriaId: dto.categoriaId,
-            unidadId: dto.unidadId,
-            presentacionId: dto.presentacionId,
-            controlaInventario: dto.controlaInventario ?? true,
-            costo: dto.costo ?? 0,
-            precioVenta: dto.precioVenta ?? 0,
-            activo: dto.activo ?? true,
-          },
-        }),
-      'Ya existe un producto con ese SKU',
+        conReintentoConsecutivo(async () =>
+          this.prisma.producto.create({
+            data: {
+              empresaId,
+              sku: await this.siguienteSku(empresaId),
+              nombre: dto.nombre,
+              descripcion: dto.descripcion,
+              categoriaId: dto.categoriaId,
+              unidadId: dto.unidadId,
+              presentacionId: dto.presentacionId,
+              controlaInventario: dto.controlaInventario ?? true,
+              costo: dto.costo ?? 0,
+              precioVenta: dto.precioVenta ?? 0,
+              activo: dto.activo ?? true,
+            },
+          }),
+        ),
+      'No se pudo asignar un SKU único; intenta de nuevo',
     );
     await this.auditar(
       empresaId,
@@ -393,6 +396,20 @@ export class CatalogosService {
       ip,
     );
     return creado;
+  }
+
+  /**
+   * SKU serial por empresa: PRD-000001, PRD-000002… Cuenta solo los SKU con
+   * ese prefijo (los productos antiguos conservan el suyo) y salta cualquier
+   * número ya usado. La restricción única (empresaId, sku) y el reintento de
+   * conReintentoConsecutivo cubren dos creaciones simultáneas.
+   */
+  private siguienteSku(empresaId: string): Promise<string> {
+    return generarConsecutivo(
+      'PRD',
+      () => this.prisma.producto.count({ where: { empresaId, sku: { startsWith: 'PRD-' } } }),
+      async (sku) => (await this.prisma.producto.count({ where: { empresaId, sku } })) > 0,
+    );
   }
 
   async actualizarProducto(
