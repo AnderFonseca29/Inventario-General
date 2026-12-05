@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CorreoModule } from './correo/correo.module';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -31,7 +32,6 @@ import { RealtimeModule } from './realtime/realtime.module';
 import { NotificacionesModule } from './notificaciones/notificaciones.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { IaModule } from './ia/ia.module';
-import { IotModule } from './iot/iot.module';
 import { MantenimientoModule } from './mantenimiento/mantenimiento.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { CsrfGuard } from './common/guards/csrf.guard';
@@ -43,6 +43,7 @@ import { TenantGuard } from './common/guards/tenant.guard';
 
 @Module({
   imports: [
+    CorreoModule,
     CommonModule,
     CacheModule,
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
@@ -71,7 +72,6 @@ import { TenantGuard } from './common/guards/tenant.guard';
     TelegramModule,
     NotificacionesModule,
     IaModule,
-    IotModule,
     MantenimientoModule,
   ],
   controllers: [AppController],

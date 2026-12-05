@@ -45,13 +45,15 @@ export interface AppEnv {
   TELEGRAM_GROUP_CHAT_ID?: string;
   TELEGRAM_GROUP_CATEGORIAS: string;
 
-  MQTT_ENABLED: string;
-  MQTT_URL: string;
-  MQTT_USERNAME?: string;
-  MQTT_PASSWORD?: string;
-  MQTT_TOPIC_PREFIX: string;
-  MQTT_CLIENT_ID: string;
-  IOT_EMPRESA_ID?: string;
+  // Correo (Gmail con contrasena de aplicacion) y verificacion en dos pasos.
+  GMAIL_USER?: string;
+  GMAIL_APP_PASSWORD?: string;
+  MAIL_FROM_NAME: string;
+  TWO_FACTOR_ENABLED: string;
+  CODIGOS_SECRET?: string;
+
+  // Datos del prestador del servicio para los documentos legales (LEGAL_*).
+  LEGAL: Record<string, string>;
 }
 
 export function validateEnv(config: Record<string, unknown>): AppEnv {
@@ -124,18 +126,23 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
     TELEGRAM_WEBHOOK_SECRET: config.TELEGRAM_WEBHOOK_SECRET as string | undefined,
     TELEGRAM_WEBHOOK_URL: config.TELEGRAM_WEBHOOK_URL as string | undefined,
     TELEGRAM_GROUP_CHAT_ID: config.TELEGRAM_GROUP_CHAT_ID as string | undefined,
-    TELEGRAM_GROUP_CATEGORIAS:
-      (config.TELEGRAM_GROUP_CATEGORIAS as string) ?? 'IOT,SISTEMA,SEGURIDAD',
+    TELEGRAM_GROUP_CATEGORIAS: (config.TELEGRAM_GROUP_CATEGORIAS as string) ?? 'SISTEMA,SEGURIDAD',
 
-    // Recepcion inteligente IoT via MQTT.
-    MQTT_ENABLED: (config.MQTT_ENABLED as string) ?? 'false',
-    MQTT_URL: (config.MQTT_URL as string) ?? 'mqtts://localhost:8883',
-    MQTT_USERNAME: config.MQTT_USERNAME as string | undefined,
-    MQTT_PASSWORD: config.MQTT_PASSWORD as string | undefined,
-    MQTT_TOPIC_PREFIX: (config.MQTT_TOPIC_PREFIX as string) ?? 'gestock/recepcion',
-    MQTT_CLIENT_ID: (config.MQTT_CLIENT_ID as string) ?? 'gestock-backend',
-    // Empresa que recibe los mensajes MQTT cuando el dispositivo aun no esta
-    // registrado. En produccion se recomienda registrar el dispositivo.
-    IOT_EMPRESA_ID: config.IOT_EMPRESA_ID as string | undefined,
+    // Correo: sin credenciales, en desarrollo los correos salen por consola y
+    // en produccion los flujos que dependen del correo responden 503.
+    GMAIL_USER: config.GMAIL_USER as string | undefined,
+    GMAIL_APP_PASSWORD: config.GMAIL_APP_PASSWORD as string | undefined,
+    MAIL_FROM_NAME: (config.MAIL_FROM_NAME as string) ?? 'Gestock',
+    TWO_FACTOR_ENABLED: (config.TWO_FACTOR_ENABLED as string) ?? 'true',
+    CODIGOS_SECRET: config.CODIGOS_SECRET as string | undefined,
+
+    LEGAL: Object.fromEntries(
+      Object.entries(config)
+        .filter(
+          ([clave, valor]) =>
+            clave.startsWith('LEGAL_') && typeof valor === 'string' && valor.trim(),
+        )
+        .map(([clave, valor]) => [clave, (valor as string).trim()]),
+    ),
   };
 }

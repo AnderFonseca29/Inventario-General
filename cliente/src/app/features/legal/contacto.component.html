@@ -24,12 +24,10 @@
     <section class="ct-card" aria-labelledby="ct-privacidad">
       <h2 id="ct-privacidad">Privacidad y datos personales</h2>
       <p>Para asuntos de tratamiento de datos que no requieran radicado:</p>
-      @if (esPendiente(identidad.correoPrivacidad)) {
-        <p class="ct-pendiente">{{ identidad.correoPrivacidad }}</p>
+      @if (dato('CORREO_PRIVACIDAD'); as correo) {
+        <p><a [href]="'mailto:' + correo">{{ correo }}</a></p>
       } @else {
-        <p>
-          <a [href]="'mailto:' + identidad.correoPrivacidad">{{ identidad.correoPrivacidad }}</a>
-        </p>
+        <p class="ct-pendiente">{{ pendiente('CORREO_PRIVACIDAD') }}</p>
       }
       <p class="ct-nota">
         Lee la
@@ -44,12 +42,10 @@
         Reporta vulnerabilidades, accesos sospechosos o incidentes que afecten la confidencialidad
         de tu información.
       </p>
-      @if (esPendiente(identidad.correoSeguridad)) {
-        <p class="ct-pendiente">{{ identidad.correoSeguridad }}</p>
+      @if (dato('CORREO_SEGURIDAD'); as correo) {
+        <p><a [href]="'mailto:' + correo">{{ correo }}</a></p>
       } @else {
-        <p>
-          <a [href]="'mailto:' + identidad.correoSeguridad">{{ identidad.correoSeguridad }}</a>
-        </p>
+        <p class="ct-pendiente">{{ pendiente('CORREO_SEGURIDAD') }}</p>
       }
       <p class="ct-nota">
         Incluye fecha, módulo afectado y pasos para reproducir el problema. No envíes contraseñas ni
@@ -63,20 +59,14 @@
         Dudas sobre tu cuenta, la prueba gratuita de 7 días, el plan contratado o el pago de la
         membresía.
       </p>
-      @if (esPendiente(identidad.correoContacto)) {
-        <p class="ct-pendiente">{{ identidad.correoContacto }}</p>
+      @if (dato('CORREO_SOPORTE'); as correo) {
+        <p><a [href]="'mailto:' + correo">{{ correo }}</a></p>
       } @else {
-        <p>
-          <a [href]="'mailto:' + identidad.correoContacto">{{ identidad.correoContacto }}</a>
-        </p>
+        <p class="ct-pendiente">{{ pendiente('CORREO_SOPORTE') }}</p>
       }
       <p class="ct-nota">
         Horario de atención:
-        @if (esPendiente(identidad.horario)) {
-          <span class="ct-pendiente">{{ identidad.horario }}</span>
-        } @else {
-          {{ identidad.horario }}
-        }
+        {{ dato('HORARIO') ?? pendiente('HORARIO') }}
       </p>
     </section>
   </div>
@@ -84,53 +74,41 @@
   <section class="ct-identidad" aria-labelledby="ct-titulo-identidad">
     <h2 id="ct-titulo-identidad">Quién responde</h2>
 
-    @if (borrador) {
+    @if (borrador()) {
       <p class="ct-aviso" role="note">
-        Los datos de identificación del prestador están pendientes de completar. Se muestran como
-        marcadores para no publicar información inventada.
+        Algunos datos de identificación del prestador aún no están publicados y se muestran como
+        «pendiente».
       </p>
     }
 
     <dl class="ct-datos">
       <div>
         <dt>Razón social</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.razonSocial)">
-          {{ identidad.razonSocial }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('RAZON_SOCIAL')">{{ dato('RAZON_SOCIAL') ?? pendiente('RAZON_SOCIAL') }}</dd>
       </div>
       <div>
         <dt>NIT</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.nit)">{{ identidad.nit }}</dd>
+        <dd [class.ct-pendiente]="!dato('NIT')">{{ dato('NIT') ?? pendiente('NIT') }}</dd>
       </div>
       <div>
         <dt>Domicilio</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.domicilio)">
-          {{ identidad.domicilio }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('DOMICILIO')">{{ dato('DOMICILIO') ?? pendiente('DOMICILIO') }}</dd>
       </div>
       <div>
         <dt>Matrícula mercantil</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.matricula)">
-          {{ identidad.matricula }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('MATRICULA')">{{ dato('MATRICULA') ?? pendiente('MATRICULA') }}</dd>
       </div>
       <div>
         <dt>Representante legal</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.representante)">
-          {{ identidad.representante }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('REPRESENTANTE')">{{ dato('REPRESENTANTE') ?? pendiente('REPRESENTANTE') }}</dd>
       </div>
       <div>
         <dt>Teléfono</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.telefono)">
-          {{ identidad.telefono }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('TELEFONO')">{{ dato('TELEFONO') ?? pendiente('TELEFONO') }}</dd>
       </div>
       <div>
         <dt>Sitio web</dt>
-        <dd [class.ct-pendiente]="esPendiente(identidad.sitioWeb)">
-          {{ identidad.sitioWeb }}
-        </dd>
+        <dd [class.ct-pendiente]="!dato('DOMINIO')">{{ dato('DOMINIO') ?? pendiente('DOMINIO') }}</dd>
       </div>
     </dl>
   </section>

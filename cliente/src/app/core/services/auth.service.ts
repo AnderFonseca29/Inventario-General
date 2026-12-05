@@ -13,8 +13,11 @@ import {
 import { environment } from '../../../environments/environment';
 import {
   AuthenticatedUser,
+  CodigoEnviado,
+  DesafioSegundoFactor,
   LoginRequest,
   RegistroRequest,
+  ResultadoLogin,
   SesionResponse,
 } from '../models/auth.model';
 
@@ -28,12 +31,10 @@ const LEGACY_REFRESH_KEY = 'inv_refresh_token';
 // debe ver su propio resumen y no los modulos de gestión de la empresa.
 const PERMISOS_TERRENO = [
   'cargues.ver.propios',
-  'botellones.registrar',
-  'botellones.ver.propios',
 ];
 
 // Permisos de gestión/vision de empresa: si el usuario tiene alguno, no es un
-// usuario operativo aunque también registre cargues o botellones.
+// usuario operativo aunque también tenga cargues asignados.
 const PERMISOS_EMPRESA = [
   'usuarios.ver',
   'roles.ver',
@@ -127,13 +128,56 @@ export class AuthService {
     return codigos.some((c) => permisos.includes(c));
   }
 
-  login(req: LoginRequest): Observable<AuthenticatedUser> {
-    return this.http.post<SesionResponse>(`${this.base}/login`, req).pipe(
-      switchMap((resp) => {
-        this.guardarUsuario(resp.user);
-        return this.verificarCookieDeSesion();
-      }),
-    );
+/**
+   * Paso 1 del acceso. Con la verificación en dos pasos activa, el servidor no
+   * abre la sesión: devuelve un desafío y envía un código al correo.
+   */
+  login(req: LoginRequest): Observable<ResultadoLogin> {
+    return this.http
+      .post<SesionResponse | DesafioSegundoFactor>(`${this.base}/login`, req)
+      .pipe(
+        switchMap((resp) => {
+          if ('requiereSegundoFactor' in resp && resp.requiereSegundoFactor) {
+            return of<ResultadoLogin>({ tipo: 'segundo-factor', desafio: resp });
+          }
+          return this.abrirSesion(resp as SesionResponse).pipe(
+            map((user): ResultadoLogin => ({ tipo: 'sesion', user })),
+          );
+        }),
+      );
+  }
+
+  /** Paso 2 del acceso: canjea el código y abre la sesión. */
+  verificarSegundoFactor(desafioId: string, codigo: string): Observable<AuthenticatedUser> {
+    return this.http
+      .post<SesionResponse>(`${this.base}/login/verificar`, { desafioId, codigo })
+      .pipe(switchMap((resp) => this.abrirSesion(resp)));
+  }
+
+  reenviarSegundoFactor(desafioId: string): Observable<DesafioSegundoFactor> {
+    return this.http.post<DesafioSegundoFactor>(`${this.base}/login/reenviar`, { desafioId });
+  }
+
+  /** Envía al correo el código que confirma que es real antes de registrarse. */
+  solicitarCodigoRegistro(email: string): Observable<CodigoEnviado> {
+    return this.http.post<CodigoEnviado>(`${this.base}/registro/codigo`, { email });
+  }
+
+  solicitarRecuperacion(email: string): Observable<{ ok: true; mensaje: string }> {
+    return this.http.post<{ ok: true; mensaje: string }>(`${this.base}/recuperar`, { email });
+  }
+
+  confirmarRecuperacion(email: string, codigo: string, password: string): Observable<{ ok: true }> {
+    return this.http.post<{ ok: true }>(`${this.base}/recuperar/confirmar`, {
+      email,
+      codigo,
+      password,
+    });
+  }
+
+  private abrirSesion(resp: SesionResponse): Observable<AuthenticatedUser> {
+    this.guardarUsuario(resp.user);
+    return this.verificarCookieDeSesion();
   }
 
   /**
@@ -142,12 +186,9 @@ export class AuthService {
    * iniciada sin un segundo paso.
    */
   registro(req: RegistroRequest): Observable<AuthenticatedUser> {
-    return this.http.post<SesionResponse>(`${this.base}/registro`, req).pipe(
-      switchMap((resp) => {
-        this.guardarUsuario(resp.user);
-        return this.verificarCookieDeSesion();
-      }),
-    );
+    return this.http
+      .post<SesionResponse>(`${this.base}/registro`, req)
+      .pipe(switchMap((resp) => this.abrirSesion(resp)));
   }
 
   /**

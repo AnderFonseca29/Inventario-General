@@ -5,7 +5,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(42, 31, 24, 0.58);
+  background: rgba(11, 18, 32, 0.58);
   backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-start;
@@ -113,6 +113,7 @@
     max-height: 100vh;
     max-height: 100dvh;
     border-radius: 0;
+    animation: hojaSube 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .modal-body {
@@ -131,5 +132,12 @@
 
   .modal-footer .btn {
     flex: 1;
+  }
+}
+
+@keyframes hojaSube {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
   }
 }

@@ -29,10 +29,6 @@ export class CrearIncidenciaDto {
   @IsOptional()
   @IsEnum(PrioridadNotificacion)
   prioridad?: PrioridadNotificacion;
-
-  @IsOptional()
-  @IsUUID()
-  dispositivoId?: string;
 }
 
 export class ActualizarIncidenciaDto {

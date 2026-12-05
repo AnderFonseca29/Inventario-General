@@ -43,7 +43,6 @@ export interface Producto {
   categoriaId: string | null;
   unidadId: string | null;
   presentacionId: string | null;
-  esBotellon: boolean;
   controlaInventario: boolean;
   costo: string;
   precioVenta: string;
@@ -114,7 +113,6 @@ export interface ProductoRequest {
   categoriaId?: string | null;
   unidadId?: string | null;
   presentacionId?: string | null;
-  esBotellon?: boolean;
   controlaInventario?: boolean;
   costo?: number;
   precioVenta?: number;

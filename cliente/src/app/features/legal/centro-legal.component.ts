@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PrestadorLegalService } from '../../core/legal/prestador.service';
 import {
   DOCUMENTOS_LEGALES,
   FECHA_LEGAL_TEXTO,
@@ -10,7 +11,6 @@ import {
 import { SeoService } from '../../core/services/seo.service';
 import { SiteFooterComponent } from '../landing/sections/site-footer.component';
 import { EncabezadoPublicoComponent } from './encabezado-publico.component';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-centro-legal',
@@ -26,13 +26,15 @@ export class CentroLegalComponent {
   readonly documentosPorGrupo = documentosPorGrupo;
   readonly version = VERSION_LEGAL;
   readonly fecha = FECHA_LEGAL_TEXTO;
-  readonly borrador = environment.legalMode === 'draft';
+  private readonly prestador = inject(PrestadorLegalService);
+  readonly borrador = () => !this.prestador.completo();
 
   constructor() {
+    this.prestador.cargar().subscribe();
     this.seo.setPagina({
-      titulo: 'Centro legal | Stockora',
+      titulo: 'Centro legal | Gestock',
       descripcion:
-        'Términos, privacidad, tratamiento de datos, cookies y derechos de los titulares de Stockora.',
+        'Términos, privacidad, tratamiento de datos, cookies y derechos de los titulares de Gestock.',
       ruta: '/legal',
     });
   }

@@ -9,7 +9,7 @@
  *
  *   $env:VERCEL_TOKEN='...'; node scripts/vercel-configurar.mjs
  *
- * Opcionales: VERCEL_TEAM_SLUG (por defecto `stockora`),
+ * Opcionales: VERCEL_TEAM_SLUG (por defecto `gestock`),
  * VERCEL_PROJECT_NAME (por defecto `inventario-general`) y `--dry-run`.
  *
  * Nunca imprime valores de secretos: solo nombres y el resultado de cada paso.
@@ -27,7 +27,7 @@ if (!token) {
   process.exit(1);
 }
 
-const equipoBuscado = process.env.VERCEL_TEAM_SLUG ?? 'stockora';
+const equipoBuscado = process.env.VERCEL_TEAM_SLUG ?? 'gestock';
 const proyectoBuscado = process.env.VERCEL_PROJECT_NAME ?? 'inventario-general';
 
 /** Lee `crud/.env` sin dependencias ni volcado de valores. */

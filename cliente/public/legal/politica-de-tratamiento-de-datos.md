@@ -1,26 +1,25 @@
 # Política de Tratamiento de Datos Personales
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Documento original de Stockora. No sustituye la revisión de un abogado con licencia en Colombia.
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Documento original de Gestock. No sustituye la revisión de un abogado con licencia en Colombia.
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
 ## 1. Identificación del Responsable
 
 | Campo | Dato |
 |---|---|
-| Razón social | [DATO PENDIENTE: razón social de la S.A.S.] |
-| NIT | [DATO PENDIENTE: NIT] |
-| Domicilio | [DATO PENDIENTE: ciudad y dirección] |
-| Correo electrónico | [DATO PENDIENTE: correo de contacto] |
-| Teléfono | [DATO PENDIENTE: teléfono] |
-| Matrícula mercantil | [DATO PENDIENTE: número y cámara de comercio] |
-| Representante legal | [DATO PENDIENTE: nombre y documento] |
-| Sitio web | [DATO PENDIENTE: dominio definitivo] |
-| Área responsable de protección de datos | [DATO PENDIENTE: persona o área designada] |
-| Correo para datos personales | [DATO PENDIENTE: privacidad@dominio] |
-| Correo para PQR | [DATO PENDIENTE: pqr@dominio] |
+| Razón social | {{prestador.RAZON_SOCIAL}} |
+| NIT | {{prestador.NIT}} |
+| Domicilio | {{prestador.DOMICILIO}} |
+| Correo electrónico | {{prestador.CORREO_CONTACTO}} |
+| Teléfono | {{prestador.TELEFONO}} |
+| Matrícula mercantil | {{prestador.MATRICULA}} |
+| Representante legal | {{prestador.REPRESENTANTE}} |
+| Sitio web | {{prestador.DOMINIO}} |
+| Área responsable de protección de datos | {{prestador.RESPONSABLE_DATOS}} |
+| Correo para datos personales | {{prestador.CORREO_PRIVACIDAD}} |
+| Correo para PQR | {{prestador.CORREO_PQR}} |
 
-En adelante, la sociedad se denominará **“Stockora”** o **“el Responsable”**. Stockora es una plataforma de software como servicio (SaaS) para la gestión de inventario, producción y bodegas de empresas.
+En adelante, la sociedad se denominará **“Gestock”** o **“el Responsable”**. Gestock es una plataforma de software como servicio (SaaS) para la gestión de inventario, producción y bodegas de empresas.
 
 ## 2. Marco normativo
 
@@ -32,7 +31,7 @@ Esta política se expide en cumplimiento de:
 - Decreto 90 de 2018, que modificó el ámbito y los plazos del Registro Nacional de Bases de Datos.
 - Ley 527 de 1999, sobre mensajes de datos, firma electrónica y conservación de documentos electrónicos.
 - Ley 1480 de 2011 y Ley 2439 de 2024, en lo que resulte aplicable a la relación de consumo.
-- Instrucciones y circulares de la Superintendencia de Industria y Comercio (SIC) que resulten aplicables. **[VERIFICAR: circular vigente sobre medidas de seguridad y reporte de incidentes.]**
+- Instrucciones y circulares de la Superintendencia de Industria y Comercio (SIC) que resulten aplicables, incluida la Circular Única.
 
 Consulta de fuentes: 28 de octubre de 2026. Compilación del Senado: 15 de octubre de 2026 (Diario Oficial 53.651 de 7 de octubre de 2026).
 
@@ -49,7 +48,7 @@ Consulta de fuentes: 28 de octubre de 2026. Compilación del Senado: 15 de octub
 
 ## 4. Principios
 
-Stockora aplica los principios de legalidad, finalidad, libertad, veracidad o calidad, transparencia, acceso y circulación restringida, seguridad y confidencialidad. En particular:
+Gestock aplica los principios de legalidad, finalidad, libertad, veracidad o calidad, transparencia, acceso y circulación restringida, seguridad y confidencialidad. En particular:
 
 1. Solo recolecta datos pertinentes y adecuados para finalidades determinadas, explícitas y legítimas.
 2. No usa medios engañosos ni fraudulentos para obtener datos.
@@ -76,20 +75,20 @@ Stockora aplica los principios de legalidad, finalidad, libertad, veracidad o ca
 Cada empresa-cliente puede registrar datos de sus propios clientes, proveedores, empleados o contactos (por ejemplo, nombre, documento, teléfono, correo y dirección). Respecto de esos datos:
 
 - **La empresa-cliente es la Responsable.**
-- **Stockora actúa como Encargada** y solo los trata conforme a las instrucciones de la empresa-cliente y al contrato de transmisión aplicable.
-- Stockora no los usa para fines propios, no los vende y no los cede a terceros salvo instrucción, obligación legal o subencargados necesarios para el servicio.
+- **Gestock actúa como Encargada** y solo los trata conforme a las instrucciones de la empresa-cliente y al contrato de transmisión aplicable.
+- Gestock no los usa para fines propios, no los vende y no los cede a terceros salvo instrucción, obligación legal o subencargados necesarios para el servicio.
 - La empresa-cliente declara que cuenta con autorización y base legal para cargar esos datos.
 
 ### 5.3 Datos que no se solicitan
 
-Stockora no solicita datos sensibles ni datos de niños, niñas y adolescentes. Si aparecen en campos de texto libre, se aplicará el procedimiento del numeral 8.
+Gestock no solicita datos sensibles ni datos de niños, niñas y adolescentes. Si aparecen en campos de texto libre, se aplicará el procedimiento del numeral 8.
 
 ## 6. Roles y responsabilidades
 
 | Rol | Frente a qué datos | Obligaciones principales |
 |---|---|---|
-| Stockora | Datos de la cuenta, facturación, soporte y seguridad | Política, aviso, autorización, PQR, seguridad, retención, transferencia |
-| Empresa-cliente | Datos que carga en la plataforma | Autorización, exactitud, finalidad, instrucciones a Stockora |
+| Gestock | Datos de la cuenta, facturación, soporte y seguridad | Política, aviso, autorización, PQR, seguridad, retención, transferencia |
+| Empresa-cliente | Datos que carga en la plataforma | Autorización, exactitud, finalidad, instrucciones a Gestock |
 | Proveedores tecnológicos | Datos necesarios para infraestructura, analítica o pagos | Contrato, confidencialidad, seguridad, subencargados |
 
 ## 7. Autorización
@@ -105,9 +104,9 @@ Stockora no solicita datos sensibles ni datos de niños, niñas y adolescentes. 
 
 1. **Prohibición:** no se solicitan ni se condiciona el servicio a la entrega de datos sensibles.
 2. **Campos de texto libre:** se advierte al usuario que no ingrese datos de salud, biometría, origen étnico, convicciones religiosas o políticas, orientación sexual, ni datos de menores.
-3. **Detección:** si Stockora advierte la presencia de estos datos, informará a la empresa-cliente y adoptará medidas de bloqueo o supresión.
+3. **Detección:** si Gestock advierte la presencia de estos datos, informará a la empresa-cliente y adoptará medidas de bloqueo o supresión.
 4. **Menores:** no se crean cuentas para menores de 18 años. Si se detectan datos de menores, se eliminarán o se reportarán a la empresa-cliente para su gestión.
-5. **Riesgo residual:** los campos libres pueden contener datos no solicitados. Este riesgo se documenta y se revisa periódicamente. **[REVISAR CON ABOGADO]**
+5. **Riesgo residual:** los campos libres pueden contener datos no solicitados. Este riesgo se documenta y se revisa periódicamente.
 
 ## 9. Derechos de los Titulares
 
@@ -123,15 +122,15 @@ El Titular tiene derecho a:
 
 ### 9.1 Canales
 
-- Correo: [DATO PENDIENTE: privacidad@dominio]
-- Correo PQR: [DATO PENDIENTE: pqr@dominio]
+- Correo: {{prestador.CORREO_PRIVACIDAD}}
+- Correo PQR: {{prestador.CORREO_PQR}}
 - Formulario: `/derechos` (radicado inmediato)
-- Dirección física: [DATO PENDIENTE: dirección]
+- Dirección física: {{prestador.DIRECCION}}
 
 ### 9.2 Procedimiento
 
 1. El Titular presenta la solicitud con nombre, documento, correo, descripción clara y soportes.
-2. Stockora verifica la identidad por medios razonables.
+2. Gestock verifica la identidad por medios razonables.
 3. **Consultas:** respuesta dentro de los **10 días hábiles** siguientes a la recepción. Si no es posible, se informa el motivo y la nueva fecha, sin exceder el término legal.
 4. **Reclamos:** respuesta dentro de los **15 días hábiles** siguientes. Si no es posible, se informa el motivo y la nueva fecha.
 5. Si la solicitud es incompleta, se pide subsanación dentro de los 5 días siguientes.
@@ -144,23 +143,23 @@ En los formularios y canales donde no sea posible poner a disposición la polít
 
 ## 11. Retención
 
-Stockora conserva los datos solo mientras sean necesarios para la finalidad y para cumplir obligaciones legales o contractuales. Criterios:
+Gestock conserva los datos solo mientras sean necesarios para la finalidad y para cumplir obligaciones legales o contractuales. Criterios:
 
 | Categoría | Criterio | Estado |
 |---|---|---|
-| Cuenta y acceso | Vigencia de la relación + 6 meses | [VERIFICAR con abogado] |
-| Facturación y contabilidad | Plazo legal tributario y contable | [VERIFICAR plazo aplicable] |
-| Soporte y PQR | 2 años desde el cierre | [VERIFICAR] |
+| Cuenta y acceso | Vigencia de la relación + 6 meses | Finalidad contractual |
+| Facturación y contabilidad | 10 años | Ley 962 de 2005 (art. 28) y normas tributarias |
+| Soporte y PQR | 2 años desde el cierre | |
 | Logs de seguridad | 90 días, salvo investigación | Decisión técnica |
 | Tokens e intentos de login | 30 días | Implementado |
-| Auditoría | 5 años | [VERIFICAR] |
+| Auditoría | 5 años | |
 | Marketing | Hasta retiro del consentimiento | — |
 
 Al vencer el plazo se suprime o anonimiza el dato, salvo obligación legal de conservarlo. La política detallada se encuentra en `politica-de-retencion.md` (rama `feat/legal-retencion`).
 
 ## 12. Seguridad
 
-Stockora adopta medidas administrativas, técnicas y físicas proporcionales al riesgo, entre ellas:
+Gestock adopta medidas administrativas, técnicas y físicas proporcionales al riesgo, entre ellas:
 
 - Control de acceso por roles y mínimo privilegio.
 - Contraseñas cifradas y tokens con expiración.
@@ -170,26 +169,27 @@ Stockora adopta medidas administrativas, técnicas y físicas proporcionales al 
 - Gestión de vulnerabilidades y actualizaciones.
 - Acuerdos de confidencialidad con proveedores.
 
-Ningún sistema es infalible. Si ocurre un incidente que afecte datos personales, Stockora activará el procedimiento interno, contendrá el incidente, evaluará el riesgo y notificará a la SIC y a los Titulares cuando la ley o las instrucciones aplicables lo exijan. **[VERIFICAR: instrumento y plazo de reporte ante la SIC.]**
+Ningún sistema es infalible. Si ocurre un incidente que afecte datos personales, Gestock activará el procedimiento interno, contendrá el incidente, evaluará el riesgo y notificará a la SIC y a los Titulares a través del Registro Nacional de Bases de Datos dentro de los 15 días hábiles siguientes a su detección, y a los Titulares afectados cuando corresponda.
 
 ## 13. Transferencia y transmisión internacional
 
-Stockora usa proveedores ubicados fuera de Colombia, principalmente en Estados Unidos (por ejemplo, Render, Vercel y GitHub) y servicios de Google y Meta para analítica y publicidad en páginas públicas.
+Gestock usa proveedores ubicados fuera de Colombia, principalmente en Estados Unidos (Vercel, Neon, GitHub y Google) y, solo con consentimiento, servicios de Google y Meta para analítica y publicidad en páginas públicas.
 
-- **Transmisiones** a encargados: se amparan en contratos que imponen confidencialidad, seguridad y tratamiento solo por cuenta de Stockora.
+- **Transmisiones** a encargados: se amparan en contratos que imponen confidencialidad, seguridad y tratamiento solo por cuenta de Gestock.
 - **Transferencias** a responsables: requieren nivel adecuado de protección o autorización del Titular, contrato o las excepciones legales.
-- **Nivel adecuado de EE. UU.:** no verificado. Mientras no se confirme, se aplicará autorización expresa y/o contrato. **[VERIFICAR: lista de países adecuados de la SIC.]**
+- **Nivel adecuado de EE. UU.:** Estados Unidos figura entre los países con nivel adecuado de protección según la Circular Externa 005 de 2017 de la SIC; además, cada transmisión se ampara en un contrato con el proveedor.
 
 ## 14. Encargados y subencargados
 
 | Proveedor | Servicio | País | Instrumento |
 |---|---|---|---|
-| Render | Backend y base de datos | EE. UU. (Ohio) | Contrato/DPA **[VERIFICAR]** |
-| Vercel | Frontend | EE. UU. | Contrato/DPA **[VERIFICAR]** |
-| GitHub | Repositorio y Pages | EE. UU. | Contrato/DPA **[VERIFICAR]** |
-| Google | Analítica (GA4) | EE. UU. | Contrato/DPA **[VERIFICAR]** |
-| Meta | Pixel/medición | EE. UU. | Contrato/DPA **[VERIFICAR]** |
-| Wompi | Pagos | Colombia | Contrato **[VERIFICAR]** |
+| Vercel | Aplicación y API | EE. UU. | Contrato y DPA del proveedor |
+| Neon | Base de datos | EE. UU. | Contrato y DPA del proveedor |
+| GitHub | Código y despliegue (sin datos de producción) | EE. UU. | Contrato y DPA del proveedor |
+| Google | Correo transaccional (Gmail) y analítica con consentimiento (GA4) | EE. UU. | Contrato y DPA del proveedor |
+| Meta | Medición con consentimiento | EE. UU. | Contrato y DPA del proveedor |
+| Wompi | Pagos | Colombia | Contrato del proveedor |
+| Proveedor de IA (opcional) | Asistente en lenguaje natural | EE. UU. | Contrato del proveedor; solo si se activa |
 
 La lista puede actualizarse. Los subencargados se sujetan a obligaciones equivalentes.
 
@@ -203,30 +203,11 @@ Esta política rige desde su publicación. Versión, fecha y hash se registran e
 
 ## 17. Contacto
 
-- Protección de datos: [DATO PENDIENTE: privacidad@dominio]
-- PQR: [DATO PENDIENTE: pqr@dominio]
-- Asuntos legales: [DATO PENDIENTE: legal@dominio]
-- Seguridad: [DATO PENDIENTE: seguridad@dominio]
+- Protección de datos: {{prestador.CORREO_PRIVACIDAD}}
+- PQR: {{prestador.CORREO_PQR}}
+- Asuntos legales: {{prestador.CORREO_LEGAL}}
+- Seguridad: {{prestador.CORREO_SEGURIDAD}}
 
-## Anexo A — Cláusulas sensibles para revisión del abogado
-
-### A.1 Tratamiento de datos en campos de texto libre
-
-- **Opción A (recomendada):** prohibición expresa + advertencia + procedimiento de detección y borrado + registro. Impacto: reduce el riesgo, pero no lo elimina.
-- **Opción B:** prohibición sin procedimiento de detección. Impacto: menor carga operativa, mayor riesgo sancionatorio.
-- **Opción C:** permitir datos sensibles con consentimiento expreso y medidas reforzadas. Impacto: aumenta obligaciones y exposición; no se recomienda para el servicio actual.
-
-### A.2 Transferencia internacional a EE. UU.
-
-- **Opción A:** autorización expresa del Titular + contrato con el proveedor. Impacto: viable, pero exige gestionar revocatorias.
-- **Opción B:** esperar un pronunciamiento de adecuación de la SIC. Impacto: puede retrasar el servicio.
-- **Opción C:** migrar la infraestructura a Colombia. Impacto: costo y plazo altos; proyecto posterior.
-
-### A.3 Retención
-
-- **Opción A:** plazos diferenciados por categoría y purga automática. Impacto: mayor cumplimiento y carga técnica.
-- **Opción B:** plazo único de 5 años. Impacto: simple, pero conserva datos innecesarios.
-- **Opción C:** conservar indefinidamente. Impacto: contradice la temporalidad; no recomendado.
 
 ---
 

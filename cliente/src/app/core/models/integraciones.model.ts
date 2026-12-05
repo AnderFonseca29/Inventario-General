@@ -1,11 +1,9 @@
 // =============================================================================
-// Modelos de las integraciones inteligentes de GESTOCK
+// Modelos de las integraciones inteligentes de Gestock
 // =============================================================================
 
 export type CategoriaNotificacion =
   | 'INVENTARIO'
-  | 'RECEPCION'
-  | 'IOT'
   | 'MANTENIMIENTO'
   | 'SEGURIDAD'
   | 'AUDITORIA'
@@ -37,6 +35,7 @@ export interface ContadorNotificaciones {
 
 export interface PreferenciasNotificacion {
   telegramActivo: boolean;
+  correoActivo: boolean;
   categorias: CategoriaNotificacion[];
 }
 
@@ -88,76 +87,6 @@ export interface CodigoTelegram {
   instrucciones: string[];
 }
 
-// ----------------------------------- IoT ------------------------------------
-
-export type EstadoRecepcionIoT =
-  | 'PENDIENTE'
-  | 'VALIDADA'
-  | 'CLASIFICANDO'
-  | 'COMPLETADA'
-  | 'FALLIDA';
-
-export interface DispositivoIoT {
-  id: string;
-  empresaId: string;
-  deviceId: string;
-  nombre: string;
-  ubicacion: string | null;
-  estado: 'online' | 'offline' | 'desconocido' | 'mantenimiento' | string;
-  ultimaConexion: string | null;
-  creadoEn: string;
-}
-
-export interface EventoIoT {
-  id: string;
-  empresaId: string;
-  dispositivoId: string | null;
-  tipo: string;
-  datos: Record<string, unknown> | null;
-  creadoEn: string;
-  dispositivo?: { deviceId: string; nombre: string } | null;
-}
-
-export interface RecepcionIoT {
-  id: string;
-  empresaId: string;
-  idOperacion: string;
-  codigoProducto: string;
-  productoId: string | null;
-  cantidad: number;
-  estado: EstadoRecepcionIoT;
-  mensaje: string | null;
-  usuarioId: string | null;
-  documentoId: string | null;
-  creadaEn: string;
-  actualizadaEn: string;
-  producto?: { id: string; sku: string; nombre: string } | null;
-  usuario?: { id: string; nombre: string; email: string } | null;
-}
-
-export interface EstadoIot {
-  mqtt: {
-    habilitado: boolean;
-    conectado: boolean;
-    url: string;
-    prefijo: string;
-    clienteId: string;
-    ultimoError: string | null;
-    ultimaConexion: string | null;
-  };
-  dispositivos: DispositivoIoT[];
-  ultimoEvento: EventoIoT | null;
-  recepcionesPendientes: number;
-}
-
-export interface RespuestaRecepcion {
-  recepcion: RecepcionIoT;
-  producto: { id: string; sku: string; nombre: string } | null;
-  stockActual: number;
-  duplicada: boolean;
-  clasificacionConfirmada: boolean;
-}
-
 // ------------------------------ Mantenimiento -------------------------------
 
 export type EstadoIncidencia = 'ABIERTA' | 'EN_PROCESO' | 'RESUELTA';
@@ -169,13 +98,41 @@ export interface Incidencia {
   descripcion: string;
   estado: EstadoIncidencia;
   prioridad: PrioridadNotificacion;
-  dispositivoId: string | null;
   creadaPorId: string | null;
   asignadaAId: string | null;
   creadaEn: string;
   actualizadaEn: string;
   resueltaEn: string | null;
-  dispositivo?: { id: string; deviceId: string; nombre: string } | null;
   creadaPor?: { id: string; nombre: string; email: string } | null;
   asignadaA?: { id: string; nombre: string; email: string } | null;
+}
+
+// --------------------------- Indicadores de la IA ---------------------------
+
+export interface ProductoRotacionIa {
+  nombre: string;
+  sku: string;
+  stock: number;
+  salidas30Dias: number;
+  promedioDiario: number;
+  diasCobertura: number | null;
+  ultimoMovimiento: string | null;
+  valorCosto: number;
+}
+
+export interface InsightsIa {
+  disponible: boolean;
+  motivo?: string;
+  indicadores?: {
+    productosActivos: number;
+    unidadesEnStock: number;
+    valorInventario: number;
+    agotados: number;
+    stockBajo: number;
+    capitalInmovilizado: number;
+  };
+  masRotacion?: ProductoRotacionIa[];
+  reponer?: Array<ProductoRotacionIa & { sugerido: number }>;
+  recomendaciones?: Array<{ tipo: 'critico' | 'alerta' | 'info' | 'ok'; texto: string }>;
+  generadoEn?: string;
 }

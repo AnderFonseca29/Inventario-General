@@ -1,7 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { startWith } from 'rxjs';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CarguesService } from '../../core/services/cargues.service';
 import { CatalogosService } from '../../core/services/catalogos.service';
+import { InventarioService } from '../../core/services/inventario.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { DialogoService } from '../../core/services/dialogo.service';
@@ -25,7 +28,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
       <div>
         <div class="page-title">Cargues</div>
         <div class="page-subtitle">
-          Cargues de productos desde bodega hacia vendedores.
+          Cargues de productos hacia vendedores, desde una o varias bodegas.
         </div>
       </div>
       @if (puedeCrear()) {
@@ -79,7 +82,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               <tr>
                 <th>Consecutivo</th>
                 <th>Vendedor</th>
-                <th>Bodega origen</th>
+                <th>Bodegas</th>
                 <th class="ta-right">Ítems</th>
                 <th class="ta-right">Total</th>
                 <th>Estado</th>
@@ -95,7 +98,11 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                     <span class="cell-strong">{{ c.vendedor?.nombre }}</span>
                     <div class="cell-muted">{{ c.vendedor?.email }}</div>
                   </td>
-                  <td class="cell-muted">{{ c.bodegaOrigen?.nombre ?? '—' }}</td>
+                  <td class="cell-muted">
+                    @for (b of bodegasDe(c); track b.id; let ultimo = $last) {
+                      <span class="bodega-chip">{{ b.nombre }}</span>
+                    } @empty { — }
+                  </td>
                   <td class="ta-right">
                     <span class="badge badge-muted">{{ c._count?.detalles ?? 0 }}</span>
                   </td>
@@ -145,8 +152,8 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                   <span>{{ cargue.vendedor?.nombre }}</span>
                 </div>
                 <div>
-                  <span class="detalle-label">Bodega origen</span>
-                  <span>{{ cargue.bodegaOrigen?.nombre ?? '—' }}</span>
+                  <span class="detalle-label">Bodegas de origen</span>
+                  <span>{{ nombresBodegas(cargue) }}</span>
                 </div>
                 <div>
                   <span class="detalle-label">Creado por</span>
@@ -168,6 +175,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 <thead>
                   <tr>
                     <th>Producto</th>
+                    <th>Bodega</th>
                     <th class="ta-right">Cantidad</th>
                     <th class="ta-right">Costo</th>
                     <th class="ta-right">Subtotal</th>
@@ -177,6 +185,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                   @for (det of cargue.detalles; track det.id) {
                     <tr>
                       <td>{{ det.nombreSnapshot || det.producto?.nombre }}</td>
+                      <td class="cell-muted">{{ det.bodega?.nombre ?? '—' }}</td>
                       <td class="ta-right">{{ numero(det.cantidad) }}</td>
                       <td class="ta-right cell-muted">{{ dinero(det.costoUnitario) }}</td>
                       <td class="ta-right"><span class="qty">{{ dinero(det.subtotal) }}</span></td>
@@ -185,7 +194,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colspan="3" class="ta-right cell-muted">Total</td>
+                    <td colspan="4" class="ta-right cell-muted">Total</td>
                     <td class="ta-right"><span class="qty">{{ dinero(cargue.totalCosto) }}</span></td>
                   </tr>
                 </tfoot>
@@ -208,13 +217,14 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 }
                 <div class="form-row">
                   <div class="form-group">
-                    <label for="bodegaOrigenId">Bodega origen</label>
+                    <label for="bodegaOrigenId">Bodega principal</label>
                     <select id="bodegaOrigenId" class="form-control" formControlName="bodegaOrigenId">
                       <option value="">Selecciona…</option>
                       @for (b of bodegas(); track b.id) {
                         <option [value]="b.id">{{ b.nombre }}</option>
                       }
                     </select>
+                    <small class="hint">Se usa por defecto en cada línea; puedes cambiarla por producto.</small>
                   </div>
                   <div class="form-group">
                     <label for="vendedorId">Vendedor</label>
@@ -235,32 +245,65 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                 </div>
 
                 <div class="lineas-head">
-                  <label>Detalle</label>
+                  <label>Productos del cargue</label>
                   <button type="button" class="btn btn-ghost btn-sm" (click)="agregarLinea()">
                     <app-icon name="plus" /> Agregar
                   </button>
                 </div>
 
                 <div formArrayName="detalles" class="lineas">
-                  @for (linea of detalles.controls; track $index; let i = $index) {
-                    <div [formGroupName]="i" class="linea">
-                      <select class="form-control" formControlName="productoId" aria-label="Producto">
-                        <option value="">Producto…</option>
-                        @for (p of productos(); track p.id) {
-                          <option [value]="p.id">{{ p.sku }} · {{ p.nombre }}</option>
+                  <div class="linea linea--cabecera" aria-hidden="true">
+                    <span>Producto</span><span>Bodega</span><span>Cantidad</span><span>Costo unitario</span><span></span>
+                  </div>
+                  @for (linea of detalles.controls; track linea; let i = $index) {
+                    <div [formGroupName]="i" class="linea anim-up">
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'prod-' + i">Producto</label>
+                        <select [id]="'prod-' + i" class="form-control" formControlName="productoId">
+                          <option value="">Producto…</option>
+                          @for (p of productos(); track p.id) {
+                            <option [value]="p.id">{{ p.sku }} · {{ p.nombre }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'bod-' + i">Bodega</label>
+                        <select [id]="'bod-' + i" class="form-control" formControlName="bodegaId">
+                          <option value="">Bodega principal</option>
+                          @for (b of bodegas(); track b.id) {
+                            <option [value]="b.id">{{ b.nombre }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'cant-' + i">Cantidad</label>
+                        <input [id]="'cant-' + i" class="form-control" type="number" step="any" min="0"
+                          formControlName="cantidad" placeholder="0" />
+                        @if (disponible(i); as d) {
+                          <small class="disponible" [class.disponible--falta]="d.falta">
+                            {{ d.falta ? 'Solo hay' : 'Disponible:' }} {{ numero(d.cantidad) }} en {{ d.bodega }}
+                          </small>
                         }
-                      </select>
-                      <input class="form-control" type="number" step="any" min="0"
-                        formControlName="cantidad" placeholder="Cantidad" aria-label="Cantidad" />
-                      <input class="form-control" type="number" step="any" min="0"
-                        formControlName="costoUnitario" placeholder="Costo (opcional)" aria-label="Costo unitario (opcional)" />
+                      </div>
+                      <div class="linea__campo">
+                        <label class="linea__etiqueta" [for]="'costo-' + i">Costo unitario</label>
+                        <input [id]="'costo-' + i" class="form-control" type="number" step="any" min="0"
+                          formControlName="costoUnitario" placeholder="Del producto" />
+                      </div>
                       <button type="button" class="btn btn-danger btn-sm" (click)="quitarLinea(i)"
-                        [disabled]="detalles.length === 1" aria-label="Quitar producto de la línea">
+                        [disabled]="detalles.length === 1" [attr.aria-label]="'Quitar la línea ' + (i + 1)">
                         <app-icon name="trash" />
                       </button>
                     </div>
                   }
                 </div>
+                @if (resumenBodegas().length > 1) {
+                  <p class="multi-bodega">
+                    <app-icon name="info" />
+                    Este cargue sale de {{ resumenBodegas().length }} bodegas: {{ resumenBodegas().join(', ') }}.
+                    Al confirmarlo se descuenta el stock de cada una.
+                  </p>
+                }
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" (click)="cerrar()">Cancelar</button>
@@ -279,6 +322,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
 export class CarguesComponent {
   private readonly carguesSrv = inject(CarguesService);
   private readonly catalogos = inject(CatalogosService);
+  private readonly inventario = inject(InventarioService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly dialogo = inject(DialogoService);
@@ -287,6 +331,8 @@ export class CarguesComponent {
   readonly bodegas = signal<Bodega[]>([]);
   readonly productos = signal<Producto[]>([]);
   readonly vendedores = signal<VendedorOpcion[]>([]);
+  /** Stock por "productoId|bodegaId" para avisar antes de confirmar. */
+  private readonly stock = signal<Map<string, number>>(new Map());
 
   readonly cargues = signal<CargueResumen[]>([]);
   readonly cargando = signal(false);
@@ -317,6 +363,15 @@ export class CarguesComponent {
   constructor() {
     this.catalogos.listarBodegas().subscribe({ next: (r) => this.bodegas.set(r) });
     this.catalogos.listarProductos().subscribe({ next: (r) => this.productos.set(r) });
+    if (this.auth.hasPermiso('inventario.ver')) {
+      this.inventario.listarExistencias().subscribe({
+        next: (existencias) =>
+          this.stock.set(
+            new Map(existencias.map((e) => [`${e.productoId}|${e.bodegaId}`, aNumero(e.cantidad) ?? 0])),
+          ),
+        error: () => undefined,
+      });
+    }
     if (this.puedeCrear()) {
       this.carguesSrv.listarVendedores().subscribe({
         next: (r) => this.vendedores.set(r),
@@ -326,9 +381,10 @@ export class CarguesComponent {
     this.cargar();
   }
 
-  private nuevaLinea() {
+  private nuevaLinea(bodegaId = '') {
     return this.fb.nonNullable.group({
       productoId: ['', [Validators.required]],
+      bodegaId: [bodegaId],
       cantidad: [1 as number, [Validators.required]],
       costoUnitario: [''],
     });
@@ -376,7 +432,50 @@ export class CarguesComponent {
   }
 
   agregarLinea(): void {
-    this.detalles.push(this.nuevaLinea());
+    // La nueva línea hereda la bodega de la anterior: lo usual es seguir
+    // cargando desde la misma.
+    const anterior = this.detalles.at(this.detalles.length - 1)?.value as { bodegaId?: string } | undefined;
+    this.detalles.push(this.nuevaLinea(anterior?.bodegaId ?? ''));
+  }
+
+  /** Valores del formulario como señal, para recalcular avisos de stock. */
+  private readonly valores = toSignal(this.form.valueChanges.pipe(startWith(this.form.getRawValue())), {
+    initialValue: this.form.getRawValue(),
+  });
+
+  private bodegaDeLinea(i: number): string {
+    const v = this.valores();
+    return v.detalles?.[i]?.bodegaId || v.bodegaOrigenId || '';
+  }
+
+  disponible(i: number): { cantidad: number; bodega: string; falta: boolean } | null {
+    if (this.stock().size === 0) return null;
+    const linea = this.valores().detalles?.[i];
+    const bodegaId = this.bodegaDeLinea(i);
+    if (!linea?.productoId || !bodegaId) return null;
+    const cantidad = this.stock().get(`${linea.productoId}|${bodegaId}`) ?? 0;
+    const pedida = aNumero(linea.cantidad) ?? 0;
+    const bodega = this.bodegas().find((b) => b.id === bodegaId)?.nombre ?? 'la bodega';
+    return { cantidad, bodega, falta: pedida > cantidad };
+  }
+
+  readonly resumenBodegas = computed(() => {
+    const v = this.valores();
+    const ids = new Set(
+      (v.detalles ?? []).map((d, i) => (d?.productoId ? this.bodegaDeLinea(i) : '')).filter(Boolean),
+    );
+    return [...ids].map((id) => this.bodegas().find((b) => b.id === id)?.nombre ?? '—');
+  });
+
+  bodegasDe(c: CargueResumen): { id: string; nombre: string }[] {
+    if (c.bodegas?.length) return c.bodegas;
+    return c.bodegaOrigen ? [c.bodegaOrigen] : [];
+  }
+
+  nombresBodegas(c: Cargue): string {
+    const nombres = new Set(c.detalles.map((d) => d.bodega?.nombre).filter(Boolean));
+    if (nombres.size === 0 && c.bodegaOrigen) nombres.add(c.bodegaOrigen.nombre);
+    return [...nombres].join(', ') || '—';
   }
 
   quitarLinea(i: number): void {
@@ -386,7 +485,7 @@ export class CarguesComponent {
   guardar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.errorModal.set('Completa la bodega, el vendedor y el detalle');
+      this.errorModal.set('Completa la bodega principal, el vendedor y los productos.');
       return;
     }
     const valor = this.form.getRawValue();
@@ -394,6 +493,7 @@ export class CarguesComponent {
       .filter((d) => d.productoId)
       .map((d) => ({
         productoId: d.productoId,
+        bodegaId: d.bodegaId || valor.bodegaOrigenId,
         cantidad: aNumero(d.cantidad) ?? 0,
         costoUnitario:
           d.costoUnitario === '' || d.costoUnitario == null
@@ -422,7 +522,7 @@ export class CarguesComponent {
         next: () => {
           this.guardando.set(false);
           this.modalAbierto.set(false);
-          this.toast.exito('Cargue creado en borrador');
+          this.toast.exito('Cargue creado en borrador. Confírmalo para descontar el stock.');
           this.cargar();
         },
         error: (err) => {
@@ -448,7 +548,7 @@ export class CarguesComponent {
   confirmar(cargue: CargueResumen, enModal = false): void {
     this.carguesSrv.confirmar(cargue.id).subscribe({
       next: () => {
-        this.toast.exito('Cargue confirmado: stock descontado de la bodega');
+        this.toast.exito('Cargue confirmado: stock descontado de cada bodega.');
         if (enModal) this.modalAbierto.set(false);
         this.cargar();
       },
@@ -468,7 +568,7 @@ export class CarguesComponent {
       titulo: 'Anular cargue',
       mensaje:
         cargue.estado === 'CONFIRMADO'
-          ? `¿Anular el cargue ${cargue.consecutivo}? El stock descontado volverá a la bodega.`
+          ? `¿Anular el cargue ${cargue.consecutivo}? El stock descontado volverá a cada bodega de origen.`
           : `¿Anular el cargue ${cargue.consecutivo}?`,
       textoConfirmar: 'Anular cargue',
       peligro: true,

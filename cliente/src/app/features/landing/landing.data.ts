@@ -72,24 +72,24 @@ export const ENLACES_NAVEGACION: EnlaceNavegacion[] = [
 
 export const TIPOS_NEGOCIO: TipoNegocio[] = [
   {
-    icono: 'bottle',
-    titulo: 'Distribuidoras de agua y bebidas',
-    texto: 'Botellones retornables, cargues y conciliación por vendedor.',
+    icono: 'building',
+    titulo: 'Comercios y distribuidoras',
+    texto: 'Existencias por bodega, entradas de proveedores y salidas a clientes.',
   },
   {
     icono: 'factory',
     titulo: 'Plantas de producción',
-    texto: 'Fórmulas, órdenes, materias primas y mermas.',
-  },
-  {
-    icono: 'building',
-    titulo: 'Bodegas y distribuidores',
-    texto: 'Existencias por bodega, traslados y documentos.',
+    texto: 'Fórmulas, órdenes, materias primas y mermas con costos reales.',
   },
   {
     icono: 'truck',
-    titulo: 'Operaciones con cargues',
-    texto: 'Asignación a rutas y control de lo que sale y regresa.',
+    titulo: 'Operaciones con rutas',
+    texto: 'Cargues a vendedores desde varias bodegas y control de lo que sale.',
+  },
+  {
+    icono: 'box',
+    titulo: 'Bodegas y almacenes',
+    texto: 'Traslados, ajustes y conteos con documento y consecutivo.',
   },
   {
     icono: 'users',
@@ -100,28 +100,34 @@ export const TIPOS_NEGOCIO: TipoNegocio[] = [
 
 export const CARACTERISTICAS: Caracteristica[] = [
   {
-    icono: 'building',
-    titulo: 'Una empresa, un espacio aislado',
+    icono: 'spark',
+    titulo: 'Asistente de IA que explica',
     texto:
-      'Cada usuario operativo trabaja con la empresa de su sesión. El backend rechaza rutas de negocio sin empresa asignada.',
+      'Pregunta en lenguaje natural qué reponer, qué no rota o cuánto vale tu inventario. Responde con tus datos reales y te enseña a usar el sistema.',
   },
   {
     icono: 'box',
     titulo: 'Inventario con historia',
     texto:
-      'Entradas, salidas, traslados y ajustes con documento, consecutivo y registro de auditoría.',
-  },
-  {
-    icono: 'users',
-    titulo: 'Permisos que se respetan',
-    texto:
-      'Roles por empresa y validación de permisos en el backend, no solo en la interfaz.',
+      'Entradas, salidas, traslados y ajustes con documento, consecutivo y auditoría. Cada número tiene una explicación.',
   },
   {
     icono: 'truck',
-    titulo: 'Cargues y botellones',
+    titulo: 'Cargues desde varias bodegas',
     texto:
-      'Asigna cargues a vendedores y controla la rotación de envases retornables con conciliación.',
+      'Arma un cargue con productos de distintas bodegas. Gestock descuenta de cada una y avisa si falta stock.',
+  },
+  {
+    icono: 'bell',
+    titulo: 'Alertas en la app y en tu correo',
+    texto:
+      'Stock bajo, agotados, cargues confirmados e incidencias llegan al instante a quien debe verlos.',
+  },
+  {
+    icono: 'lock',
+    titulo: 'Seguridad de nivel empresarial',
+    texto:
+      'Verificación en dos pasos por correo, sesiones en cookies seguras, permisos por rol y datos aislados por empresa.',
   },
   {
     icono: 'factory',
@@ -129,20 +135,14 @@ export const CARACTERISTICAS: Caracteristica[] = [
     texto:
       'Fórmulas, órdenes de producción y consumo de materias primas con costos internos.',
   },
-  {
-    icono: 'audit',
-    titulo: 'Trazabilidad consultable',
-    texto:
-      'El módulo de auditoría conserva acción, entidad, usuario y fecha de las operaciones sensibles.',
-  },
 ];
 
 export const MODULOS: Modulo[] = [
   { icono: 'catalog', nombre: 'Catálogo', texto: 'Productos, categorías, unidades y presentaciones.' },
   { icono: 'box', nombre: 'Inventario', texto: 'Existencias por bodega, movimientos y documentos.' },
-  { icono: 'truck', nombre: 'Cargues', texto: 'Salidas asignadas a vendedores y rutas.' },
-  { icono: 'bottle', nombre: 'Botellones', texto: 'Envases retornables y conciliación de rotación.' },
+  { icono: 'truck', nombre: 'Cargues', texto: 'Salidas a vendedores y rutas desde una o varias bodegas.' },
   { icono: 'factory', nombre: 'Producción', texto: 'Fórmulas, órdenes y consumo de materias primas.' },
+  { icono: 'spark', nombre: 'Asistente IA', texto: 'Indicadores, rotación y sugerencias de reposición.' },
   { icono: 'users', nombre: 'Membresía', texto: 'Clientes, planes, vigencias y renovaciones.' },
   { icono: 'report', nombre: 'Reportes', texto: 'Indicadores operativos para revisar el negocio.' },
   { icono: 'audit', nombre: 'Auditoría', texto: 'Consulta de eventos y cambios registrados.' },
@@ -159,7 +159,7 @@ export const PASOS: Paso[] = [
     numero: '02',
     titulo: 'Carga tu operación',
     texto:
-      'Registra productos, bodegas, presentaciones y clientes. El inventario queda listo para empezar.',
+      'Empiezas con todo en blanco: registra tus bodegas, productos y existencias iniciales. El asistente te guía paso a paso.',
   },
   {
     numero: '03',
@@ -184,9 +184,15 @@ export const SEGURIDAD: LimiteSeguridad[] = [
   },
   {
     icono: 'lock',
-    titulo: 'Contraseñas protegidas',
+    titulo: 'Acceso en dos pasos',
     texto:
-      'Las contraseñas se almacenan con hash Argon2id y nunca se conservan en texto plano.',
+      'Además de la contraseña (guardada con Argon2id), cada inicio de sesión pide un código que llega a tu correo.',
+  },
+  {
+    icono: 'mail',
+    titulo: 'Correo verificado',
+    texto:
+      'Las cuentas se crean solo después de confirmar el correo con un código, y la recuperación de contraseña cierra todas las sesiones abiertas.',
   },
   {
     icono: 'audit',
@@ -198,9 +204,9 @@ export const SEGURIDAD: LimiteSeguridad[] = [
 
 export const PREGUNTAS: Pregunta[] = [
   {
-    pregunta: '¿Necesito instalar algo para usar Stockora?',
+    pregunta: '¿Necesito instalar algo para usar Gestock?',
     respuesta:
-      'No. Stockora se usa desde el navegador. Si tu navegador lo permite, puedes agregar el acceso a la pantalla de inicio, pero no necesitas descargar una aplicación.',
+      'No. Gestock se usa desde el navegador. Si tu navegador lo permite, puedes agregar el acceso a la pantalla de inicio, pero no necesitas descargar una aplicación.',
   },
   {
     pregunta: '¿Cómo se separan los datos de cada empresa?',
@@ -218,9 +224,19 @@ export const PREGUNTAS: Pregunta[] = [
       'Existencias por bodega, entradas, salidas, traslados y ajustes. Los movimientos se agrupan en documentos con consecutivo y quedan registrados para consulta.',
   },
   {
+    pregunta: '¿Qué hace el asistente de IA?',
+    respuesta:
+      'Consulta los datos de tu empresa en modo lectura: stock bajo, productos sin movimiento, valor del inventario, existencias por bodega y sugerencias de reposición. También explica cómo hacer cada operación. Nunca modifica tu información.',
+  },
+  {
+    pregunta: '¿Cómo protegen el acceso a mi cuenta?',
+    respuesta:
+      'Al crear la cuenta verificamos tu correo con un código. Cada inicio de sesión pide un segundo código enviado a tu correo, y si alguien falla varias veces la contraseña te avisamos.',
+  },
+  {
     pregunta: '¿Hay una aplicación móvil nativa?',
     respuesta:
-      'Hoy Stockora es una aplicación web adaptable a celular, tableta y computador. No hay una aplicación nativa publicada en las tiendas.',
+      'Hoy Gestock es una aplicación web adaptable a celular, tableta y computador. No hay una aplicación nativa publicada en las tiendas.',
   },
   {
     pregunta: '¿Dónde puedo radicar una solicitud sobre mis datos?',
@@ -252,7 +268,7 @@ export const PLANES: Plan[] = [
   {
     codigo: 'pro',
     nombre: 'Medio',
-    descripcion: 'Para operaciones que ya mueven cargues, botellones y producción.',
+    descripcion: 'Para operaciones con varias bodegas, cargues y producción.',
     etiqueta: 'Para crecer',
     precioMensual: 90000,
     precio: formatearCop(90000),
@@ -264,7 +280,7 @@ export const PLANES: Plan[] = [
       'Hasta 10 usuarios',
       '3 bodegas',
       'Reportes sin límite',
-      'Incluye cargues, botellones, producción y membresías',
+      'Incluye cargues, producción y membresías',
     ],
     destacado: true,
   },
@@ -297,16 +313,16 @@ export const PANTALLAS_DEMO: PantallaDemo[] = [
     etiqueta: 'Dashboard',
     titulo: 'Resumen de la operación',
     descripcion:
-      'Una vista para revisar existencias, movimientos y órdenes abiertas antes de empezar el día.',
+      'Una vista para revisar existencias, movimientos y alertas antes de empezar el día.',
     kpis: [
-      { etiqueta: 'Productos activos', valor: '248', detalle: 'Datos de ejemplo' },
+      { etiqueta: 'Productos activos', valor: '248', detalle: 'Ilustrativo' },
       { etiqueta: 'Movimientos de hoy', valor: '32', detalle: 'Entradas y salidas' },
-      { etiqueta: 'Órdenes abiertas', valor: '5', detalle: 'Producción' },
+      { etiqueta: 'Alertas', valor: '5', detalle: 'Stock bajo' },
     ],
     filas: [
-      { nombre: 'Bodega Central', detalle: 'Inventario · 1.240 unidades', estado: 'Al día', tono: 'olive' },
-      { nombre: 'Planta Norte', detalle: 'Producción · Orden 184', estado: 'En proceso', tono: 'ochre' },
-      { nombre: 'Ruta Vendedor 3', detalle: 'Cargues · 18 envases', estado: 'Confirmado', tono: 'info' },
+      { nombre: 'Bodega principal', detalle: 'Inventario · 1.240 unidades', estado: 'Al día', tono: 'olive' },
+      { nombre: 'Orden de producción', detalle: 'Producción · 240 unidades', estado: 'En proceso', tono: 'ochre' },
+      { nombre: 'Cargue a ruta', detalle: 'Cargues · 2 bodegas', estado: 'Confirmado', tono: 'info' },
     ],
   },
   {
@@ -321,33 +337,33 @@ export const PANTALLAS_DEMO: PantallaDemo[] = [
       { etiqueta: 'Bodegas', valor: '3', detalle: 'Sedes activas' },
     ],
     filas: [
-      { nombre: 'Agua 600 ml', detalle: 'Bodega Central · 480 unidades', estado: 'Disponible', tono: 'olive' },
-      { nombre: 'Botellón 20 L', detalle: 'Bodega Central · 86 unidades', estado: 'Bajo mínimo', tono: 'ochre' },
-      { nombre: 'Tapas azules', detalle: 'Bodega Norte · 1.200 unidades', estado: 'Disponible', tono: 'olive' },
+      { nombre: 'Producto A', detalle: 'Bodega principal · 480 unidades', estado: 'Disponible', tono: 'olive' },
+      { nombre: 'Producto B', detalle: 'Bodega norte · 12 unidades', estado: 'Bajo mínimo', tono: 'ochre' },
+      { nombre: 'Insumo C', detalle: 'Bodega norte · 1.200 unidades', estado: 'Disponible', tono: 'olive' },
     ],
   },
   {
-    id: 'produccion',
-    etiqueta: 'Producción',
-    titulo: 'Órdenes y materias primas',
+    id: 'asistente',
+    etiqueta: 'Asistente IA',
+    titulo: 'Tus datos, explicados',
     descripcion:
-      'Sigue las órdenes abiertas y el consumo real de los insumos de cada fórmula.',
+      'El asistente detecta qué reponer, qué no rota y cuánto capital está quieto, y lo explica en palabras simples.',
     kpis: [
-      { etiqueta: 'Órdenes', valor: '12', detalle: 'Este mes' },
-      { etiqueta: 'En proceso', valor: '4', detalle: 'Requieren seguimiento' },
-      { etiqueta: 'Merma registrada', valor: '1,8 %', detalle: 'Promedio del periodo' },
+      { etiqueta: 'Valor del inventario', valor: '$ 48 M', detalle: 'A costo' },
+      { etiqueta: 'Por reponer', valor: '6', detalle: 'Cobertura < 15 días' },
+      { etiqueta: 'Sin rotación', valor: '9', detalle: 'Últimos 30 días' },
     ],
     filas: [
-      { nombre: 'Lote AG-2401', detalle: 'Agua 600 ml · 240 unidades', estado: 'En proceso', tono: 'ochre' },
-      { nombre: 'Lote AG-2402', detalle: 'Botellón 20 L · 60 unidades', estado: 'Programada', tono: 'info' },
-      { nombre: 'Lote AG-2399', detalle: 'Agua 1 L · 180 unidades', estado: 'Cerrada', tono: 'olive' },
+      { nombre: 'Reponer Producto B', detalle: 'Cobertura de 4 días · sugerido 120 u.', estado: 'Crítico', tono: 'ochre' },
+      { nombre: 'Insumo C sin salidas', detalle: '30 días sin movimiento', estado: 'Revisar', tono: 'info' },
+      { nombre: 'Producto A', detalle: 'Mayor rotación del mes', estado: 'Saludable', tono: 'olive' },
     ],
   },
 ];
 
 /**
  * Importes centralizados. El script scripts/verificar-planes.mjs compara estos
- * valores y los límites con backend/prisma/seed.ts.
+ * valores y los límites con crud/prisma/seed.ts.
  */
 export const PRECIOS_PLANES = {
   basico: 60000,

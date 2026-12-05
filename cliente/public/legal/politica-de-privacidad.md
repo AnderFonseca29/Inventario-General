@@ -1,21 +1,20 @@
 # Política de Privacidad
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
-Esta política explica, en lenguaje claro, cómo Stockora trata los datos personales de quienes visitan el sitio, crean una cuenta o usan la plataforma.
+Esta política explica, en lenguaje claro, cómo Gestock trata los datos personales de quienes visitan el sitio, crean una cuenta o usan la plataforma.
 
 ## 1. Quién es el Responsable
 
-- **Razón social:** [DATO PENDIENTE: razón social de la S.A.S.]
-- **NIT:** [DATO PENDIENTE: NIT]
-- **Domicilio:** [DATO PENDIENTE: ciudad y dirección]
-- **Correo:** [DATO PENDIENTE: correo de contacto]
-- **Teléfono:** [DATO PENDIENTE: teléfono]
-- **Matrícula mercantil:** [DATO PENDIENTE]
+- **Razón social:** {{prestador.RAZON_SOCIAL}}
+- **NIT:** {{prestador.NIT}}
+- **Domicilio:** {{prestador.DOMICILIO}}
+- **Correo:** {{prestador.CORREO_CONTACTO}}
+- **Teléfono:** {{prestador.TELEFONO}}
+- **Matrícula mercantil:** {{prestador.MATRICULA}}
 
-Para datos personales: [DATO PENDIENTE: privacidad@dominio].  
-Para peticiones, quejas y reclamos: [DATO PENDIENTE: pqr@dominio].
+Para datos personales: {{prestador.CORREO_PRIVACIDAD}}.  
+Para peticiones, quejas y reclamos: {{prestador.CORREO_PQR}}.
 
 ## 2. Qué datos tratamos
 
@@ -38,8 +37,8 @@ Para peticiones, quejas y reclamos: [DATO PENDIENTE: pqr@dominio].
 La empresa-cliente puede registrar datos de sus clientes, proveedores o contactos. En ese caso:
 
 - **La empresa-cliente es la Responsable.**
-- **Stockora es la Encargada** y solo los trata según sus instrucciones.
-- Stockora no los usa para fines propios ni los vende.
+- **Gestock es la Encargada** y solo los trata según sus instrucciones.
+- Gestock no los usa para fines propios ni los vende.
 
 ## 3. Para qué los usamos
 
@@ -67,7 +66,7 @@ No solicitamos datos sensibles ni datos de menores de edad. No condicionamos el 
 
 ## 6. Transferencias internacionales
 
-Usamos proveedores en Estados Unidos (por ejemplo, Render, Vercel y GitHub) y servicios de Google y Meta en páginas públicas. Estas transmisiones se amparan en contratos de encargo. Cuando haya transferencia a un responsable en el exterior, aplicaremos autorización, contrato o nivel adecuado de protección. El nivel adecuado de EE. UU. está **[VERIFICAR]**.
+Usamos proveedores en Estados Unidos (Vercel, Neon, GitHub y Google) y servicios de Google y Meta en páginas públicas. Estas transmisiones se amparan en contratos de encargo. Cuando haya transferencia a un responsable en el exterior, aplicaremos autorización, contrato o nivel adecuado de protección. Estados Unidos figura entre los países con nivel adecuado según la Circular Externa 005 de 2017 de la SIC.
 
 ## 7. Cuánto tiempo conservamos
 
@@ -84,7 +83,7 @@ Usted puede:
 - Presentar quejas ante la SIC.
 - Acceder gratuitamente al menos una vez al mes.
 
-**Cómo ejercerlos:** use el **[formulario de derechos y PQR](../derechos)**, que genera un radicado inmediato, o escriba a [DATO PENDIENTE: privacidad@dominio] con nombre, documento, correo y descripción. Verificaremos su identidad. Las consultas se responden en **10 días hábiles** y los reclamos en **15 días hábiles**.
+**Cómo ejercerlos:** use el **[formulario de derechos y PQR](../derechos)**, que genera un radicado inmediato, o escriba a {{prestador.CORREO_PRIVACIDAD}} con nombre, documento, correo y descripción. Verificaremos su identidad. Las consultas se responden en **10 días hábiles** y los reclamos en **15 días hábiles**.
 
 ## 9. Seguridad
 
@@ -104,8 +103,8 @@ Podemos actualizar esta política. Los cambios sustanciales se comunicarán ante
 
 ## 13. Contacto y autoridad
 
-- Protección de datos: [DATO PENDIENTE: privacidad@dominio]
-- PQR: [DATO PENDIENTE: pqr@dominio]
+- Protección de datos: {{prestador.CORREO_PRIVACIDAD}}
+- PQR: {{prestador.CORREO_PQR}}
 - Autoridad: Superintendencia de Industria y Comercio (SIC), https://www.sic.gov.co
 
 ---

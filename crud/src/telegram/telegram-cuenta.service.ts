@@ -23,14 +23,14 @@ export interface EstadoTelegram {
 }
 
 /**
- * Vinculacion segura entre una cuenta de GESTOCK y un chat de Telegram.
+ * Vinculacion segura entre una cuenta de Gestock y un chat de Telegram.
  *
  * Reglas:
  *  - El codigo es unico, de un solo uso y expira en 10 minutos.
  *  - Al generar uno nuevo se invalidan los anteriores sin usar.
  *  - Un chat de Telegram no puede quedar vinculado a dos usuarios.
  *  - La vinculacion activa las preferencias del usuario pero no le da acceso
- *    a informacion que su rol no pueda ver en GESTOCK.
+ *    a informacion que su rol no pueda ver en Gestock.
  */
 @Injectable()
 export class TelegramCuentaService {
@@ -66,7 +66,7 @@ export class TelegramCuentaService {
       usuarioBot,
       deepLink: usuarioBot ? `https://t.me/${usuarioBot}?start=${codigo}` : null,
       instrucciones: [
-        'Abre Telegram y busca el bot de GESTOCK.',
+        'Abre Telegram y busca el bot de Gestock.',
         'Envia el comando /start seguido del codigo.',
         'El bot confirmara la vinculacion de tu cuenta.',
       ],
@@ -80,11 +80,11 @@ export class TelegramCuentaService {
     });
     if (!vinculacion || vinculacion.usado) {
       throw new BadRequestException(
-        'El codigo no es valido o ya fue utilizado. Genera uno nuevo en GESTOCK.',
+        'El codigo no es valido o ya fue utilizado. Genera uno nuevo en Gestock.',
       );
     }
     if (vinculacion.expiraEn.getTime() < Date.now()) {
-      throw new BadRequestException('El codigo expiro. Genera uno nuevo en GESTOCK.');
+      throw new BadRequestException('El codigo expiro. Genera uno nuevo en Gestock.');
     }
 
     const yaVinculado = await this.prisma.telegramCuenta.findUnique({
@@ -92,7 +92,7 @@ export class TelegramCuentaService {
     });
     if (yaVinculado && yaVinculado.usuarioId !== vinculacion.usuarioId) {
       throw new BadRequestException(
-        'Este chat de Telegram ya esta vinculado a otra cuenta de GESTOCK.',
+        'Este chat de Telegram ya esta vinculado a otra cuenta de Gestock.',
       );
     }
 

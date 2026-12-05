@@ -250,7 +250,7 @@
 }
 
 .app-main__head strong {
-  font-family: var(--brand-font-serif);
+  font-family: var(--brand-font-display);
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -492,5 +492,153 @@
 
   .app-status {
     font-size: 0.5rem;
+  }
+}
+
+// --- Tarjetas flotantes (IA y alertas) ---------------------------------------
+
+.hero__visual {
+  position: relative;
+}
+
+.hero__flotante {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 270px;
+  padding: 12px 14px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  background: color-mix(in srgb, var(--brand-surface) 92%, transparent);
+  box-shadow: var(--brand-shadow-md);
+  backdrop-filter: blur(8px);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  animation: hero-flotar 6s ease-in-out infinite;
+}
+
+.hero__flotante strong {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.hero__flotante span {
+  color: var(--brand-text-muted);
+}
+
+.hero__flotante--ia {
+  bottom: -26px;
+  left: -28px;
+}
+
+.hero__flotante--alerta {
+  top: 54px;
+  right: -22px;
+  animation-delay: -3s;
+}
+
+.hero__flotante-icono {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--brand-primary);
+  color: var(--brand-primary-contrast);
+}
+
+.hero__flotante-icono--alerta {
+  background: var(--brand-ochre-soft);
+  color: var(--brand-ochre-ink);
+}
+
+.hero__escribiendo {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  border-right: 2px solid var(--brand-primary);
+  white-space: nowrap;
+  animation:
+    hero-escribir 3.4s steps(48, end) 0.8s both,
+    hero-cursor 0.8s step-end infinite;
+}
+
+@keyframes hero-flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes hero-escribir {
+  from {
+    max-width: 0;
+  }
+
+  to {
+    max-width: 100%;
+  }
+}
+
+@keyframes hero-cursor {
+  50% {
+    border-color: transparent;
+  }
+}
+
+.app-side__mark {
+  display: block;
+  background: none;
+}
+
+.app-side__mark .mark-tile {
+  fill: var(--brand-primary);
+}
+
+.app-side__mark .mark-g {
+  fill: none;
+  stroke: var(--brand-primary-contrast);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-side__mark .mark-block {
+  fill: var(--brand-teal-300);
+}
+
+@media (max-width: 900px) {
+  .hero__flotante--alerta {
+    display: none;
+  }
+
+  .hero__flotante--ia {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 14px auto 0;
+  }
+
+  .hero__escribiendo {
+    white-space: normal;
+    border-right: 0;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__flotante,
+  .hero__escribiendo {
+    animation: none;
+  }
+
+  .hero__escribiendo {
+    border-right: 0;
   }
 }

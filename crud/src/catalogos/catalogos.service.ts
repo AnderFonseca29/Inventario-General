@@ -375,7 +375,6 @@ export class CatalogosService {
             categoriaId: dto.categoriaId,
             unidadId: dto.unidadId,
             presentacionId: dto.presentacionId,
-            esBotellon: dto.esBotellon ?? false,
             controlaInventario: dto.controlaInventario ?? true,
             costo: dto.costo ?? 0,
             precioVenta: dto.precioVenta ?? 0,

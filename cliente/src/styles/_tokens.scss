@@ -1,7 +1,7 @@
 // =============================================================================
 // Design tokens (variables CSS globales)
 // =============================================================================
-// La app autenticada usa la misma paleta «Otoño suave» que la página pública.
+// La app autenticada usa la misma paleta de Gestock que la página pública.
 // Las variables --brand-* se declaran en _brand.scss, que se carga antes en
 // _index.scss; aquí solo las reexportamos con los nombres que ya usaban los
 // componentes internos. Así no hay dos temas distintos dentro del proyecto.
@@ -11,8 +11,8 @@
 
 :root {
   // Marca
-  --color-primary: var(--brand-terracotta-600);
-  --color-primary-dark: var(--brand-terracotta-700);
+  --color-primary: var(--brand-teal-600);
+  --color-primary-dark: var(--brand-teal-700);
   --color-primary-light: var(--brand-primary-soft);
   --color-accent: var(--brand-ochre-deep);
   --color-accent-light: var(--brand-ochre-soft);
@@ -26,9 +26,9 @@
   --color-text: var(--brand-text);
   --color-text-muted: var(--brand-text-muted);
 
-  // Sidebar: el mismo beige del menú público, con terracota en el activo.
+  // Sidebar: el mismo fondo del menú público, con teal en el activo.
   --color-sidebar: var(--brand-bg);
-  --color-sidebar-soft: var(--brand-terracotta-100);
+  --color-sidebar-soft: var(--brand-teal-100);
   --color-sidebar-hover: var(--brand-surface-warm);
 
   // Estados
@@ -44,19 +44,19 @@
   // Gradientes
   --gradient-primary: linear-gradient(
     135deg,
-    var(--brand-terracotta-500) 0%,
-    var(--brand-terracotta-700) 100%
+    var(--brand-teal-500) 0%,
+    var(--brand-teal-700) 100%
   );
   --gradient-dark: linear-gradient(
     160deg,
     var(--brand-espresso) 0%,
     var(--brand-neutral-900) 58%,
-    var(--brand-terracotta-950) 100%
+    var(--brand-teal-950) 100%
   );
   --gradient-hero: linear-gradient(
     135deg,
-    var(--brand-terracotta-500) 0%,
-    var(--brand-terracotta-700) 52%,
+    var(--brand-teal-500) 0%,
+    var(--brand-teal-700) 52%,
     var(--brand-ochre-deep) 100%
   );
 
@@ -66,14 +66,14 @@
   --radius-sm: var(--brand-radius-sm);
 
   // Sombras cálidas (espresso en vez de azul)
-  --shadow-xs: 0 1px 2px rgba(42, 31, 24, 0.06);
-  --shadow-sm: 0 1px 2px rgba(42, 31, 24, 0.06), 0 1px 3px rgba(42, 31, 24, 0.05);
-  --shadow-md: 0 8px 24px -8px rgba(42, 31, 24, 0.18), 0 2px 6px -2px rgba(42, 31, 24, 0.06);
-  --shadow-lg: 0 28px 60px -16px rgba(42, 31, 24, 0.28);
-  --shadow-primary: 0 8px 20px -6px rgba(156, 68, 38, 0.45);
+  --shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.06), 0 1px 3px rgba(11, 18, 32, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(11, 18, 32, 0.18), 0 2px 6px -2px rgba(11, 18, 32, 0.06);
+  --shadow-lg: 0 28px 60px -16px rgba(11, 18, 32, 0.28);
+  --shadow-primary: 0 8px 20px -6px rgba(15, 118, 110, 0.45);
 
   // Foco accesible
-  --ring: 0 0 0 4px rgba(156, 68, 38, 0.18);
+  --ring: 0 0 0 4px rgba(15, 118, 110, 0.18);
 
   // Tipografía
   --font: var(--brand-font-sans);

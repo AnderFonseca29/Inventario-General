@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { RespuestaIa } from '../models/integraciones.model';
+import { InsightsIa, RespuestaIa } from '../models/integraciones.model';
 
 @Injectable({ providedIn: 'root' })
 export class IaService {
@@ -14,6 +14,11 @@ export class IaService {
       mensaje,
       ...(conversacionId ? { conversacionId } : {}),
     });
+  }
+
+  /** Indicadores y recomendaciones calculados sobre el inventario real. */
+  insights(): Observable<InsightsIa> {
+    return this.http.get<InsightsIa>(`${this.base}/insights`);
   }
 
   eliminarConversacion(id: string): Observable<{ eliminada: boolean }> {

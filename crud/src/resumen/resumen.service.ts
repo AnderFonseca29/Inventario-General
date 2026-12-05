@@ -20,72 +20,42 @@ export class ResumenService {
       return this.vacio();
     }
 
-    const [cargues, botellones, membresias, conciliacionesPendientes] =
-      await this.prisma.$transaction([
-        this.prisma.cargue.findMany({
-          where: { empresaId, vendedorId: usuarioId },
-          select: {
-            id: true,
-            consecutivo: true,
-            estado: true,
-            totalCosto: true,
-            creadoEn: true,
-            confirmadoEn: true,
-            _count: { select: { detalles: true } },
-          },
-          orderBy: { creadoEn: 'desc' },
-        }),
-        this.prisma.movimientoBotellon.findMany({
-          where: { empresaId, vendedorId: usuarioId },
-          select: {
-            id: true,
-            tipo: true,
-            cantidad: true,
-            creadoEn: true,
-            producto: { select: { nombre: true } },
-          },
-          orderBy: { creadoEn: 'desc' },
-        }),
-        this.prisma.membresiaCliente.findMany({
-          where: {
-            empresaId,
-            creadoPorId: usuarioId,
-            // Las membresias son del dueno: los demas usuarios no las reciben.
-            ...(user.esPropietario ? {} : { id: SIN_DUENO }),
-          },
-          select: {
-            id: true,
-            estado: true,
-            fechaFin: true,
-            createdAt: true,
-            plan: { select: { nombre: true } },
-            cliente: { select: { nombre: true } },
-          },
-          orderBy: { createdAt: 'desc' },
-        }),
-        this.prisma.conciliacionBotellon.count({
-          where: {
-            empresaId,
-            vendedorId: usuarioId,
-            estado: { in: ['PENDIENTE', 'CON_DIFERENCIA'] },
-          },
-        }),
-      ]);
+    const [cargues, membresias] = await this.prisma.$transaction([
+      this.prisma.cargue.findMany({
+        where: { empresaId, vendedorId: usuarioId },
+        select: {
+          id: true,
+          consecutivo: true,
+          estado: true,
+          totalCosto: true,
+          creadoEn: true,
+          confirmadoEn: true,
+          _count: { select: { detalles: true } },
+        },
+        orderBy: { creadoEn: 'desc' },
+      }),
+      this.prisma.membresiaCliente.findMany({
+        where: {
+          empresaId,
+          creadoPorId: usuarioId,
+          // Las membresias son del dueno: los demas usuarios no las reciben.
+          ...(user.esPropietario ? {} : { id: SIN_DUENO }),
+        },
+        select: {
+          id: true,
+          estado: true,
+          fechaFin: true,
+          createdAt: true,
+          plan: { select: { nombre: true } },
+          cliente: { select: { nombre: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
 
     const carguesPorEstado = new Map<string, number>();
     for (const c of cargues) {
       carguesPorEstado.set(c.estado, (carguesPorEstado.get(c.estado) ?? 0) + 1);
-    }
-
-    const botellonesPorTipo = new Map<string, { movimientos: number; cantidad: Prisma.Decimal }>();
-    for (const b of botellones) {
-      const actual = botellonesPorTipo.get(b.tipo) ?? {
-        movimientos: 0,
-        cantidad: new Prisma.Decimal(0),
-      };
-      actual.movimientos += 1;
-      actual.cantidad = actual.cantidad.plus(new Prisma.Decimal(b.cantidad));
-      botellonesPorTipo.set(b.tipo, actual);
     }
 
     const membresiasPorEstado = new Map<string, number>();
@@ -114,23 +84,6 @@ export class ResumenService {
           confirmadoEn: c.confirmadoEn,
         })),
       },
-      botellones: {
-        total: botellones.length,
-        porTipo: [...botellonesPorTipo.entries()]
-          .map(([tipo, v]) => ({
-            tipo,
-            movimientos: v.movimientos,
-            cantidad: v.cantidad.toNumber(),
-          }))
-          .sort((a, b) => a.tipo.localeCompare(b.tipo)),
-        recientes: botellones.slice(0, 8).map((b) => ({
-          id: b.id,
-          tipo: b.tipo,
-          cantidad: new Prisma.Decimal(b.cantidad).toNumber(),
-          producto: b.producto.nombre,
-          creadoEn: b.creadoEn,
-        })),
-      },
       membresias: {
         total: membresias.length,
         activas: membresiasActivas,
@@ -146,16 +99,13 @@ export class ResumenService {
           creadoEn: m.createdAt,
         })),
       },
-      conciliacionesPendientes,
     };
   }
 
   private vacio() {
     return {
       cargues: { total: 0, porEstado: [], recientes: [] },
-      botellones: { total: 0, porTipo: [], recientes: [] },
       membresias: { total: 0, activas: 0, porEstado: [], recientes: [] },
-      conciliacionesPendientes: 0,
     };
   }
 }

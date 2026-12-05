@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 
 /**
- * Hojas lineales decorativas. Nunca transmiten información: son aria-hidden.
+ * Patrón decorativo de bloques (el «stock» del logotipo). Nunca transmiten información: son aria-hidden.
  */
 @Component({
   selector: 'app-decor-leaves',
@@ -13,16 +13,32 @@ import { Component, input } from '@angular/core';
       focusable="false"
       [class]="'decor decor--' + variante()"
     >
-      <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-        <path d="M44 388C128 292 188 213 318 96" />
-        <path d="M128 306C80 291 58 253 61 220C99 225 130 255 128 306Z" />
-        <path d="M169 258C130 234 119 195 130 161C165 176 184 211 169 258Z" />
-        <path d="M219 198C195 165 194 125 213 95C242 118 249 154 219 198Z" />
-        <path d="M270 151C260 114 273 78 299 58C318 88 313 123 270 151Z" />
-        <path d="M314 111C318 75 342 47 373 39C381 73 362 102 314 111Z" />
-        <path d="M125 307C107 342 73 357 41 359C44 327 74 305 125 307Z" />
-        <path d="M220 197C212 235 186 257 153 267C146 233 169 207 220 197Z" />
-        <path d="M365 74C350 105 321 121 288 125C288 91 315 69 365 74Z" />
+      <g stroke="currentColor" stroke-width="1.5">
+        <rect x="30" y="20" width="44" height="44" rx="11" />
+        <rect x="166" y="20" width="44" height="44" rx="11" />
+        <rect x="302" y="20" width="44" height="44" rx="11" />
+        <rect x="438" y="20" width="44" height="44" rx="11" />
+        <rect x="98" y="86" width="44" height="44" rx="11" />
+        <rect x="234" y="86" width="44" height="44" rx="11" />
+        <rect x="302" y="86" width="44" height="44" rx="11" class="lleno" />
+        <rect x="370" y="86" width="44" height="44" rx="11" />
+        <rect x="30" y="152" width="44" height="44" rx="11" />
+        <rect x="98" y="152" width="44" height="44" rx="11" class="lleno" />
+        <rect x="166" y="152" width="44" height="44" rx="11" />
+        <rect x="302" y="152" width="44" height="44" rx="11" />
+        <rect x="438" y="152" width="44" height="44" rx="11" />
+        <rect x="98" y="218" width="44" height="44" rx="11" />
+        <rect x="234" y="218" width="44" height="44" rx="11" />
+        <rect x="370" y="218" width="44" height="44" rx="11" class="lleno" />
+        <rect x="30" y="284" width="44" height="44" rx="11" />
+        <rect x="166" y="284" width="44" height="44" rx="11" />
+        <rect x="234" y="284" width="44" height="44" rx="11" class="lleno" />
+        <rect x="302" y="284" width="44" height="44" rx="11" />
+        <rect x="438" y="284" width="44" height="44" rx="11" />
+        <rect x="30" y="350" width="44" height="44" rx="11" class="lleno" />
+        <rect x="98" y="350" width="44" height="44" rx="11" />
+        <rect x="234" y="350" width="44" height="44" rx="11" />
+        <rect x="370" y="350" width="44" height="44" rx="11" />
       </g>
     </svg>
   `,
@@ -35,8 +51,37 @@ import { Component, input } from '@angular/core';
       display: block;
       width: 100%;
       height: 100%;
-      color: var(--brand-olive);
-      opacity: 0.085;
+      color: var(--brand-primary);
+      opacity: 0.1;
+    }
+
+    .decor .lleno {
+      fill: currentColor;
+      fill-opacity: 0.55;
+    }
+
+    .decor rect {
+      animation: decor-brillo 7s ease-in-out infinite;
+    }
+
+    .decor rect:nth-child(3n) {
+      animation-delay: -2.3s;
+    }
+
+    .decor rect:nth-child(4n) {
+      animation-delay: -4.6s;
+    }
+
+    @keyframes decor-brillo {
+      50% {
+        opacity: 0.35;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .decor rect {
+        animation: none;
+      }
     }
 
     .decor--espuma {

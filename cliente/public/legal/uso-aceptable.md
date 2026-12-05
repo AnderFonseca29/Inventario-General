@@ -1,9 +1,8 @@
 # Política de Uso Aceptable
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
-Esta política complementa los Términos y Condiciones y aplica a todos los usuarios de Stockora.
+Esta política complementa los Términos y Condiciones y aplica a todos los usuarios de Gestock.
 
 ## 1. Usos prohibidos
 
@@ -23,14 +22,14 @@ El Cliente y sus usuarios no pueden:
 ## 2. Datos sensibles y menores
 
 1. Los formularios no solicitan datos sensibles ni de menores.
-2. Si un usuario los ingresa en un campo libre, Stockora puede bloquearlos o suprimirlos y lo informará a la empresa-cliente.
+2. Si un usuario los ingresa en un campo libre, Gestock puede bloquearlos o suprimirlos y lo informará a la empresa-cliente.
 3. La empresa-cliente es responsable de evitar que sus usuarios carguen estos datos.
 
 ## 3. Seguridad
 
 1. El Cliente debe usar contraseñas robustas, no reutilizarlas y activar los mecanismos de seguridad disponibles.
-2. Debe reportar incidentes a [DATO PENDIENTE: seguridad@dominio] dentro de las **24 horas** siguientes a su detección.
-3. Stockora puede suspender cuentas comprometidas para proteger a otros usuarios y a los Titulares.
+2. Debe reportar incidentes a {{prestador.CORREO_SEGURIDAD}} dentro de las **24 horas** siguientes a su detección.
+3. Gestock puede suspender cuentas comprometidas para proteger a otros usuarios y a los Titulares.
 4. El Cliente no debe realizar pruebas de penetración sin autorización escrita.
 
 ## 4. Comunicaciones
@@ -44,7 +43,7 @@ El Cliente y sus usuarios no pueden:
 
 1. El Cliente no puede copiar, modificar, distribuir ni crear obras derivadas del software.
 2. Debe respetar las licencias de fuentes, íconos, imágenes y contenidos que cargue.
-3. Debe reportar infracciones a [DATO PENDIENTE: legal@dominio].
+3. Debe reportar infracciones a {{prestador.CORREO_LEGAL}}.
 
 ## 6. Consecuencias
 
@@ -56,11 +55,11 @@ El incumplimiento puede generar:
 - Reporte a autoridades competentes.
 - Acciones legales por daños.
 
-Stockora aplicará un criterio proporcional y documentará la decisión.
+Gestock aplicará un criterio proporcional y documentará la decisión.
 
 ## 7. Reporte de abusos
 
-Para reportar abuso, escriba a [DATO PENDIENTE: legal@dominio] o a [DATO PENDIENTE: seguridad@dominio] con la descripción, evidencias y datos de contacto. Responderemos en un plazo razonable.
+Para reportar abuso, escriba a {{prestador.CORREO_LEGAL}} o a {{prestador.CORREO_SEGURIDAD}} con la descripción, evidencias y datos de contacto. Responderemos en un plazo razonable.
 
 ---
 

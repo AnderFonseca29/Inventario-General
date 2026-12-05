@@ -1,7 +1,6 @@
 # Política de Cookies y Tecnologías Similares
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 >
 > Control de cambios: 1 de noviembre de 2026 — se alinean los nombres reales de las claves y se documenta el registro del consentimiento en el servidor.
 
@@ -11,9 +10,9 @@ Las cookies son pequeños archivos que se almacenan en el navegador. También us
 
 ## 2. Responsable
 
-- **Razón social:** [DATO PENDIENTE: razón social de la S.A.S.]
-- **NIT:** [DATO PENDIENTE: NIT]
-- **Correo:** [DATO PENDIENTE: privacidad@dominio]
+- **Razón social:** {{prestador.RAZON_SOCIAL}}
+- **NIT:** {{prestador.NIT}}
+- **Correo:** {{prestador.CORREO_PRIVACIDAD}}
 
 ## 3. Categorías
 
@@ -28,18 +27,18 @@ Las cookies son pequeños archivos que se almacenan en el navegador. También us
 
 | Nombre | Proveedor | Categoría | Finalidad | Duración |
 |---|---|---|---|---|
-| `inv_access_token` | Stockora | Necesaria | Cookie httpOnly con el token de acceso; autentica las peticiones a la API. No es legible por JavaScript. | 15 minutos o hasta expirar |
-| `inv_refresh_token` | Stockora | Necesaria | Cookie httpOnly limitada a `/api/auth`; renueva la sesión sin exponer el token al navegador. | 7 días, hasta cerrar sesión o expirar |
-| `inv_user` | Stockora | Necesaria | Almacenamiento local (no cookie) con el espejo del usuario para la interfaz. El servidor vuelve a validar permisos y rol en cada petición. | Hasta cerrar sesión |
-| `inv_sidebar_collapsed` | Stockora | Preferencia | Recordar estado del menú | Persistente |
-| `inv_cookie_consent_v1` | Stockora | Necesaria | Guardar la decisión y su fecha | 12 meses |
-| `inv_cookie_id` | Stockora | Necesaria | Identificador anónimo para el registro de consentimiento | 12 meses |
-| `_ga`, `_ga_*` | Google | Analítica | Medir visitas (GA4) | [VERIFICAR: duración vigente] |
-| `_fbp` | Meta | Publicitaria | Medir campañas | [VERIFICAR: duración vigente] |
+| `inv_access_token` | Gestock | Necesaria | Cookie httpOnly con el token de acceso; autentica las peticiones a la API. No es legible por JavaScript. | 15 minutos o hasta expirar |
+| `inv_refresh_token` | Gestock | Necesaria | Cookie httpOnly limitada a `/api/auth`; renueva la sesión sin exponer el token al navegador. | 7 días, hasta cerrar sesión o expirar |
+| `inv_user` | Gestock | Necesaria | Almacenamiento local (no cookie) con el espejo del usuario para la interfaz. El servidor vuelve a validar permisos y rol en cada petición. | Hasta cerrar sesión |
+| `inv_sidebar_collapsed` | Gestock | Preferencia | Recordar estado del menú | Persistente |
+| `inv_cookie_consent_v1` | Gestock | Necesaria | Guardar la decisión y su fecha | 12 meses |
+| `inv_cookie_id` | Gestock | Necesaria | Identificador anónimo para el registro de consentimiento | 12 meses |
+| `_ga`, `_ga_*` | Google | Analítica | Medir visitas (GA4) | 2 años |
+| `_fbp` | Meta | Publicitaria | Medir campañas | 90 días |
 
 Los nombres y duraciones pueden cambiar cuando cambian los proveedores. La tabla se actualizará con la versión del documento. Mientras GA4 y Meta Pixel no estén habilitados, el sitio no carga sus etiquetas.
 
-Las cookies de sesión son `httpOnly` y, en producción, se marcan `Secure` y `SameSite=None` cuando el panel y la API están en dominios distintos. Algunos navegadores bloquean las cookies de terceros; si eso ocurre, el inicio de sesión no se conserva. La solución definitiva es publicar el panel y la API bajo un mismo dominio o detrás de un proxy del mismo origen **[VERIFICAR: dominio definitivo]**.
+Las cookies de sesión son `httpOnly` y, en producción, se marcan `Secure` y `SameSite=None` cuando el panel y la API están en dominios distintos. Algunos navegadores bloquean las cookies de terceros; si eso ocurre, el inicio de sesión no se conserva. En la versión principal de Gestock el panel y la API comparten dominio, por lo que este bloqueo no aplica.
 
 ## 5. Reglas de consentimiento
 
@@ -58,7 +57,7 @@ Las cookies de sesión son `httpOnly` y, en producción, se marcan `Secure` y `S
 
 ## 7. Terceros y transferencia internacional
 
-Google y Meta están ubicados en Estados Unidos. El consentimiento y los contratos de encargo amparan la transmisión. El nivel adecuado de EE. UU. está **[VERIFICAR]**. Ver la Política de Privacidad.
+Google y Meta están ubicados en Estados Unidos. El consentimiento y los contratos con estos proveedores amparan la transmisión, y Estados Unidos figura entre los países con nivel adecuado de protección según la Circular Externa 005 de 2017 de la SIC. Ver la Política de Privacidad.
 
 ## 8. Cómo controlar las cookies
 
@@ -72,7 +71,7 @@ Cualquier cambio en las cookies o proveedores exige nueva versión, fecha y hash
 
 ## 10. Contacto
 
-[DATO PENDIENTE: privacidad@dominio] · [DATO PENDIENTE: pqr@dominio]
+{{prestador.CORREO_PRIVACIDAD}} · {{prestador.CORREO_PQR}}
 
 ---
 

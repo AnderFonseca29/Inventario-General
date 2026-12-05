@@ -82,7 +82,7 @@ const ACCESOS: Acceso[] = [
       @if (esOperativo()) {
         <p>
           Este es tu resumen personal. Aquí ves únicamente tu actividad: tus
-          cargues y tus movimientos de botellón.
+          cargues y su estado.
         </p>
       } @else {
         <p>
@@ -153,27 +153,21 @@ const ACCESOS: Acceso[] = [
 
         <div class="col">
           <div class="card card-body anim-up">
-            <div class="section-title"><app-icon name="bottle" /> Mis botellones</div>
-            @if (botellonPorTipo().length === 0) {
+            <div class="section-title"><app-icon name="truck" /> Mis cargues por estado</div>
+            @if (carguesPorEstado().length === 0) {
               <div class="empty">
-                <app-icon name="bottle" />
-                <div class="empty-title">Sin movimientos</div>
-                <div>No has registrado movimientos de botellón.</div>
+                <app-icon name="truck" />
+                <div class="empty-title">Sin cargues</div>
+                <div>Cuando te asignen un cargue lo verás aquí.</div>
               </div>
             } @else {
-              @for (b of botellonPorTipo(); track b.tipo) {
+              @for (b of carguesPorEstado(); track b.estado) {
                 <div class="bar-row">
-                  <span class="bar-label">{{ b.tipo }}</span>
+                  <span class="bar-label">{{ b.estado }}</span>
                   <div class="progress">
                     <div class="progress-bar" [style.width.%]="b.porcentaje"></div>
                   </div>
                   <span class="bar-count">{{ b.cantidad }}</span>
-                </div>
-              }
-              @if (conciliacionesPendientes() > 0) {
-                <div class="info-line warn">
-                  <app-icon name="warning" />
-                  <span>{{ conciliacionesPendientes() }} conciliación(es) pendiente(s)</span>
                 </div>
               }
             }
@@ -451,12 +445,8 @@ export class DashboardComponent {
   readonly membresiasRecientes = computed(
     () => this.resumen()?.membresias.recientes ?? [],
   );
-  readonly conciliacionesPendientes = computed(
-    () => this.resumen()?.conciliacionesPendientes ?? 0,
-  );
-
-  readonly botellonPorTipo = computed(() => {
-    const tipos = this.resumen()?.botellones.porTipo ?? [];
+  readonly carguesPorEstado = computed(() => {
+    const tipos = this.resumen()?.cargues.porEstado ?? [];
     const max = Math.max(...tipos.map((t) => t.cantidad), 1);
     return tipos.map((t) => ({
       ...t,
@@ -489,11 +479,12 @@ export class DashboardComponent {
           sub: 'En borrador',
         },
         {
-          label: 'Botellones',
-          valor: r?.botellones.total ?? 0,
-          icono: 'bottle',
-          tint: 'tint-accent',
-          sub: 'Movimientos registrados',
+          label: 'Confirmados',
+          valor:
+            r?.cargues.porEstado.find((e) => e.estado === 'CONFIRMADO')?.cantidad ?? 0,
+          icono: 'check',
+          tint: 'tint-success',
+          sub: 'Listos para despacho',
         },
       ];
       // Las membresias son del dueno de la empresa: no se le anuncian a los

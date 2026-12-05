@@ -76,7 +76,7 @@ export class InventarioService {
         take: filtros.take,
         include: {
           producto: {
-            select: { id: true, sku: true, nombre: true, esBotellon: true },
+            select: { id: true, sku: true, nombre: true },
           },
           bodega: { select: { id: true, nombre: true, tipo: true } },
         },

@@ -66,10 +66,10 @@ export class TelegramController {
     const enviado = await this.telegram.enviar(
       cuenta.chatId,
       [
-        '<b>✅ GESTOCK – Mensaje de prueba</b>',
+        '<b>✅ Gestock – Mensaje de prueba</b>',
         '',
         'La conexion con Telegram funciona correctamente.',
-        'Recibiras aqui las alertas que configures en GESTOCK.',
+        'Recibiras aqui las alertas que configures en Gestock.',
       ].join('\n'),
     );
     return {
@@ -95,7 +95,7 @@ export class TelegramController {
   async probarGrupo() {
     const enviado = await this.telegram.enviarGrupo(
       [
-        '<b>✅ GESTOCK – Prueba del grupo de alertas</b>',
+        '<b>✅ Gestock – Prueba del grupo de alertas</b>',
         '',
         'Este grupo recibira las alertas criticas configuradas.',
       ].join('\n'),
@@ -148,9 +148,9 @@ export class TelegramController {
         await this.telegram.enviar(
           chat,
           [
-            '<b>GESTOCK Notificaciones</b>',
+            '<b>Gestock Notificaciones</b>',
             '',
-            'Para vincular tu cuenta abre GESTOCK, entra a Notificaciones → Configuracion y pulsa «Conectar Telegram».',
+            'Para vincular tu cuenta abre Gestock, entra a Notificaciones → Configuracion y pulsa «Conectar Telegram».',
             'Luego envia aqui: <code>/start CODIGO</code>',
             '',
             'Si estas configurando un grupo, envia <code>/id</code> para conocer el identificador del chat.',
@@ -165,7 +165,7 @@ export class TelegramController {
           [
             '<b>✅ Cuenta vinculada</b>',
             '',
-            'GESTOCK quedo conectado a este chat.',
+            'Gestock quedo conectado a este chat.',
             'Recibiras las alertas que actives en Configuracion de notificaciones.',
             '',
             'Comandos disponibles:',
@@ -201,8 +201,8 @@ export class TelegramController {
       await this.telegram.enviar(
         chat,
         desvinculado
-          ? 'La cuenta fue desvinculada. Puedes volver a conectarla desde GESTOCK.'
-          : 'Este chat no estaba vinculado a ninguna cuenta de GESTOCK.',
+          ? 'La cuenta fue desvinculada. Puedes volver a conectarla desde Gestock.'
+          : 'Este chat no estaba vinculado a ninguna cuenta de Gestock.',
       );
       return;
     }
@@ -212,8 +212,8 @@ export class TelegramController {
       await this.telegram.enviar(
         chat,
         cuenta
-          ? '<b>✅ Vinculacion activa</b>\n\nEste chat recibe alertas de GESTOCK.'
-          : 'Este chat no esta vinculado. Genera un codigo en GESTOCK y envia /start CODIGO.',
+          ? '<b>✅ Vinculacion activa</b>\n\nEste chat recibe alertas de Gestock.'
+          : 'Este chat no esta vinculado. Genera un codigo en Gestock y envia /start CODIGO.',
       );
       return;
     }
@@ -221,7 +221,7 @@ export class TelegramController {
     await this.telegram.enviar(
       chat,
       [
-        '<b>GESTOCK Notificaciones</b>',
+        '<b>Gestock Notificaciones</b>',
         '',
         'Comandos disponibles:',
         '/start CODIGO – vincular la cuenta',

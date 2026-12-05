@@ -25,7 +25,7 @@ export interface Existencia {
   bodegaId: string;
   cantidad: string;
   reservado: string;
-  producto: { id: string; sku: string; nombre: string; esBotellon: boolean };
+  producto: { id: string; sku: string; nombre: string };
   bodega: { id: string; nombre: string; tipo: string };
 }
 

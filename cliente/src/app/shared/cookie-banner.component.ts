@@ -120,7 +120,7 @@ import { ConsentimientoService } from '../core/services/consentimiento.service';
         display: block;
         margin-bottom: 0.35rem;
         color: var(--brand-text);
-        font-family: var(--brand-font-serif);
+        font-family: var(--brand-font-display);
         font-size: 1.05rem;
         font-weight: 600;
       }

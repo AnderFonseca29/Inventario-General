@@ -14,6 +14,7 @@ const valido = {
   nombreAdmin: 'Ana Pérez',
   email: 'ana@empresa.com',
   password: 'Roble*2026',
+  codigoVerificacion: '482913',
   aceptaTerminos: true,
 };
 

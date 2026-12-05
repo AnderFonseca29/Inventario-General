@@ -51,22 +51,107 @@ interface ProductoStock {
 }
 
 const AYUDA = [
-  '**Puedo ayudarte con datos reales de GESTOCK**',
+  '**Soy el asistente de Gestock**',
   '',
-  '- Inventario: resumen, productos agotados y stock bajo.',
-  '- Movimientos recientes y recepciones (IoT y materia prima).',
-  '- Estado de sensores, clasificaciones y fallos del ESP32.',
-  '- Incidencias de mantenimiento.',
-  '- Usuarios y auditoria (si tu rol lo permite).',
+  'Analizo tus datos reales y te explico cómo usar el sistema.',
+  '',
+  '**Datos que puedo consultar**',
+  '- Resumen del inventario, agotados y stock bajo.',
+  '- Existencias por bodega y valor a costo.',
+  '- Rotación: qué se vende más, qué no se mueve y qué reponer.',
+  '- Movimientos y entradas recientes.',
+  '- Incidencias, usuarios y auditoría (si tu rol lo permite).',
+  '',
+  '**También te explico**',
+  '- "Cómo registro una entrada"',
+  '- "Qué es un cargue"',
+  '- "Cómo hago un traslado entre bodegas"',
   '',
   '**Ejemplos**',
-  '- "Como esta el inventario hoy"',
-  '- "Que productos estan en stock bajo"',
-  '- "Ultimos movimientos"',
-  '- "Como va la recepcion IoT"',
+  '- "Qué debo reponer esta semana"',
+  '- "Cuánto tengo en cada bodega"',
+  '- "Qué productos no se mueven"',
   '',
   'Soy de solo lectura: no registro ni confirmo operaciones.',
 ].join('\n');
+
+/**
+ * Guia de uso: respuestas que explican conceptos y pasos del sistema. Se
+ * buscan por palabras clave; el primer tema que coincide gana.
+ */
+const GUIA: { patron: RegExp; respuesta: string }[] = [
+  {
+    patron: /(cargue|cargar (un |el )?vendedor|despacho)/,
+    respuesta: [
+      '**Qué es un cargue**',
+      'Es la mercancía que entregas a un vendedor o repartidor para que la lleve a la calle. Al confirmarlo, Gestock descuenta el stock de las bodegas de origen.',
+      '',
+      '**Cómo crearlo**',
+      '1. Ve a **Cargues** → **Nuevo cargue**.',
+      '2. Elige el vendedor.',
+      '3. Agrega cada producto con su cantidad y la **bodega de donde sale**: puedes combinar varias bodegas en el mismo cargue.',
+      '4. Guarda el borrador y pulsa **Confirmar** cuando la mercancía salga.',
+      '',
+      'Si te equivocas, **Anular** devuelve el stock a cada bodega.',
+    ].join('\n'),
+  },
+  {
+    patron: /(traslado|transferencia|mover (mercancia|producto)s? entre|pasar .* a otra bodega)/,
+    respuesta: [
+      '**Traslado entre bodegas**',
+      '1. Ve a **Inventario** → **Documentos** → **Nuevo documento**.',
+      '2. Tipo **Transferencia**, bodega de origen y bodega de destino.',
+      '3. Agrega los productos y cantidades.',
+      '4. Confirma el documento: el stock sale del origen y entra al destino en un solo paso.',
+    ].join('\n'),
+  },
+  {
+    patron: /(registr|crear|hacer|ingresar).*(entrada|compra|mercancia nueva)|como (entra|ingreso)/,
+    respuesta: [
+      '**Registrar una entrada de mercancía**',
+      '1. Ve a **Inventario** → **Documentos** → **Nuevo documento**.',
+      '2. Tipo **Entrada** y la bodega que recibe.',
+      '3. Agrega cada producto con su cantidad y costo unitario.',
+      '4. Revisa y pulsa **Confirmar**: el stock sube y queda el movimiento en el historial.',
+      '',
+      'Un documento en borrador no mueve stock hasta que lo confirmas.',
+    ].join('\n'),
+  },
+  {
+    patron: /(ajuste|conteo|inventario fisico|diferencia de stock|cuadrar)/,
+    respuesta: [
+      '**Ajustes de inventario**',
+      'Usa un documento de **Ajuste** cuando el conteo físico no coincide con el sistema (roturas, pérdidas o sobrantes).',
+      '1. **Inventario** → **Documentos** → **Nuevo documento** → tipo **Ajuste**.',
+      '2. Indica la bodega, el producto, la cantidad y el motivo.',
+      '3. Confirma. Queda en auditoría quién lo hizo y por qué.',
+    ].join('\n'),
+  },
+  {
+    patron:
+      /(que es|significa|diferencia entre).*(existencia|stock|bodega|sku|costo|documento|borrador|confirmad|anulad)/,
+    respuesta: [
+      '**Conceptos básicos**',
+      '- **Producto / SKU**: el articulo que vendes y su codigo unico.',
+      '- **Bodega**: lugar físico donde guardas mercancía. Puedes tener varias.',
+      '- **Existencia (stock)**: unidades de un producto en una bodega.',
+      '- **Documento**: entrada, salida, ajuste o traslado. En **borrador** no mueve stock; al **confirmarlo**, sí.',
+      '- **Anular**: revierte un documento o cargue confirmado y deja el historial.',
+      '- **Costo**: lo que te cuesta el producto; con el se calcula el valor del inventario.',
+    ].join('\n'),
+  },
+  {
+    patron: /(empez|primeros pasos|como inicio|configurar (la )?empresa|por donde comienzo)/,
+    respuesta: [
+      '**Primeros pasos en Gestock**',
+      '1. **Catalogos**: crea categorias, unidades de medida y tus productos.',
+      '2. **Inventario** → **Bodegas**: crea tus bodegas.',
+      '3. Registra una **Entrada** con el stock inicial de cada bodega.',
+      '4. **Usuarios** y **Roles**: invita a tu equipo con los permisos justos.',
+      '5. Revisa el **Panel** y las **Notificaciones** para seguir el dia a dia.',
+    ].join('\n'),
+  },
+];
 
 @Injectable()
 export class IaService {
@@ -118,7 +203,7 @@ export class IaService {
         );
         resultado = await this.responderLocal(ctx, dto.mensaje);
         resultado.respuesta +=
-          '\n\n_El proveedor externo de IA no respondio; esta respuesta se genero con el motor local de GESTOCK usando datos reales._';
+          '\n\n_El proveedor externo de IA no respondio; esta respuesta se genero con el motor local de Gestock usando datos reales._';
         resultado.proveedor = 'local (respaldo)';
       }
     } else {
@@ -154,9 +239,13 @@ export class IaService {
       proveedor: resultado.proveedor,
       aviso:
         resultado.proveedor === 'local'
-          ? 'Asistente local: respuestas deterministas sobre datos reales de GESTOCK, sin proveedor externo.'
+          ? 'Asistente local: respuestas deterministas sobre datos reales de Gestock, sin proveedor externo.'
           : null,
     };
+  }
+
+  insights(empresaId: string, usuario: AuthenticatedUser) {
+    return this.tools.insights({ empresaId, usuarioId: usuario.id, permisos: usuario.permisos });
   }
 
   async eliminarConversacion(empresaId: string, usuarioId: string, id: string) {
@@ -310,10 +399,30 @@ export class IaService {
     }
 
     if (
-      /(stock bajo|reponer|reposicion|reposición|debajo del minimo|bajo minimo|faltan|escasez)/.test(
+      /^(como|que es|que significa|cual es la diferencia|explica|explicame|ayudame a entender)/.test(
+        texto,
+      ) ||
+      /(primeros pasos|por donde comienzo)/.test(texto)
+    ) {
+      const tema = GUIA.find((g) => g.patron.test(texto));
+      if (tema) return final(tema.respuesta);
+    }
+
+    if (
+      /(reponer|reposicion|comprar|pedido sugerido|cobertura|cuantos dias|rotacion|mas vendid|mas sale|no se mueve|sin movimiento|quieto|inmovilizad)/.test(
         texto,
       )
     ) {
+      const r = await ejecutar('analisis_rotacion');
+      return final(this.formatearRotacion(r));
+    }
+
+    if (/(bodega|almacen|sucursal|donde esta|por ubicacion)/.test(texto)) {
+      const r = await ejecutar('existencias_por_bodega');
+      return final(this.formatearBodegas(r));
+    }
+
+    if (/(stock bajo|debajo del minimo|bajo minimo|faltan|escasez)/.test(texto)) {
       const r = await ejecutar('stock_bajo');
       return final(this.formatearStockBajo(r, false));
     }
@@ -332,16 +441,13 @@ export class IaService {
       return final(this.formatearMovimientos(r));
     }
 
-    if (/(recepcion|recepciones|recib|ingreso de mercancia|materia prima)/.test(texto)) {
-      const r = await ejecutar('recepciones_recientes', { limite: 10 });
-      return final(this.formatearRecepciones(r));
-    }
-
     if (
-      /(iot|esp32|sensor|mqtt|clasificacion|clasificador|camara|hardware|dispositivo)/.test(texto)
+      /(recepcion|recepciones|recib|ingreso de mercancia|materia prima|entradas recientes)/.test(
+        texto,
+      )
     ) {
-      const r = await ejecutar('alertas_iot', { limite: 10 });
-      return final(this.formatearIot(r));
+      const r = await ejecutar('entradas_recientes', { limite: 10 });
+      return final(this.formatearEntradas(r));
     }
 
     if (/(mantenimiento|incidencia|falla|averia|reparacion|tecnico)/.test(texto)) {
@@ -393,7 +499,7 @@ export class IaService {
     ctx: ContextoIa,
     ejecutar: (nombre: string, args?: Record<string, unknown>) => Promise<ResultadoHerramienta>,
   ): Promise<string> {
-    const secciones: string[] = ['**Reporte operativo de GESTOCK**', ''];
+    const secciones: string[] = ['**Reporte operativo de Gestock**', ''];
 
     const resumen = await ejecutar('resumen_inventario');
     if (resumen.ok) {
@@ -413,31 +519,17 @@ export class IaService {
       );
     }
 
-    const recepciones = await ejecutar('recepciones_recientes', { limite: 5 });
-    if (recepciones.ok) {
-      const d = recepciones.datos as {
-        recepcionesIot: { estado: string }[];
-        recepcionesMateriaPrima: unknown[];
+    const rotacion = await ejecutar('analisis_rotacion');
+    if (rotacion.ok) {
+      const d = rotacion.datos as {
+        reponer: unknown[];
+        sinMovimiento: unknown[];
+        capitalInmovilizado: number;
       };
       secciones.push(
-        '**Recepciones recientes**',
-        `- IoT: ${d.recepcionesIot.length} registros`,
-        `- Materia prima: ${d.recepcionesMateriaPrima.length} registros`,
-        '',
-      );
-    }
-
-    const iot = await ejecutar('alertas_iot', { limite: 5 });
-    if (iot.ok) {
-      const d = iot.datos as {
-        dispositivos: { estado: string }[];
-        recepcionesFallidas: unknown[];
-      };
-      const online = d.dispositivos.filter((x) => x.estado === 'online').length;
-      secciones.push(
-        '**Recepcion inteligente**',
-        `- Dispositivos: ${d.dispositivos.length} (${online} en linea)`,
-        `- Recepciones fallidas: ${d.recepcionesFallidas.length}`,
+        '**Rotación (30 días)**',
+        `- Productos por reponer: ${d.reponer.length}`,
+        `- Sin movimiento: ${d.sinMovimiento.length} (capital inmovilizado $ ${numero(d.capitalInmovilizado)})`,
         '',
       );
     }
@@ -593,7 +685,7 @@ export class IaService {
       return '**No hay movimientos de inventario registrados.**';
     }
     return [
-      '**Ultimos movimientos**',
+      '**Últimos movimientos**',
       '',
       ...d.movimientos.map(
         (m) =>
@@ -602,22 +694,22 @@ export class IaService {
           )} · ${m.bodega} · ${m.responsable}`,
       ),
       '',
-      '**Ultimos 30 dias por tipo**',
+      '**Últimos 30 días por tipo**',
       ...d.porTipoUltimos30Dias.map((t) => `- ${t.tipo}: ${t.cantidad} movimientos`),
     ].join('\n');
   }
 
-  private formatearRecepciones(r: ResultadoHerramienta): string {
+  private formatearEntradas(r: ResultadoHerramienta): string {
     if (!r.ok) return this.respuestaError(r);
     const d = r.datos as {
-      recepcionesIot: {
-        codigo: string;
-        producto: string | null;
+      entradas: {
+        tipo: string;
+        producto: string;
+        sku: string;
+        bodega: string;
         cantidad: number;
-        estado: string;
-        operacion: string;
+        referencia: string | null;
         fecha: string;
-        mensaje: string | null;
       }[];
       recepcionesMateriaPrima: {
         materiaPrima: string;
@@ -627,91 +719,108 @@ export class IaService {
         fecha: string;
       }[];
     };
-    const lineas = ['**Recepciones recientes**', ''];
-    if (d.recepcionesIot.length > 0) {
-      lineas.push('**Recepcion inteligente (IoT)**');
-      for (const x of d.recepcionesIot.slice(0, 10)) {
-        lineas.push(
-          `- ${x.codigo} · ${x.producto ?? 'producto no asociado'} · ${x.cantidad} unidades · ${x.estado}${x.mensaje ? ` · ${x.mensaje}` : ''}`,
-        );
-      }
-      lineas.push('');
+    const lineas = ['**Entradas recientes**', ''];
+    for (const x of d.entradas.slice(0, 10)) {
+      lineas.push(
+        `- ${fecha(x.fecha)} · ${x.producto} (${x.sku}) · ${numero(x.cantidad)} · ${x.bodega}${x.referencia ? ` · ${x.referencia}` : ''}`,
+      );
     }
     if (d.recepcionesMateriaPrima.length > 0) {
-      lineas.push('**Materia prima**');
+      lineas.push('', '**Materia prima**');
       for (const x of d.recepcionesMateriaPrima.slice(0, 10)) {
         lineas.push(
           `- ${x.materiaPrima} · ${numero(x.cantidad)} · ${x.proveedor ?? 'sin proveedor'} · lote ${x.lote ?? 'N/D'}`,
         );
       }
-      lineas.push('');
     }
-    if (lineas.length === 2) {
-      return 'No hay recepciones registradas en los modulos que puedes consultar.';
+    if (d.entradas.length === 0 && d.recepcionesMateriaPrima.length === 0) {
+      return 'No hay entradas registradas todavia. Registra una en Inventario → Documentos → Entrada.';
     }
-    lineas.push(
-      '**Nota**',
-      'El estado COMPLETADA significa que el ESP32 confirmo el movimiento fisico. CLASIFICANDO aun espera esa confirmacion.',
-    );
     return lineas.join('\n');
   }
 
-  private formatearIot(r: ResultadoHerramienta): string {
+  private formatearBodegas(r: ResultadoHerramienta): string {
+    if (!r.ok) return this.respuestaError(r);
+    const bodegas = r.datos as {
+      bodega: string;
+      codigo: string;
+      referencias: number;
+      unidades: number;
+      valorCosto: number;
+      principales: { producto: string; cantidad: number }[];
+    }[];
+    if (bodegas.length === 0) {
+      return 'Aun no tienes bodegas activas. Crealas en Inventario → Bodegas.';
+    }
+    const total = bodegas.reduce((t, b) => t + b.valorCosto, 0);
+    const lineas = ['**Existencias por bodega**', ''];
+    for (const b of bodegas) {
+      const participacion = total > 0 ? Math.round((b.valorCosto / total) * 100) : 0;
+      lineas.push(
+        `**${b.bodega}** (${b.codigo}) · ${b.referencias} referencias · ${numero(b.unidades)} unidades · $ ${numero(b.valorCosto)} (${participacion}%)`,
+      );
+      for (const x of b.principales.slice(0, 3)) {
+        lineas.push(`  - ${x.producto}: ${numero(x.cantidad)}`);
+      }
+    }
+    lineas.push('', '**Analisis**', `Valor total a costo: $ ${numero(total)}.`);
+    return lineas.join('\n');
+  }
+
+  private formatearRotacion(r: ResultadoHerramienta): string {
     if (!r.ok) return this.respuestaError(r);
     const d = r.datos as {
-      dispositivos: {
-        deviceId: string;
+      periodoDias: number;
+      productosAnalizados: number;
+      masRotacion: {
         nombre: string;
-        estado: string;
-        ultimaConexion: string | null;
+        sku: string;
+        salidas30Dias: number;
+        diasCobertura: number | null;
       }[];
-      eventos: {
-        tipo: string;
-        dispositivo: string | null;
-        datos: unknown;
-        fecha: string;
+      sinMovimiento: { nombre: string; sku: string; stock: number; valorCosto: number }[];
+      reponer: {
+        nombre: string;
+        sku: string;
+        stock: number;
+        diasCobertura: number | null;
+        sugerido: number;
       }[];
-      recepcionesFallidas: {
-        operacion: string;
-        codigo: string;
-        motivo: string | null;
-        fecha: string;
-      }[];
+      capitalInmovilizado: number;
     };
-    const lineas = ['**Estado de la recepcion inteligente**', ''];
-    if (d.dispositivos.length === 0) {
-      lineas.push(
-        '- No hay dispositivos IoT registrados.',
-        '',
-        '**Proximo paso**',
-        'Registra el ESP32 en Recepcion IoT → Dispositivos o define IOT_EMPRESA_ID para asociar los mensajes MQTT.',
-      );
-      return lineas.join('\n');
+    if (d.productosAnalizados === 0) {
+      return 'Aun no hay productos con control de inventario para analizar.';
     }
-    lineas.push('**Dispositivos**');
-    for (const x of d.dispositivos) {
-      lineas.push(
-        `- ${x.nombre} (${x.deviceId}): ${x.estado} · ultima conexion ${x.ultimaConexion ? fecha(x.ultimaConexion) : 'sin registro'}`,
-      );
-    }
-    lineas.push('', '**Ultimos eventos**');
-    if (d.eventos.length === 0) {
-      lineas.push('- Sin eventos registrados.');
+    const lineas = [`**Analisis de rotacion (ultimos ${d.periodoDias} dias)**`, ''];
+    lineas.push('**Reponer pronto**');
+    if (d.reponer.length === 0) {
+      lineas.push('- Ningun producto baja de 15 dias de cobertura.');
     } else {
-      for (const x of d.eventos.slice(0, 10)) {
-        lineas.push(`- ${fecha(x.fecha)} · ${x.tipo} · ${x.dispositivo ?? 'sin dispositivo'}`);
+      for (const x of d.reponer) {
+        lineas.push(
+          `- ${x.nombre} (${x.sku}): ${numero(x.stock)} en stock · ~${x.diasCobertura} días · sugerido ${numero(x.sugerido)}`,
+        );
       }
     }
-    if (d.recepcionesFallidas.length > 0) {
-      lineas.push('', '**Recepciones fallidas**');
-      for (const x of d.recepcionesFallidas) {
-        lineas.push(`- ${x.codigo} · operacion ${x.operacion} · ${x.motivo ?? 'sin detalle'}`);
+    lineas.push('', '**Mas rotacion**');
+    if (d.masRotacion.length === 0) {
+      lineas.push('- No hay salidas registradas en el periodo.');
+    } else {
+      for (const x of d.masRotacion.slice(0, 5)) {
+        lineas.push(`- ${x.nombre}: ${numero(x.salidas30Dias)} unidades`);
       }
+    }
+    if (d.sinMovimiento.length > 0) {
+      lineas.push('', '**Sin movimiento**');
+      for (const x of d.sinMovimiento.slice(0, 5)) {
+        lineas.push(`- ${x.nombre}: ${numero(x.stock)} unidades · $ ${numero(x.valorCosto)}`);
+      }
+      lineas.push(`Capital inmovilizado: $ ${numero(d.capitalInmovilizado)}.`);
     }
     lineas.push(
       '',
-      '**Proximo paso**',
-      'Si el dispositivo aparece offline, revisa energia, WiFi y credenciales MQTT del ESP32.',
+      '**Recomendacion**',
+      'Prioriza la compra de lo que tiene menos días de cobertura y evalúa promociones para lo que no se mueve.',
     );
     return lineas.join('\n');
   }
@@ -724,7 +833,6 @@ export class IaService {
         titulo: string;
         estado: string;
         prioridad: string;
-        equipo: string | null;
         responsable: string | null;
         fecha: string;
       }[];
@@ -740,7 +848,7 @@ export class IaService {
       '**Mas recientes**',
       ...d.recientes.map(
         (x) =>
-          `- ${x.titulo} · ${x.estado} · prioridad ${x.prioridad}${x.equipo ? ` · ${x.equipo}` : ''}${x.responsable ? ` · ${x.responsable}` : ''}`,
+          `- ${x.titulo} · ${x.estado} · prioridad ${x.prioridad}${x.responsable ? ` · ${x.responsable}` : ''}`,
       ),
     ].join('\n');
   }
@@ -817,11 +925,17 @@ export class IaService {
 }
 
 function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+  return (
+    texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      // Los signos de apertura del español (¿ ¡) no deben impedir que una
+      // pregunta como «¿Cómo hago un cargue?» se reconozca por su inicio.
+      .replace(/[¿¡?!]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 function extraerBusqueda(mensaje: string): string | null {

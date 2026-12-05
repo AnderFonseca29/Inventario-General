@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { TelegramCuentaService } from '../telegram/telegram-cuenta.service';
 import { TelegramService } from '../telegram/telegram.service';
+import { CorreoService } from '../correo/correo.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { construirPaginado } from '../common/utils/paginacion';
 import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
@@ -16,13 +17,18 @@ import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notifi
  */
 const PERMISO_POR_CATEGORIA: Record<CategoriaNotificacion, string[] | null> = {
   INVENTARIO: [PERMISOS.INVENTARIO_VER],
-  RECEPCION: [PERMISOS.INVENTARIO_VER, PERMISOS.IOT_VER],
-  IOT: [PERMISOS.IOT_VER],
   MANTENIMIENTO: [PERMISOS.MANTENIMIENTO_VER],
   SEGURIDAD: [PERMISOS.AUDITORIA_VER],
   AUDITORIA: [PERMISOS.AUDITORIA_VER],
   IA: [PERMISOS.IA_USAR],
   SISTEMA: null,
+};
+
+const ETIQUETA_PRIORIDAD: Record<PrioridadNotificacion, string> = {
+  CRITICA: 'Urgente',
+  ALTA: 'Importante',
+  MEDIA: '',
+  BAJA: '',
 };
 
 const ICONO_PRIORIDAD: Record<PrioridadNotificacion, string> = {
@@ -59,6 +65,7 @@ export class NotificacionesService {
     private readonly telegram: TelegramService,
     private readonly telegramCuentas: TelegramCuentaService,
     private readonly config: ConfigService,
+    private readonly correo: CorreoService,
   ) {}
 
   // ----------------------------- Creacion -----------------------------
@@ -91,6 +98,10 @@ export class NotificacionesService {
       // Telegram se envia en segundo plano: el inventario no espera a Telegram.
       void this.enviarTelegram(notificacion).catch((error) =>
         this.logger.warn(`Fallo el envio por Telegram: ${(error as Error).message}`),
+      );
+      // Correo tambien en segundo plano: nunca bloquea la operacion.
+      void this.enviarCorreos(notificacion).catch((error) =>
+        this.logger.warn(`Fallo el envio por correo: ${(error as Error).message}`),
       );
 
       return notificacion;
@@ -259,6 +270,7 @@ export class NotificacionesService {
       }));
     return {
       telegramActivo: preferencia.telegramActivo,
+      correoActivo: preferencia.correoActivo,
       categorias: preferencia.categorias,
     };
   }
@@ -269,18 +281,84 @@ export class NotificacionesService {
       where: { usuarioId },
       update: {
         ...(dto.telegramActivo !== undefined ? { telegramActivo: dto.telegramActivo } : {}),
+        ...(dto.correoActivo !== undefined ? { correoActivo: dto.correoActivo } : {}),
         ...(categorias ? { categorias } : {}),
       },
       create: {
         usuarioId,
         telegramActivo: dto.telegramActivo ?? false,
+        correoActivo: dto.correoActivo ?? true,
         categorias: categorias ?? [],
       },
     });
     return {
       telegramActivo: preferencia.telegramActivo,
+      correoActivo: preferencia.correoActivo,
       categorias: preferencia.categorias,
     };
+  }
+
+  // ------------------------------ Correo ------------------------------
+
+  /**
+   * Envia la notificacion al correo de cada destinatario que puede verla:
+   * - Personal: solo a su usuario.
+   * - De empresa: a los usuarios activos cuyo rol permite ver la categoria.
+   * Respeta la preferencia "correoActivo" (por defecto activa) y las categorias
+   * elegidas por el usuario.
+   */
+  private async enviarCorreos(notificacion: Notificacion): Promise<void> {
+    if (!this.correo.configurado() && this.config.get<string>('NODE_ENV') === 'production') return;
+
+    const requeridos = PERMISO_POR_CATEGORIA[notificacion.categoria];
+    const usuarios = await this.prisma.usuario.findMany({
+      where: {
+        empresaId: notificacion.empresaId,
+        activo: true,
+        ...(notificacion.usuarioId ? { id: notificacion.usuarioId } : {}),
+      },
+      select: {
+        email: true,
+        nombre: true,
+        preferenciaNotificacion: { select: { correoActivo: true, categorias: true } },
+        roles: {
+          select: {
+            rol: { select: { permisos: { select: { permiso: { select: { codigo: true } } } } } },
+          },
+        },
+      },
+      take: 100,
+    });
+
+    const destinatarios = usuarios.filter((u) => {
+      const preferencia = u.preferenciaNotificacion;
+      if (preferencia && !preferencia.correoActivo) return false;
+      if (preferencia && !this.categoriaPermitida(preferencia.categorias, notificacion.categoria)) {
+        return false;
+      }
+      if (notificacion.usuarioId || requeridos === null) return true;
+      const permisos = new Set(u.roles.flatMap((r) => r.rol.permisos.map((p) => p.permiso.codigo)));
+      return requeridos.some((permiso) => permisos.has(permiso));
+    });
+    if (destinatarios.length === 0) return;
+
+    const appUrl = (this.config.get<string>('APP_URL') ?? 'http://localhost:4200').replace(
+      /\/+$/,
+      '',
+    );
+    const etiqueta = ETIQUETA_PRIORIDAD[notificacion.prioridad];
+    await Promise.allSettled(
+      destinatarios.map((u) =>
+        this.correo.enviar({
+          para: u.email,
+          asunto: `${etiqueta ? `[${etiqueta}] ` : ''}${notificacion.titulo}`,
+          titulo: notificacion.titulo,
+          parrafos: notificacion.mensaje.split('\n').filter((linea) => linea.trim()),
+          boton: { texto: 'Ver en Gestock', url: `${appUrl}/notificaciones` },
+          nota: 'Recibes este correo porque tienes activas las notificaciones por correo. Puedes cambiarlo en Notificaciones → Preferencias.',
+        }),
+      ),
+    );
   }
 
   // ----------------------------- Telegram -----------------------------
@@ -348,7 +426,7 @@ export class NotificacionesService {
   private formatear(notificacion: Notificacion): string {
     const escapar = (texto: string) => this.telegram.escaparHtml(texto);
     return [
-      `${ICONO_PRIORIDAD[notificacion.prioridad]} <b>GESTOCK – ${escapar(notificacion.titulo)}</b>`,
+      `${ICONO_PRIORIDAD[notificacion.prioridad]} <b>Gestock – ${escapar(notificacion.titulo)}</b>`,
       '',
       escapar(notificacion.mensaje),
       '',

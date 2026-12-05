@@ -7,14 +7,14 @@ describe('ConsentimientoService', () => {
   const ventana = window as Window & {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
-    __stockoraConsentDefault?: boolean;
+    __gestockConsentDefault?: boolean;
   };
   const fetchMock = vi.fn().mockResolvedValue({ ok: true });
 
   beforeEach(() => {
     localStorage.clear();
     ventana.dataLayer = [];
-    ventana.__stockoraConsentDefault = false;
+    ventana.__gestockConsentDefault = false;
     delete ventana.gtag;
     fetchMock.mockClear();
     vi.stubGlobal('fetch', fetchMock);

@@ -32,6 +32,10 @@ export class ActualizarPreferenciasDto {
   telegramActivo?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  correoActivo?: boolean;
+
+  @IsOptional()
   @IsArray()
   @IsEnum(CategoriaNotificacion, { each: true })
   categorias?: CategoriaNotificacion[];

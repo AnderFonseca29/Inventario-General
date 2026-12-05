@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERMISOS } from '../common/constants/permisos';
 
@@ -32,6 +33,9 @@ export interface DefinicionHerramienta {
   };
 }
 
+/** Movimientos que sacan unidades de la empresa (no incluye traslados internos). */
+const TIPOS_SALIDA: TipoMovimiento[] = ['SALIDA', 'CARGUE', 'CONSUMO_PRODUCCION', 'MERMA'];
+
 const SIN_PARAMETROS = {
   type: 'object',
   properties: {},
@@ -39,7 +43,7 @@ const SIN_PARAMETROS = {
 };
 
 /**
- * Herramientas del agente GESTOCK AI (v1: SOLO LECTURA).
+ * Herramientas del asistente de Gestock (SOLO LECTURA).
  *
  * No hay SQL libre ni acciones de escritura. Cada herramienta valida en el
  * backend el permiso del usuario y limita todas las consultas a su empresa.
@@ -106,8 +110,9 @@ export class IaToolsService {
       {
         type: 'function',
         function: {
-          name: 'recepciones_recientes',
-          description: 'Devuelve las ultimas recepciones IoT y de materia prima registradas.',
+          name: 'entradas_recientes',
+          description:
+            'Devuelve las ultimas entradas y devoluciones de inventario y las recepciones de materia prima.',
           parameters: {
             type: 'object',
             properties: {
@@ -120,16 +125,19 @@ export class IaToolsService {
       {
         type: 'function',
         function: {
-          name: 'alertas_iot',
+          name: 'existencias_por_bodega',
           description:
-            'Devuelve el estado de los dispositivos IoT, los ultimos eventos y las recepciones con fallo.',
-          parameters: {
-            type: 'object',
-            properties: {
-              limite: { type: 'integer', minimum: 1, maximum: 30 },
-            },
-            additionalProperties: false,
-          },
+            'Devuelve, por cada bodega activa, las referencias, unidades, valor a costo y principales productos.',
+          parameters: SIN_PARAMETROS,
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'analisis_rotacion',
+          description:
+            'Analiza los ultimos 30 dias: productos con mas salidas, productos sin movimiento, dias de cobertura y cantidades sugeridas para reponer.',
+          parameters: SIN_PARAMETROS,
         },
       },
       {
@@ -195,10 +203,12 @@ export class IaToolsService {
           return await this.stockBajo(ctx);
         case 'movimientos_recientes':
           return await this.movimientosRecientes(ctx, this.limite(argumentos.limite, 10, 30));
-        case 'recepciones_recientes':
-          return await this.recepcionesRecientes(ctx, this.limite(argumentos.limite, 10, 30));
-        case 'alertas_iot':
-          return await this.alertasIot(ctx, this.limite(argumentos.limite, 10, 30));
+        case 'entradas_recientes':
+          return await this.entradasRecientes(ctx, this.limite(argumentos.limite, 10, 30));
+        case 'existencias_por_bodega':
+          return await this.existenciasPorBodega(ctx);
+        case 'analisis_rotacion':
+          return await this.analisisRotacion(ctx);
         case 'incidencias_mantenimiento':
           return await this.incidencias(ctx, this.limite(argumentos.limite, 10, 30));
         case 'usuarios_empresa':
@@ -352,24 +362,22 @@ export class IaToolsService {
     };
   }
 
-  private async recepcionesRecientes(
-    ctx: ContextoIa,
-    limite: number,
-  ): Promise<ResultadoHerramienta> {
-    const puedeIot = this.tiene(ctx, PERMISOS.IOT_VER) || this.tiene(ctx, PERMISOS.INVENTARIO_VER);
+  private async entradasRecientes(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
+    const puedeInventario = this.tiene(ctx, PERMISOS.INVENTARIO_VER);
     const puedeProduccion = this.tiene(ctx, PERMISOS.PRODUCCION_VER);
-    if (!puedeIot && !puedeProduccion) {
-      return this.sinPermiso('recepciones_recientes');
+    if (!puedeInventario && !puedeProduccion) {
+      return this.sinPermiso('entradas_recientes');
     }
 
-    const [iot, materiaPrima] = await Promise.all([
-      puedeIot
-        ? this.prisma.recepcionIoT.findMany({
-            where: { empresaId: ctx.empresaId },
-            orderBy: { creadaEn: 'desc' },
+    const [entradas, materiaPrima] = await Promise.all([
+      puedeInventario
+        ? this.prisma.movimientoInventario.findMany({
+            where: { empresaId: ctx.empresaId, tipo: { in: ['ENTRADA', 'DEVOLUCION'] } },
+            orderBy: { creadoEn: 'desc' },
             take: limite,
             include: {
               producto: { select: { sku: true, nombre: true } },
+              bodega: { select: { nombre: true } },
             },
           })
         : Promise.resolve([]),
@@ -388,16 +396,16 @@ export class IaToolsService {
 
     return {
       ok: true,
-      herramienta: 'recepciones_recientes',
+      herramienta: 'entradas_recientes',
       datos: {
-        recepcionesIot: iot.map((r) => ({
-          codigo: r.codigoProducto,
-          producto: r.producto?.nombre ?? null,
-          cantidad: r.cantidad,
-          estado: r.estado,
-          operacion: r.idOperacion,
-          fecha: r.creadaEn,
-          mensaje: r.mensaje,
+        entradas: entradas.map((m) => ({
+          tipo: m.tipo,
+          producto: m.producto.nombre,
+          sku: m.producto.sku,
+          bodega: m.bodega.nombre,
+          cantidad: Number(m.cantidad),
+          referencia: m.referencia,
+          fecha: m.creadoEn,
         })),
         recepcionesMateriaPrima: materiaPrima.map((r) => ({
           materiaPrima: r.materiaPrima.nombre,
@@ -410,50 +418,217 @@ export class IaToolsService {
     };
   }
 
-  private async alertasIot(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
-    if (!this.tiene(ctx, PERMISOS.IOT_VER) && !this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
-      return this.sinPermiso('alertas_iot');
+  private async existenciasPorBodega(ctx: ContextoIa): Promise<ResultadoHerramienta> {
+    if (!this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
+      return this.sinPermiso('existencias_por_bodega');
     }
-    const [dispositivos, eventos, fallidas] = await Promise.all([
-      this.prisma.dispositivoIoT.findMany({
-        where: { empresaId: ctx.empresaId },
-        orderBy: { ultimaConexion: 'desc' },
-      }),
-      this.prisma.eventoIoT.findMany({
-        where: { empresaId: ctx.empresaId },
-        orderBy: { creadoEn: 'desc' },
-        take: limite,
-        include: { dispositivo: { select: { deviceId: true } } },
-      }),
-      this.prisma.recepcionIoT.findMany({
-        where: { empresaId: ctx.empresaId, estado: 'FALLIDA' },
-        orderBy: { actualizadaEn: 'desc' },
-        take: 10,
-      }),
-    ]);
+    const bodegas = await this.prisma.bodega.findMany({
+      where: { empresaId: ctx.empresaId, activo: true },
+      orderBy: { nombre: 'asc' },
+      select: {
+        nombre: true,
+        codigo: true,
+        tipo: true,
+        existencias: {
+          where: { cantidad: { not: 0 } },
+          select: {
+            cantidad: true,
+            producto: { select: { nombre: true, sku: true, costo: true } },
+          },
+        },
+      },
+    });
     return {
       ok: true,
-      herramienta: 'alertas_iot',
+      herramienta: 'existencias_por_bodega',
+      datos: bodegas.map((b) => {
+        const unidades = b.existencias.reduce((t, e) => t + Number(e.cantidad), 0);
+        const valor = b.existencias.reduce(
+          (t, e) => t + Number(e.cantidad) * Number(e.producto.costo),
+          0,
+        );
+        return {
+          bodega: b.nombre,
+          codigo: b.codigo,
+          tipo: b.tipo,
+          referencias: b.existencias.length,
+          unidades,
+          valorCosto: valor,
+          principales: [...b.existencias]
+            .sort((x, y) => Number(y.cantidad) - Number(x.cantidad))
+            .slice(0, 5)
+            .map((e) => ({
+              producto: e.producto.nombre,
+              sku: e.producto.sku,
+              cantidad: Number(e.cantidad),
+            })),
+        };
+      }),
+    };
+  }
+
+  /**
+   * Rotacion de los ultimos 30 dias: que sale mas, que no se mueve y cuantos
+   * dias de cobertura quedan con el ritmo actual de salidas.
+   */
+  private async analisisRotacion(ctx: ContextoIa): Promise<ResultadoHerramienta> {
+    if (!this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
+      return this.sinPermiso('analisis_rotacion');
+    }
+    const dias = 30;
+    const desde = new Date(Date.now() - dias * 86_400_000);
+    const [productos, salidas, ultimos] = await Promise.all([
+      this.productosConStock(ctx.empresaId),
+      this.prisma.movimientoInventario.groupBy({
+        by: ['productoId'],
+        where: {
+          empresaId: ctx.empresaId,
+          tipo: { in: TIPOS_SALIDA },
+          creadoEn: { gte: desde },
+        },
+        _sum: { cantidad: true },
+      }),
+      this.prisma.movimientoInventario.groupBy({
+        by: ['productoId'],
+        where: { empresaId: ctx.empresaId },
+        _max: { creadoEn: true },
+      }),
+    ]);
+
+    const salidaPorProducto = new Map(
+      salidas.map((s) => [s.productoId, Math.abs(Number(s._sum.cantidad ?? 0))]),
+    );
+    const ultimoPorProducto = new Map(ultimos.map((u) => [u.productoId, u._max.creadoEn]));
+    const activos = productos.filter((p) => p.activo && p.controlaInventario);
+
+    const filas = activos.map((p) => {
+      const salida = salidaPorProducto.get(p.id) ?? 0;
+      const promedioDiario = salida / dias;
+      const cobertura = promedioDiario > 0 ? p.stock / promedioDiario : null;
+      return {
+        nombre: p.nombre,
+        sku: p.sku,
+        stock: p.stock,
+        salidas30Dias: salida,
+        promedioDiario: Math.round(promedioDiario * 100) / 100,
+        diasCobertura: cobertura === null ? null : Math.round(cobertura),
+        ultimoMovimiento: ultimoPorProducto.get(p.id) ?? null,
+        valorCosto: p.stock * p.costo,
+      };
+    });
+
+    const masRotacion = [...filas]
+      .filter((f) => f.salidas30Dias > 0)
+      .sort((a, b) => b.salidas30Dias - a.salidas30Dias)
+      .slice(0, 10);
+    const sinMovimiento = filas
+      .filter((f) => f.stock > 0 && f.salidas30Dias === 0)
+      .sort((a, b) => b.valorCosto - a.valorCosto)
+      .slice(0, 10);
+    const reponer = filas
+      .filter((f) => f.diasCobertura !== null && f.diasCobertura <= 15)
+      .sort((a, b) => (a.diasCobertura ?? 0) - (b.diasCobertura ?? 0))
+      .slice(0, 10)
+      .map((f) => ({
+        ...f,
+        // Cantidad sugerida para cubrir 30 dias con el ritmo actual.
+        sugerido: Math.max(0, Math.ceil(f.promedioDiario * 30 - f.stock)),
+      }));
+
+    return {
+      ok: true,
+      herramienta: 'analisis_rotacion',
       datos: {
-        dispositivos: dispositivos.map((d) => ({
-          deviceId: d.deviceId,
-          nombre: d.nombre,
-          estado: d.estado,
-          ultimaConexion: d.ultimaConexion,
-        })),
-        eventos: eventos.map((e) => ({
-          tipo: e.tipo,
-          dispositivo: e.dispositivo?.deviceId ?? null,
-          datos: e.datos,
-          fecha: e.creadoEn,
-        })),
-        recepcionesFallidas: fallidas.map((r) => ({
-          operacion: r.idOperacion,
-          codigo: r.codigoProducto,
-          motivo: r.mensaje,
-          fecha: r.actualizadaEn,
-        })),
+        periodoDias: dias,
+        productosAnalizados: filas.length,
+        masRotacion,
+        sinMovimiento,
+        reponer,
+        capitalInmovilizado: sinMovimiento.reduce((t, f) => t + f.valorCosto, 0),
       },
+    };
+  }
+
+  /**
+   * Panel de indicadores para la vista de inventario. Es deterministico (no
+   * usa proveedor externo) y respeta los mismos permisos que las herramientas.
+   */
+  async insights(ctx: ContextoIa) {
+    const [resumen, rotacion] = await Promise.all([
+      this.resumenInventario(ctx),
+      this.analisisRotacion(ctx),
+    ]);
+    if (!resumen.ok || !rotacion.ok) {
+      return { disponible: false as const, motivo: 'sin_permiso' as const };
+    }
+    const r = resumen.datos as {
+      productosActivos: number;
+      unidadesEnStock: number;
+      valorEstimadoInventario: number;
+      productosAgotados: number;
+      productosStockBajo: number;
+      umbralStockBajo: number;
+    };
+    const a = rotacion.datos as {
+      masRotacion: { nombre: string; salidas30Dias: number }[];
+      sinMovimiento: { nombre: string; valorCosto: number }[];
+      reponer: { nombre: string; diasCobertura: number | null; sugerido: number }[];
+      capitalInmovilizado: number;
+    };
+
+    const recomendaciones: { tipo: 'critico' | 'alerta' | 'info' | 'ok'; texto: string }[] = [];
+    if (r.productosActivos === 0) {
+      recomendaciones.push({
+        tipo: 'info',
+        texto:
+          'Aún no hay productos. Crea tus bodegas, categorías, unidades y productos en Catálogos y registra una entrada para empezar.',
+      });
+    }
+    if (r.productosAgotados > 0) {
+      recomendaciones.push({
+        tipo: 'critico',
+        texto: `${r.productosAgotados} producto(s) agotado(s). Registra una entrada o un traslado para no perder ventas.`,
+      });
+    }
+    for (const p of a.reponer.slice(0, 3)) {
+      recomendaciones.push({
+        tipo: 'alerta',
+        texto: `${p.nombre}: quedan ~${p.diasCobertura} días de stock. Sugerido reponer ${p.sugerido} unidades.`,
+      });
+    }
+    if (r.productosStockBajo > 0) {
+      recomendaciones.push({
+        tipo: 'alerta',
+        texto: `${r.productosStockBajo} producto(s) con stock bajo (<= ${r.umbralStockBajo} unidades).`,
+      });
+    }
+    if (a.sinMovimiento.length > 0) {
+      recomendaciones.push({
+        tipo: 'info',
+        texto: `${a.sinMovimiento.length} producto(s) sin salidas en 30 días inmovilizan capital. Evalúa promociones o traslados.`,
+      });
+    }
+    if (recomendaciones.length === 0) {
+      recomendaciones.push({
+        tipo: 'ok',
+        texto: 'Tu inventario está sano: sin agotados ni alertas de cobertura.',
+      });
+    }
+
+    return {
+      disponible: true as const,
+      indicadores: {
+        productosActivos: r.productosActivos,
+        unidadesEnStock: r.unidadesEnStock,
+        valorInventario: r.valorEstimadoInventario,
+        agotados: r.productosAgotados,
+        stockBajo: r.productosStockBajo,
+        capitalInmovilizado: a.capitalInmovilizado,
+      },
+      masRotacion: a.masRotacion.slice(0, 5),
+      reponer: a.reponer.slice(0, 5),
+      recomendaciones,
+      generadoEn: new Date().toISOString(),
     };
   }
 
@@ -472,7 +647,6 @@ export class IaToolsService {
         orderBy: { creadaEn: 'desc' },
         take: limite,
         include: {
-          dispositivo: { select: { nombre: true } },
           asignadaA: { select: { nombre: true } },
         },
       }),
@@ -490,7 +664,6 @@ export class IaToolsService {
           descripcion: i.descripcion,
           estado: i.estado,
           prioridad: i.prioridad,
-          equipo: i.dispositivo?.nombre ?? null,
           responsable: i.asignadaA?.nombre ?? null,
           fecha: i.creadaEn,
         })),

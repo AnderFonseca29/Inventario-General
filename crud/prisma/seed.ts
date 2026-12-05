@@ -14,7 +14,6 @@ const FUNCIONALIDADES = [
   { codigo: 'catalogos', nombre: 'Catálogos de productos', modulo: 'catalogos' },
   { codigo: 'inventario', nombre: 'Inventario y movimientos', modulo: 'inventario' },
   { codigo: 'cargues', nombre: 'Cargues a vendedores', modulo: 'cargues' },
-  { codigo: 'botellones', nombre: 'Control de botellones', modulo: 'botellones' },
   {
     codigo: 'produccion',
     nombre: 'Materias primas y producción',
@@ -58,7 +57,6 @@ const PLANES = [
       'catalogos',
       'inventario',
       'cargues',
-      'botellones',
       'produccion',
       'membresia',
       'reportes',
@@ -86,6 +84,20 @@ async function main() {
   }
   console.log(`Permisos sincronizados: ${CATALOGO_PERMISOS.length}`);
 
+  // Permisos de modulos retirados (botellones, IoT): se quitan de los roles
+  // y del catalogo para que nadie conserve accesos que ya no existen.
+  const vigentes = CATALOGO_PERMISOS.map((permiso) => permiso.codigo);
+  const obsoletos = await prisma.permiso.findMany({
+    where: { codigo: { notIn: vigentes } },
+    select: { id: true, codigo: true },
+  });
+  if (obsoletos.length > 0) {
+    const ids = obsoletos.map((permiso: { id: string }) => permiso.id);
+    await prisma.rolPermiso.deleteMany({ where: { permisoId: { in: ids } } });
+    await prisma.permiso.deleteMany({ where: { id: { in: ids } } });
+    console.log(`Permisos retirados: ${obsoletos.map((x: { codigo: string }) => x.codigo).join(", ")}`);
+  }
+
   for (const funcionalidad of FUNCIONALIDADES) {
     await prisma.funcionalidad.upsert({
       where: { codigo: funcionalidad.codigo },
@@ -94,6 +106,16 @@ async function main() {
     });
   }
   console.log(`Funcionalidades sincronizadas: ${FUNCIONALIDADES.length}`);
+
+  const funcionalidadesRetiradas = await prisma.funcionalidad.findMany({
+    where: { codigo: { notIn: FUNCIONALIDADES.map((f) => f.codigo) } },
+    select: { id: true },
+  });
+  if (funcionalidadesRetiradas.length > 0) {
+    const ids = funcionalidadesRetiradas.map((f: { id: string }) => f.id);
+    await prisma.planFuncionalidad.deleteMany({ where: { funcionalidadId: { in: ids } } });
+    await prisma.funcionalidad.deleteMany({ where: { id: { in: ids } } });
+  }
 
   for (const plan of PLANES) {
     const creado = await prisma.plan.upsert({
@@ -133,6 +155,10 @@ async function main() {
   console.log(`Planes sincronizados: ${PLANES.length}`);
 
   const empresas = await prisma.empresa.findMany({ select: { id: true } });
+  // Modulos de sistema retirados (por ejemplo, recepcion IoT).
+  await prisma.modulo.deleteMany({
+    where: { tipo: 'SISTEMA', clave: { notIn: MODULOS_SISTEMA.map((m) => m.clave) } },
+  });
   for (const empresa of empresas) {
     for (const modulo of MODULOS_SISTEMA) {
       await prisma.modulo.upsert({

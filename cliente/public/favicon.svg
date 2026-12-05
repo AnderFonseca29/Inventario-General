@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Stockora">
-  <rect width="64" height="64" rx="16" fill="#9C4426" />
-  <path d="M47 14c-8 1-13 5-14 13 7 0 12-4 14-13Z" fill="#E8B85C" opacity=".9" />
-  <text x="30" y="33" dy="0.35em" fill="#FAF6F0" text-anchor="middle"
-    font-family="'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif"
-    font-size="27" font-weight="800" letter-spacing="-0.5">ST</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Gestock">
+  <rect width="64" height="64" rx="16" fill="#0F766E"/>
+  <path d="M42.6 21.4A15 15 0 1 0 47 32H34" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="44" y="11" width="9" height="9" rx="2.4" fill="#76D6C6"/>
 </svg>

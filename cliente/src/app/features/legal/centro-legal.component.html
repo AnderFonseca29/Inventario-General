@@ -5,16 +5,16 @@
     <p class="legal-kicker">Información legal</p>
     <h1 id="titulo-legal">Centro legal</h1>
     <p class="legal-lead">
-      Aquí están los documentos que rigen el uso de Stockora y el tratamiento de datos personales.
+      Aquí están los documentos que rigen el uso de Gestock y el tratamiento de datos personales.
       Puedes leerlos en pantalla, imprimirlos o guardarlos.
     </p>
     <p class="legal-meta">Versión {{ version }} · Actualizados el {{ fecha }}</p>
 
-    @if (borrador) {
+    @if (borrador()) {
       <p class="legal-draft" role="note">
-        <strong>Borrador en revisión.</strong>
-        Los documentos están pendientes de revisión por un abogado con licencia en Colombia y de
-        completar los datos de identificación del prestador.
+        <strong>Datos del prestador en actualización.</strong>
+        Algunos datos de identificación aún no están publicados y aparecen como «pendiente» en los
+        documentos.
       </p>
     }
   </section>

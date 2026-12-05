@@ -19,7 +19,7 @@ import { ENLACES_NAVEGACION } from '../landing.data';
   template: `
     <header class="nav" [class.nav--solid]="desplazado() || abierto()">
       <div class="nav__inner">
-        <a class="nav__brand" routerLink="/" aria-label="ST Stockora, ir al inicio">
+        <a class="nav__brand" routerLink="/" aria-label="ST Gestock, ir al inicio">
           <app-brand-mark />
         </a>
 

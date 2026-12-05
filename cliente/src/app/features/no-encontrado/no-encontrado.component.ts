@@ -9,7 +9,7 @@ import { SiteFooterComponent } from '../landing/sections/site-footer.component';
   imports: [RouterLink, BrandMarkComponent, SiteFooterComponent],
   template: `
     <header class="nf-top brand-container">
-      <a routerLink="/" aria-label="Stockora, ir al inicio">
+      <a routerLink="/" aria-label="Gestock, ir al inicio">
         <app-brand-mark />
       </a>
     </header>
@@ -71,7 +71,7 @@ import { SiteFooterComponent } from '../landing/sections/site-footer.component';
 
     h1 {
       margin: 0;
-      font-family: var(--brand-font-serif);
+      font-family: var(--brand-font-display);
       font-size: clamp(2rem, 5vw, 3rem);
       line-height: 1.08;
       letter-spacing: -0.02em;
@@ -144,7 +144,7 @@ export class NoEncontradoComponent {
   private readonly meta = inject(Meta);
 
   constructor() {
-    this.title.setTitle('Página no encontrada | Stockora');
+    this.title.setTitle('Página no encontrada | Gestock');
     this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
   }
 }

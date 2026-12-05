@@ -36,7 +36,6 @@ export class MantenimientoService {
         where,
         orderBy: [{ estado: 'asc' }, { creadaEn: 'desc' }],
         include: {
-          dispositivo: { select: { id: true, deviceId: true, nombre: true } },
           creadaPor: { select: { id: true, nombre: true, email: true } },
           asignadaA: { select: { id: true, nombre: true, email: true } },
         },
@@ -52,7 +51,6 @@ export class MantenimientoService {
     const incidencia = await this.prisma.incidencia.findFirst({
       where: { id, empresaId },
       include: {
-        dispositivo: true,
         creadaPor: { select: { id: true, nombre: true, email: true } },
         asignadaA: { select: { id: true, nombre: true, email: true } },
       },
@@ -64,26 +62,14 @@ export class MantenimientoService {
   }
 
   async crear(empresaId: string, dto: CrearIncidenciaDto, actor: AuthenticatedUser) {
-    if (dto.dispositivoId) {
-      const dispositivo = await this.prisma.dispositivoIoT.findFirst({
-        where: { id: dto.dispositivoId, empresaId },
-        select: { id: true },
-      });
-      if (!dispositivo) {
-        throw new NotFoundException('Dispositivo no encontrado');
-      }
-    }
-
     const incidencia = await this.prisma.incidencia.create({
       data: {
         empresaId,
         titulo: dto.titulo.trim(),
         descripcion: dto.descripcion.trim(),
         prioridad: dto.prioridad ?? 'MEDIA',
-        dispositivoId: dto.dispositivoId ?? null,
         creadaPorId: actor.id,
       },
-      include: { dispositivo: true },
     });
 
     await this.notificaciones.crear({
@@ -95,7 +81,6 @@ export class MantenimientoService {
         incidencia.descripcion,
         '',
         `Prioridad: ${incidencia.prioridad}`,
-        incidencia.dispositivo ? `Equipo: ${incidencia.dispositivo.nombre}` : null,
         'Gestiona la incidencia desde el modulo de Mantenimiento.',
       ]
         .filter((linea): linea is string => linea !== null)

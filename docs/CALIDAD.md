@@ -1,7 +1,7 @@
 # Política de calidad del repositorio
 
 Este documento resume las reglas de calidad automática del repositorio de
-Stockora, cómo se comprueban y qué queda fuera de la verificación automática.
+Gestock, cómo se comprueban y qué queda fuera de la verificación automática.
 
 ---
 

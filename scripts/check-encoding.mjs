@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env node
 /**
- * Stockora - Comprobacion de codificacion UTF-8 y mojibake.
+ * Gestock - Comprobacion de codificacion UTF-8 y mojibake.
  *
  * Detecta:
  *  - Secuencias tipicas de doble codificacion (mojibake).

@@ -6,7 +6,12 @@ import {
   inject,
 } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withViewTransitions,
+} from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 
 import { routes } from './app.routes';
@@ -24,6 +29,9 @@ export const appConfig: ApplicationConfig = {
       // Permite que los enlaces del pie (`/#planes`) funcionen desde cualquier
       // página pública y no solo desde la portada.
       withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+      // Transición suave entre pantallas (navegadores compatibles; en los
+      // demás la navegación es instantánea, sin errores).
+      withViewTransitions({ skipInitialTransition: true }),
     ),
     provideHttpClient(
       withInterceptors([csrfInterceptor, authInterceptor, errorInterceptor]),

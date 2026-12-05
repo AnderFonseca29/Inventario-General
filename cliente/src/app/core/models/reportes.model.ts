@@ -7,7 +7,6 @@ export interface ReporteResumen {
   mermasPendientes: number;
   documentosBorrador: number;
   carguesBorrador: number;
-  movimientosBotellonPendientes: number;
   valorInventario: number;
   unidadesInventario: number;
 }

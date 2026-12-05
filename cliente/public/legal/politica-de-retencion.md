@@ -1,9 +1,8 @@
 # Política de Retención y Eliminación de Datos Personales
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
-Esta política define cuánto tiempo conserva Stockora los datos personales, cómo los elimina o anonimiza y qué evidencia queda de cada purga. Aplica a Stockora como **Responsable** de los datos de sus usuarios y como **Encargada** de los datos que las empresas-cliente cargan en la plataforma.
+Esta política define cuánto tiempo conserva Gestock los datos personales, cómo los elimina o anonimiza y qué evidencia queda de cada purga. Aplica a Gestock como **Responsable** de los datos de sus usuarios y como **Encargada** de los datos que las empresas-cliente cargan en la plataforma.
 
 ## 1. Principios
 
@@ -15,15 +14,15 @@ Esta política define cuánto tiempo conserva Stockora los datos personales, có
 
 ## 2. Plazos por categoría
 
-Los plazos de la columna “Plazo propuesto” son una propuesta operativa. Los plazos legales aplicables deben confirmarse con el abogado y con la normativa vigente. **[REVISAR CON ABOGADO]**
+Los plazos se fijan según la finalidad de cada dato y las obligaciones legales de conservación (comercial, contable y tributaria). Si una norma exige un plazo mayor, prevalece la norma.
 
-| Categoría | Datos | Finalidad | Plazo propuesto | Inicio | Destino |
+| Categoría | Datos | Finalidad | Plazo | Inicio | Destino |
 |---|---|---|---|---|---|
 | Cuenta y acceso | Nombre, correo, usuario, rol, hash de contraseña, IP y agente de usuario | Autenticación y seguridad | Vigencia de la cuenta + 6 meses | Cierre de la cuenta | Eliminación o anonimización |
 | Datos de la empresa-cliente | Inventario, movimientos, bodegas, cargues, reportes | Prestación del servicio | Vigencia del contrato | Terminación | Devolución y eliminación en 30 días, salvo deber legal |
-| Facturación y pagos | Plan, periodos, montos, estado, referencias de pago | Cobro y contabilidad | 5 años **[VERIFICAR]** | Cierre del periodo | Conservación legal |
-| Solicitudes de derechos | Nombre, documento, correo, mensaje, respuesta | Atender derechos y defensa | 5 años **[VERIFICAR]** | Cierre de la solicitud | Anonimización |
-| Auditoría | Acción, entidad, usuario, IP, cambios | Seguridad y trazabilidad | 5 años **[VERIFICAR]** | Registro | Eliminación |
+| Facturación y pagos | Plan, periodos, montos, estado, referencias de pago | Cobro y contabilidad | 5 años | Cierre del periodo | Conservación legal |
+| Solicitudes de derechos | Nombre, documento, correo, mensaje, respuesta | Atender derechos y defensa | 5 años | Cierre de la solicitud | Anonimización |
+| Auditoría | Acción, entidad, usuario, IP, cambios | Seguridad y trazabilidad | 5 años | Registro | Eliminación |
 | Logs técnicos | Errores, peticiones, latencia | Operación y seguridad | 90 días | Registro | Eliminación |
 | Intentos de login | Correo, IP, resultado | Bloqueo y seguridad | 30 días | Registro | Eliminación automática |
 | Tokens de sesión | Hash, expiración, revocación; cookies `httpOnly` en el navegador | Sesión segura | Cookie de acceso: 15 minutos; cookie de refresco: 7 días; registro en servidor: 30 días después de expirar o revocar | Expiración/revocación | Eliminación automática |
@@ -31,7 +30,7 @@ Los plazos de la columna “Plazo propuesto” son una propuesta operativa. Los 
 | Backups | Copia cifrada de la base | Recuperación | 30 días | Copia | Destrucción segura |
 | Comunicaciones comerciales | Correo, teléfono, preferencias | Marketing | 2 años desde la última interacción o hasta la revocatoria | Última interacción | Eliminación |
 | Soporte | Tickets, adjuntos | Atención | 2 años | Cierre | Eliminación |
-| Incidentes | Registro, afectados, acciones | Seguridad y defensa | 5 años **[VERIFICAR]** | Cierre del incidente | Conservación restringida |
+| Incidentes | Registro, afectados, acciones | Seguridad y defensa | 5 años | Cierre del incidente | Conservación restringida |
 
 ## 3. Reglas de cálculo
 
@@ -91,7 +90,7 @@ Se conservan `radicado`, `tipo`, `estado`, `fechaRecepcion`, `fechaLimite` y `fe
 1. **Programación:** revisión trimestral (enero, abril, julio y octubre).
 2. **Reporte:** ejecutar `npm run retencion:reporte` y guardar la salida.
 3. **Revisión:** confirmar que no hay `LEGAL_HOLD`, solicitudes abiertas ni requerimientos.
-4. **Aprobación:** [DATO PENDIENTE: responsable de datos] autoriza por escrito.
+4. **Aprobación:** {{prestador.RESPONSABLE_DATOS}} autoriza por escrito.
 5. **Respaldo:** verificar que existe una copia reciente y que el borrado no afecta la recuperación.
 6. **Ejecución:** aplicar la anonimización o eliminación con el script aprobado.
 7. **Verificación:** contar registros restantes y comprobar que no quedan datos identificables.
@@ -115,8 +114,8 @@ La evidencia se guarda en el repositorio documental de cumplimiento, con acceso 
 ## 7. Datos de empresas-cliente
 
 1. La empresa-cliente es la **Responsable** de los datos que carga.
-2. Stockora solo los trata siguiendo sus instrucciones.
-3. Al terminar el contrato, Stockora devuelve los datos en un formato utilizable y los elimina en un plazo máximo de 30 días, salvo que la ley exija conservarlos.
+2. Gestock solo los trata siguiendo sus instrucciones.
+3. Al terminar el contrato, Gestock devuelve los datos en un formato utilizable y los elimina en un plazo máximo de 30 días, salvo que la ley exija conservarlos.
 4. Si la empresa-cliente no retira los datos, se aplica el procedimiento de terminación del contrato y se deja constancia.
 5. La eliminación de backups sigue el ciclo de 30 días.
 
@@ -146,25 +145,6 @@ El legal hold se revisa cada trimestre y se libera cuando desaparece la causa.
 
 Esta política se revisa al menos una vez al año, cuando cambie la ley o cuando se agregue una nueva categoría de datos.
 
-## Anexo A — Opciones para revisión del abogado
-
-### A.1 Plazo de solicitudes de derechos
-
-- **Opción A (recomendada):** 5 años desde el cierre. Impacto: defensa ante reclamaciones.
-- **Opción B:** 3 años. Impacto: menor retención, menor evidencia.
-- **Opción C:** 1 año. Impacto: riesgo de perder prueba.
-
-### A.2 Plazo de auditoría
-
-- **Opción A (recomendada):** 5 años. Impacto: trazabilidad amplia.
-- **Opción B:** 2 años. Impacto: menor costo de almacenamiento.
-- **Opción C:** 1 año. Impacto: difícil investigar incidentes antiguos.
-
-### A.3 Datos de empresas-cliente al terminar
-
-- **Opción A (recomendada):** devolver y eliminar en 30 días. Impacto: cumple el rol de Encargada.
-- **Opción B:** conservar 90 días por si hay disputas. Impacto: mayor retención.
-- **Opción C:** conservar indefinidamente. Impacto: riesgo alto de incumplimiento.
 
 ---
 

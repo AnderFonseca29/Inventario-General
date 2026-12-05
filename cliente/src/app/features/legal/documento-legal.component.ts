@@ -13,7 +13,8 @@ import { MarkdownService } from '../../core/legal/markdown.service';
 import { SeoService } from '../../core/services/seo.service';
 import { SiteFooterComponent } from '../landing/sections/site-footer.component';
 import { EncabezadoPublicoComponent } from './encabezado-publico.component';
-import { environment } from '../../../environments/environment';
+import { PrestadorLegalService } from '../../core/legal/prestador.service';
+import { switchMap } from 'rxjs';
 
 type EstadoDocumento = 'cargando' | 'listo' | 'error' | 'no-encontrado';
 
@@ -31,13 +32,15 @@ export class DocumentoLegalComponent {
   private readonly markdown = inject(MarkdownService);
   private readonly seo = inject(SeoService);
   private readonly documentoBase = inject(DOCUMENT);
+  private readonly prestador = inject(PrestadorLegalService);
 
   readonly estado = signal<EstadoDocumento>('cargando');
   readonly documento = signal<DocumentoLegalPublico | null>(null);
   readonly html = signal('');
   readonly version = VERSION_LEGAL;
   readonly fecha = FECHA_LEGAL_TEXTO;
-  readonly borrador = environment.legalMode === 'draft';
+  /** Faltan datos del prestador en la configuración del servidor. */
+  readonly borrador = () => !this.prestador.completo();
 
   constructor() {
     this.ruta.paramMap.subscribe((parametros) => {
@@ -71,7 +74,7 @@ export class DocumentoLegalComponent {
     this.html.set('');
 
     this.seo.setPagina({
-      titulo: `${documento.titulo} | Stockora`,
+      titulo: `${documento.titulo} | Gestock`,
       descripcion: documento.resumen,
       ruta: `/legal/${documento.clave}`,
       tipo: 'article',
@@ -79,10 +82,13 @@ export class DocumentoLegalComponent {
 
     const url = urlArchivoLegal(documento.archivo, this.documentoBase.baseURI);
 
-    this.http.get(url, { responseType: 'text' }).subscribe({
+    this.prestador
+      .cargar()
+      .pipe(switchMap(() => this.http.get(url, { responseType: 'text' })))
+      .subscribe({
       next: (markdown) => {
         // El título ya se muestra en la cabecera de la página.
-        const sinTitulo = markdown.replace(/^#\s+.*\r?\n+/, '');
+        const sinTitulo = this.prestador.rellenar(markdown.replace(/^#\s+.*\r?\n+/, ''));
         this.html.set(this.markdown.aHtml(sinTitulo));
         this.estado.set('listo');
       },

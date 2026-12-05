@@ -8,6 +8,7 @@ const ICONOS: Record<string, string> = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   audit: 'M8 3h8l1 3h2v15H5V6h2l1-3ZM9 12l2 2 4-4',
   bottle: 'M9 3h6v3l2 2v3H7V8l2-2V3ZM7 11h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8ZM10 15h4',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2ZM10 21h4',
   box: 'm12 3 9 5v8l-9 5-9-5V8l9-5ZM3 8l9 5 9-5M12 13v8',
   building:
     'M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M8 7h4M8 11h4M8 15h4M18 9h2v12M2 21h20',

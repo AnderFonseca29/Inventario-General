@@ -10,7 +10,7 @@ import type { AuthenticatedUser, JwtPayload } from '../../common/types/authentic
 
 /**
  * Lee el token de acceso de la cookie httpOnly. Se conserva el Bearer como
- * respaldo para clientes antiguos y para pruebas; el navegador de Stockora ya
+ * respaldo para clientes antiguos y para pruebas; el navegador de Gestock ya
  * no guarda tokens en localStorage.
  */
 function extraerToken(req: Request): string | null {

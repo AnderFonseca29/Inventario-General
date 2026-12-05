@@ -178,7 +178,7 @@ export class ConsentimientoService {
     const w = window as Window & {
       dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
-      __stockoraConsentDefault?: boolean;
+      __gestockConsentDefault?: boolean;
     };
     w.dataLayer = w.dataLayer ?? [];
     const gtag: (...args: unknown[]) => void =
@@ -188,8 +188,8 @@ export class ConsentimientoService {
             w.dataLayer?.push(args);
           };
     w.gtag = gtag;
-    if (!w.__stockoraConsentDefault) {
-      w.__stockoraConsentDefault = true;
+    if (!w.__gestockConsentDefault) {
+      w.__gestockConsentDefault = true;
       gtag('consent', 'default', {
         analytics_storage: 'denied',
         ad_storage: 'denied',

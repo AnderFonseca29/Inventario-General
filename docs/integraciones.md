@@ -1,4 +1,4 @@
-# Integraciones inteligentes de GESTOCK
+# Integraciones inteligentes de Gestock
 
 Documento técnico de las cuatro integraciones añadidas sobre el núcleo de
 inventario. Todas son **opcionales**: si una no está configurada, el sistema de

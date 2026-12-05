@@ -1,33 +1,32 @@
 # Contrato de Encargo de Tratamiento de Datos Personales (DPA)
 
-> **BORRADOR: REVISIÓN OBLIGATORIA POR ABOGADO**
-> Versión: 0.2-borrador · Fecha: 30 de octubre de 2026 · Idioma: español (Colombia)
+> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
 
-Este contrato regula el tratamiento de datos personales que el **Cliente** (Responsable) entrega a **Stockora** (Encargado) para usar la plataforma. No reemplaza la relación contractual principal entre las partes.
+Este contrato regula el tratamiento de datos personales que el **Cliente** (Responsable) entrega a **Gestock** (Encargado) para usar la plataforma. No reemplaza la relación contractual principal entre las partes.
 
 ## 1. Partes
 
 | Parte | Rol | Datos |
 |---|---|---|
-| **[DATO PENDIENTE: razón social del Cliente]** | Responsable | NIT: [DATO PENDIENTE] · Domicilio: [DATO PENDIENTE] · Representante: [DATO PENDIENTE] |
-| **[DATO PENDIENTE: razón social de Stockora S.A.S.]** | Encargado | NIT: [DATO PENDIENTE] · Domicilio: [DATO PENDIENTE] · Representante: [DATO PENDIENTE] |
+| **El Cliente** (razón social registrada en Gestock) | Responsable | NIT, domicilio y representante registrados al crear la cuenta |
+| **{{prestador.RAZON_SOCIAL}}** | Encargado | NIT: {{prestador.NIT}} · Domicilio: {{prestador.DOMICILIO}} · Representante: {{prestador.REPRESENTANTE}} |
 
 ## 2. Definiciones
 
 - **Dato personal:** información sobre una persona natural identificada o identificable.
 - **Titular:** persona natural cuyos datos se tratan.
 - **Responsable:** quien decide sobre el tratamiento; en este contrato, el Cliente.
-- **Encargado:** quien trata datos por cuenta del Responsable; en este contrato, Stockora.
+- **Encargado:** quien trata datos por cuenta del Responsable; en este contrato, Gestock.
 - **Subencargado:** tercero que el Encargado vincula para una parte del tratamiento.
 - **Incidente:** acceso, uso, divulgación, alteración o pérdida no autorizados de datos personales.
-- **Ley aplicable:** Ley 1581 de 2012, Decreto 1074 de 2015 (compilatorio del Decreto 1377 de 2013), y demás normas colombianas aplicables. **[VERIFICAR]**
+- **Ley aplicable:** Ley 1581 de 2012, Decreto 1074 de 2015 (compilatorio del Decreto 1377 de 2013) y demás normas colombianas aplicables.
 
 ## 3. Objeto y roles
 
 1. El Cliente es **Responsable** de los datos personales que carga, registra o gestiona en la plataforma, incluidos datos de sus clientes, usuarios, proveedores y personal.
-2. Stockora es **Encargada** y solo trata esos datos para prestar el servicio contratado, siguiendo las instrucciones del Cliente.
-3. Stockora es **Responsable** de los datos de las cuentas de sus propios usuarios (por ejemplo, nombre, correo y credenciales). Esa relación se rige por la Política de Privacidad y la Política de Tratamiento.
-4. El Cliente declara que cuenta con la autorización, base legal o habilitación necesaria para entregar los datos a Stockora y para ordenar su tratamiento.
+2. Gestock es **Encargada** y solo trata esos datos para prestar el servicio contratado, siguiendo las instrucciones del Cliente.
+3. Gestock es **Responsable** de los datos de las cuentas de sus propios usuarios (por ejemplo, nombre, correo y credenciales). Esa relación se rige por la Política de Privacidad y la Política de Tratamiento.
+4. El Cliente declara que cuenta con la autorización, base legal o habilitación necesaria para entregar los datos a Gestock y para ordenar su tratamiento.
 
 ## 4. Datos y finalidades
 
@@ -41,7 +40,7 @@ Este contrato regula el tratamiento de datos personales que el **Cliente** (Resp
 | Acceso | Usuario, rol, permisos, IP, agente de usuario | No |
 | Facturación | Plan, periodos, pagos | No |
 
-El Cliente **no debe cargar** datos sensibles (salud, biometría, origen étnico, orientación sexual, convicciones, etc.) ni datos de menores de edad. Si lo hace, asume la responsabilidad y Stockora podrá eliminarlos.
+El Cliente **no debe cargar** datos sensibles (salud, biometría, origen étnico, orientación sexual, convicciones, etc.) ni datos de menores de edad. Si lo hace, asume la responsabilidad y Gestock podrá eliminarlos.
 
 ### 4.2 Finalidades
 
@@ -56,12 +55,12 @@ No se usan los datos del Cliente para marketing propio ni para entrenar modelos 
 
 ## 5. Instrucciones del Responsable
 
-1. El Cliente imparte instrucciones por los canales de soporte o por correo a `[DATO PENDIENTE: correo de soporte]`.
-2. Stockora informa si una instrucción es incompatible con la ley o con la seguridad del servicio.
-3. Si Stockora debe tratar datos por obligación legal, informa al Cliente antes o después, salvo prohibición legal.
+1. El Cliente imparte instrucciones por los canales de soporte o por correo a `{{prestador.CORREO_SOPORTE}}`.
+2. Gestock informa si una instrucción es incompatible con la ley o con la seguridad del servicio.
+3. Si Gestock debe tratar datos por obligación legal, informa al Cliente antes o después, salvo prohibición legal.
 4. Las instrucciones deben constar por escrito y quedar registradas.
 
-## 6. Obligaciones de Stockora
+## 6. Obligaciones de Gestock
 
 1. Tratar los datos solo para las finalidades y según las instrucciones del Cliente.
 2. No vender, ceder ni usar los datos para fines propios.
@@ -76,7 +75,7 @@ No se usan los datos del Cliente para marketing propio ni para entrenar modelos 
 
 ## 7. Seguridad
 
-Stockora aplicará, como mínimo:
+Gestock aplicará, como mínimo:
 
 - Control de acceso por usuario, rol y empresa.
 - Autenticación con contraseña y tokens de sesión.
@@ -99,32 +98,31 @@ El Cliente autoriza los siguientes subencargados para la operación:
 
 | Subencargado | Servicio | País | Datos | Estado |
 |---|---|---|---|---|
-| Render | Hosting del backend y base de datos | Estados Unidos | Todos los datos de la plataforma | Activo |
-| Vercel | Hosting del frontend | Estados Unidos | Datos de navegación y contenido | Activo |
+| Vercel | Hosting de la aplicación y de la API | Estados Unidos | Todos los datos que circulan por la plataforma | Activo |
+| Neon | Base de datos PostgreSQL administrada | Estados Unidos | Todos los datos de la plataforma | Activo |
 | GitHub | Repositorio y despliegue | Estados Unidos | Código; no datos de producción | Activo |
 | Google | Analítica (GA4), solo con consentimiento | Estados Unidos | Datos de uso en páginas públicas | Opcional |
 | Meta | Pixel, solo con consentimiento | Estados Unidos | Datos de uso en páginas públicas | Opcional |
-| Wompi | Pasarela de pagos | Colombia | Datos de pago | **[VERIFICAR]** / no integrada |
-| [DATO PENDIENTE: proveedor de correo] | Correo transaccional | [DATO PENDIENTE] | Correo y nombre | Pendiente |
+| Wompi | Pasarela de pagos de la suscripción | Colombia | Datos de pago | Activo cuando se paga un plan |
+| Google (Gmail) | Correo transaccional: códigos de verificación y notificaciones | Estados Unidos | Correo, nombre y contenido de la notificación | Activo |
+| Proveedor de IA compatible con OpenAI | Respuestas del asistente en lenguaje natural | Estados Unidos | Pregunta del usuario y datos agregados del inventario | Opcional: solo si se activa |
+| Telegram | Alertas por chat | Internacional | Contenido de la alerta | Opcional: solo si el usuario lo vincula |
 
-1. Stockora exige a cada subencargado obligaciones equivalentes.
-2. Stockora informa cambios de subencargados con **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** aviso con 15 días y derecho de objeción.
-   - **Opción B:** aviso con 30 días y derecho de objeción.
-   - **Opción C:** autorización previa específica para cada cambio.
+1. Gestock exige a cada subencargado obligaciones equivalentes.
+2. Gestock informa cambios de subencargados con un aviso de 15 días calendario; el Cliente puede objetar el cambio por motivos razonables de protección de datos dentro de ese plazo.
 3. Si el Cliente objeta, las partes buscan una alternativa; si no hay acuerdo, el Cliente puede terminar el contrato.
 
 ## 9. Transferencias internacionales
 
-1. Los datos pueden alojarse en Estados Unidos a través de Render, Vercel y GitHub.
-2. Stockora verificará el mecanismo aplicable ante la SIC y lo documentará. **[VERIFICAR]**
+1. Los datos pueden alojarse en Estados Unidos a través de Vercel, Neon, GitHub y Google.
+2. Gestock documenta el mecanismo aplicable a cada transmisión (contrato de transmisión o autorización) y lo pone a disposición del Cliente cuando lo solicite.
 3. La transferencia se limita a lo necesario para el servicio.
-4. Stockora informa al Cliente sobre cambios de país o proveedor.
+4. Gestock informa al Cliente sobre cambios de país o proveedor.
 5. Si se requiere autorización del titular, el Cliente la obtendrá.
 
 ## 10. Confidencialidad
 
-1. El personal de Stockora con acceso a datos firma compromisos de confidencialidad.
+1. El personal de Gestock con acceso a datos firma compromisos de confidencialidad.
 2. La obligación sobrevive a la terminación del contrato.
 3. No se divulga información a terceros salvo instrucción, ley o subencargado autorizado.
 4. El Cliente mantiene la confidencialidad de sus credenciales.
@@ -132,56 +130,44 @@ El Cliente autoriza los siguientes subencargados para la operación:
 ## 11. Derechos de los titulares
 
 1. El Cliente atiende las solicitudes de sus titulares.
-2. Stockora presta asistencia técnica para acceso, rectificación, supresión, revocatoria y reclamos.
-3. Stockora puede remitir al Cliente las solicitudes que reciba y que correspondan a datos del Cliente, sin perjuicio de la respuesta inmediata que exija la ley.
+2. Gestock presta asistencia técnica para acceso, rectificación, supresión, revocatoria y reclamos.
+3. Gestock puede remitir al Cliente las solicitudes que reciba y que correspondan a datos del Cliente, sin perjuicio de la respuesta inmediata que exija la ley.
 4. Los plazos se calculan según la ley y se documentan en la Política de Derechos de los Titulares.
 
 ## 12. Incidentes de seguridad
 
-1. Stockora notificará al Cliente sin demora injustificada tras confirmar un incidente que afecte sus datos.
+1. Gestock notificará al Cliente sin demora injustificada tras confirmar un incidente que afecte sus datos.
 2. La notificación incluye, cuando se conozca: fecha, descripción, datos afectados, causa, medidas adoptadas y recomendaciones.
-3. Plazo propuesto **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** 24 horas desde la confirmación.
-   - **Opción B:** 48 horas.
-   - **Opción C:** 72 horas.
-4. Stockora documenta el incidente y las acciones correctivas.
+3. Plazo: 24 horas desde la confirmación del incidente.
+4. Gestock documenta el incidente y las acciones correctivas.
 5. La notificación a la SIC y a los titulares corresponde a quien tenga el deber legal; las partes se coordinan.
 
 ## 13. Auditoría
 
 1. El Cliente puede solicitar evidencia razonable del cumplimiento (certificaciones, reportes, cuestionarios).
 2. Auditoría presencial o remota con aviso de 15 días y sin afectar la seguridad ni la confidencialidad de otros clientes.
-3. Frecuencia **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** una vez al año.
-   - **Opción B:** cada dos años.
-   - **Opción C:** solo por causa justificada o requerimiento de autoridad.
+3. Frecuencia: una vez al año, o antes ante requerimiento de autoridad.
 4. Los costos de auditorías no previstas corren por quien las solicita, salvo incumplimiento comprobado.
 
 ## 14. Retorno y supresión
 
-1. Al terminar el contrato, Stockora devuelve los datos en un formato utilizable (CSV/JSON) dentro de **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** 15 días.
-   - **Opción B:** 30 días.
-   - **Opción C:** 60 días.
-2. Después de la devolución, Stockora elimina los datos en un plazo máximo de **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** 30 días.
-   - **Opción B:** 60 días.
-   - **Opción C:** 90 días.
+1. Al terminar el contrato, Gestock devuelve los datos en un formato utilizable (CSV/JSON) dentro de los 15 días calendario siguientes.
+2. Después de la devolución, Gestock elimina los datos en un plazo máximo de 30 días calendario, salvo obligación legal de conservación.
 3. Se conservan los datos exigidos por ley o necesarios para defensa de reclamaciones, con acceso restringido.
 4. Las copias de seguridad se eliminan según su ciclo de 30 días.
-5. Stockora certifica la eliminación cuando el Cliente lo solicite.
+5. Gestock certifica la eliminación cuando el Cliente lo solicite.
 
 ## 15. Responsabilidad
 
 1. Cada parte responde por el cumplimiento de sus obligaciones.
 2. El Cliente responde por la licitud de los datos que carga y por las instrucciones que imparte.
-3. Stockora responde por el tratamiento que realice fuera de las instrucciones o de la ley.
+3. Gestock responde por el tratamiento que realice fuera de las instrucciones o de la ley.
 4. Las limitaciones de responsabilidad del contrato principal aplican en la medida permitida por la ley.
 5. Nada en este contrato limita derechos irrenunciables de los titulares.
 
 ## 16. Vigencia y terminación
 
-1. El contrato rige mientras Stockora trate datos del Cliente.
+1. El contrato rige mientras Gestock trate datos del Cliente.
 2. Termina con el contrato principal o por incumplimiento grave.
 3. Las obligaciones de confidencialidad, devolución, eliminación y responsabilidad sobreviven.
 4. Si el Cliente no retira los datos, se aplica la cláusula 14.
@@ -190,10 +176,7 @@ El Cliente autoriza los siguientes subencargados para la operación:
 
 1. Se rige por las leyes de la República de Colombia.
 2. Las partes intentan resolver las diferencias de buena fe.
-3. Si no hay acuerdo, acuden a **[REVISAR CON ABOGADO]**:
-   - **Opción A (recomendada):** jueces competentes de [DATO PENDIENTE: ciudad].
-   - **Opción B:** arbitraje ante el centro [DATO PENDIENTE].
-   - **Opción C:** conciliación previa y luego jueces.
+3. Si no hay acuerdo en 30 días, acuden a los jueces competentes de {{prestador.CIUDAD}}.
 
 ## 18. Anexos
 
@@ -233,12 +216,12 @@ Ver cláusula 8.
 
 ## 19. Firmas
 
-| Cliente (Responsable) | Stockora (Encargado) |
+| Cliente (Responsable) | Gestock (Encargado) |
 |---|---|
-| Nombre: [DATO PENDIENTE] | Nombre: [DATO PENDIENTE] |
-| Cargo: [DATO PENDIENTE] | Cargo: [DATO PENDIENTE] |
-| NIT: [DATO PENDIENTE] | NIT: [DATO PENDIENTE] |
-| Fecha: [DATO PENDIENTE] | Fecha: [DATO PENDIENTE] |
+| Nombre: ______________________ | Nombre: {{prestador.REPRESENTANTE}} |
+| Cargo: ______________________ | Cargo: Representante legal |
+| NIT: ______________________ | NIT: {{prestador.NIT}} |
+| Fecha: ______________________ | Fecha: ______________________ |
 | Firma: ______________________ | Firma: ______________________ |
 
 ---

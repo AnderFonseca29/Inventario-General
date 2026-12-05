@@ -82,7 +82,6 @@ const PERMISO_POR_CLAVE: Record<string, string | string[]> = {
   produccion: 'produccion.ver',
   reportes: 'reportes.ver',
   auditorias: 'auditoria.ver',
-  'recepcion-iot': 'iot.ver',
   mantenimiento: 'mantenimiento.ver',
 };
 
@@ -126,7 +125,7 @@ function leerPreferencia(): PreferenciaMenu {
         <div class="brand">
           <span class="brand-logo" aria-hidden="true">ST</span>
           <span class="brand-text">
-            Stockora
+            Gestock
             <small>Panel de gestión</small>
           </span>
         </div>
@@ -157,20 +156,20 @@ function leerPreferencia(): PreferenciaMenu {
           type="button"
           (click)="abrirPremium()"
           [attr.aria-expanded]="premiumAbierto()"
-          aria-label="Ver planes Premium de Stockora"
+          aria-label="Ver planes Premium de Gestock"
         >
           <span class="premium-icon"><app-icon name="spark" /></span>
           <span class="premium-copy">
-            <span class="premium-label">Stockora Premium</span>
+            <span class="premium-label">Gestock Premium</span>
             <span class="premium-sub">Planes y beneficios</span>
           </span>
           <app-icon name="chevron" class="premium-chevron" />
         </button>
 
-        <div class="sidebar-footer">
-          <app-icon name="bolt" />
-          <span class="nav-label">Versión 1.0</span>
-        </div>
+        <a class="sidebar-footer" routerLink="/legal" title="Términos, privacidad y tus derechos">
+          <app-icon name="shield" />
+          <span class="nav-label">Centro legal y privacidad</span>
+        </a>
       </aside>
 
 
@@ -356,7 +355,7 @@ function leerPreferencia(): PreferenciaMenu {
           (click)="$event.stopPropagation()"
         >
           <div class="modal-header">
-            <h3 id="premium-title">Tu membresía Stockora</h3>
+            <h3 id="premium-title">Tu membresía Gestock</h3>
             <button class="icon-btn" (click)="cerrarPremium()" aria-label="Cerrar">
               <app-icon name="close" />
             </button>
@@ -418,7 +417,7 @@ function leerPreferencia(): PreferenciaMenu {
 
             <p class="premium-note">
               Precios reales de tu cuenta, cobrados en pesos colombianos. El pago
-              se procesa en Wompi; Stockora nunca ve los datos de tu tarjeta.
+              se procesa en Wompi; Gestock nunca ve los datos de tu tarjeta.
             </p>
           </div>
 

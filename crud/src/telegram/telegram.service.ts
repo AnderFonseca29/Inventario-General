@@ -12,7 +12,7 @@ interface RespuestaTelegram {
  *
  * El token vive exclusivamente en el backend. Ningun endpoint devuelve el
  * token ni lo incluye en mensajes de error. Si Telegram falla, se registra el
- * error y se devuelve `false`: el inventario y el resto de GESTOCK siguen
+ * error y se devuelve `false`: el inventario y el resto de Gestock siguen
  * funcionando.
  */
 @Injectable()
@@ -120,7 +120,7 @@ export class TelegramService {
       }
       return true;
     } catch (error) {
-      // Un fallo de red de Telegram JAMAS debe tumbar una operacion de GESTOCK.
+      // Un fallo de red de Telegram JAMAS debe tumbar una operacion de Gestock.
       this.logger.error(`No se pudo llamar a Telegram (${metodo}): ${(error as Error).message}`);
       return false;
     } finally {

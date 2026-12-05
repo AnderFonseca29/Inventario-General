@@ -41,7 +41,6 @@ export class MantenimientoService {
     titulo: string;
     descripcion: string;
     prioridad?: PrioridadNotificacion;
-    dispositivoId?: string;
   }): Observable<Incidencia> {
     return this.http.post<Incidencia>(`${this.base}/incidencias`, dto);
   }

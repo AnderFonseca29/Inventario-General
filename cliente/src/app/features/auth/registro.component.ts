@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -8,17 +8,19 @@ import { contrasenaSeguraValidator } from '../../core/validators/contrasena.vali
 import { evaluarContrasena, LONGITUD_MINIMA } from '../../core/utils/contrasena';
 import { BrandIconComponent } from '../../shared/brand-icon.component';
 import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { CampoCodigoComponent } from '../../shared/campo-codigo.component';
+import { mensajeDeError } from './auth-utils';
 
 @Component({
   selector: 'app-registro',
-  imports: [ReactiveFormsModule, RouterLink, BrandIconComponent, BrandMarkComponent],
+  imports: [ReactiveFormsModule, RouterLink, BrandIconComponent, BrandMarkComponent, CampoCodigoComponent],
   template: `
     <div class="auth brand-page">
       <a class="brand-skip-link" href="#auth-main">Saltar al contenido</a>
 
       <aside class="auth__aside">
-        <app-brand-icon name="leaf" class="auth__leaf" />
-        <a class="auth__brand" routerLink="/" aria-label="ST Stockora, ir al inicio">
+        <app-brand-icon name="box" class="auth__leaf" />
+        <a class="auth__brand" routerLink="/" aria-label="Gestock, ir al inicio">
           <app-brand-mark [tamano]="'lg'" />
         </a>
 
@@ -57,12 +59,12 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
           </ul>
         </div>
 
-        <p class="auth__aside-foot">© {{ anio }} Stockora · Inventario multiempresa</p>
+        <p class="auth__aside-foot">© {{ anio }} Gestock · Inventario inteligente</p>
       </aside>
 
       <main id="auth-main" class="auth__main" tabindex="-1">
         <div class="auth__panel auth__panel--registro">
-          <a class="auth__mobile-brand" routerLink="/" aria-label="ST Stockora, ir al inicio">
+          <a class="auth__mobile-brand" routerLink="/" aria-label="Gestock, ir al inicio">
             <app-brand-mark />
           </a>
 
@@ -71,6 +73,11 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
             <h1>Crear cuenta</h1>
             <p>Completa los datos de tu empresa y empieza la prueba de 7 días.</p>
           </div>
+
+          <ol class="auth__pasos" aria-label="Progreso del registro">
+            <li [class.activo]="!verificando()" [class.hecho]="verificando()">1. Datos de la empresa</li>
+            <li [class.activo]="verificando()">2. Verificar correo</li>
+          </ol>
 
           @if (enviado()) {
             <div class="auth__alert auth__alert--success" role="status" aria-live="polite">
@@ -85,6 +92,62 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
                 Ir al inicio
               </a>
             </div>
+          } @else if (verificando()) {
+            <div class="auth__paso">
+              <p class="auth__seccion">Verifica tu correo</p>
+              <p class="auth__ayuda auth__ayuda--arriba">
+                Enviamos un código de 6 dígitos a <strong>{{ destino() }}</strong>. Escríbelo
+                para confirmar que el correo es tuyo y crear la cuenta. Vence en 10 minutos.
+              </p>
+
+              @if (error()) {
+                <div class="auth__alert auth__alert--error" role="alert" aria-live="polite">
+                  <app-brand-icon name="warning" class="brand-icon" />
+                  <span>{{ error() }}</span>
+                </div>
+              }
+              @if (aviso()) {
+                <div class="auth__alert auth__alert--success" role="status">
+                  <app-brand-icon name="check" class="brand-icon" />
+                  <span>{{ aviso() }}</span>
+                </div>
+              }
+
+              <div class="brand-field auth__field">
+                <label class="brand-label" for="codigo-registro">Código de verificación</label>
+                <app-campo-codigo
+                  idCampo="codigo-registro"
+                  [(valor)]="codigo"
+                  [invalido]="!!error()"
+                  [deshabilitado]="cargando()"
+                  (completo)="crearCuenta()"
+                />
+              </div>
+
+              <button
+                type="button"
+                class="brand-btn brand-btn--primary brand-btn--block brand-btn--lg auth__submit"
+                (click)="crearCuenta()"
+                [disabled]="cargando() || codigo().length !== 6"
+                [attr.aria-busy]="cargando()"
+              >
+                @if (cargando()) {
+                  <span class="auth__spinner" aria-hidden="true"></span>
+                  Creando tu cuenta…
+                } @else {
+                  Verificar y crear cuenta
+                  <app-brand-icon name="arrow" class="brand-icon" />
+                }
+              </button>
+
+              <div class="auth__codigo-acciones">
+                <button type="button" class="auth__link" (click)="pedirCodigo(true)" [disabled]="cargando() || espera() > 0">
+                  @if (espera() > 0) { Reenviar código en {{ espera() }} s } @else { Reenviar código }
+                </button>
+                <button type="button" class="auth__link" (click)="volverAlFormulario()">Corregir mis datos</button>
+              </div>
+              <p class="auth__ayuda">¿No llega? Revisa spam o promociones. El remitente es Gestock.</p>
+            </div>
           } @else {
             @if (error()) {
               <div class="auth__alert auth__alert--error" role="alert" aria-live="polite">
@@ -93,7 +156,7 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
               </div>
             }
 
-            <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+            <form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="auth__paso">
               <p class="auth__seccion">Datos de la empresa</p>
 
               <div class="auth__row">
@@ -139,7 +202,7 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
                     "
                   />
                   <p id="nombreEmpresa-help" class="brand-hint">
-                    Cómo verás la empresa dentro de Stockora.
+                    Cómo verás la empresa dentro de Gestock.
                   </p>
                   @if (form.controls.nombreEmpresa.touched && form.controls.nombreEmpresa.invalid) {
                     <p class="brand-error">Escribe el nombre comercial (mínimo 2 caracteres).</p>
@@ -512,7 +575,7 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
                   <span class="auth__spinner" aria-hidden="true"></span>
                   Enviando…
                 } @else {
-                  Crear cuenta y empezar
+                  Continuar: verificar correo
                   <app-brand-icon name="arrow" class="brand-icon" />
                 }
               </button>
@@ -542,6 +605,12 @@ export class RegistroComponent {
   readonly error = signal<string | null>(null);
   readonly enviado = signal(false);
   readonly verClave = signal(false);
+  readonly verificando = signal(false);
+  readonly destino = signal('');
+  readonly codigo = signal('');
+  readonly aviso = signal<string | null>(null);
+  readonly espera = signal(0);
+  private temporizador: ReturnType<typeof setInterval> | null = null;
 
   readonly form = this.fb.nonNullable.group(
     {
@@ -557,7 +626,7 @@ export class RegistroComponent {
       correoDatos: ['', [Validators.required, Validators.email]],
       sitioWeb: ['', [Validators.pattern(/^https?:\/\/[^\s]+\.[^\s]+$/)]],
       nombreAdmin: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(160)]],
       password: [
         '',
         [Validators.required, Validators.minLength(LONGITUD_MINIMA), contrasenaSeguraValidator],
@@ -592,22 +661,58 @@ export class RegistroComponent {
 
   constructor() {
     this.seo.setPagina({
-      titulo: 'Crear cuenta | Stockora',
+      titulo: 'Crear cuenta | Gestock',
       descripcion:
-        'Crea la cuenta de tu empresa en Stockora: 7 días de prueba para ordenar inventario, producción y membresías.',
+        'Crea la cuenta de tu empresa en Gestock: 7 días de prueba para ordenar inventario, producción y membresías.',
       ruta: '/registro',
     });
+    inject(DestroyRef).onDestroy(() => this.detenerEspera());
   }
 
+  /** Paso 1: valida el formulario y envía el código al correo del administrador. */
   enviar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error.set('Revisa los campos obligatorios e intenta nuevamente.');
       return;
     }
+    this.pedirCodigo();
+  }
 
+  pedirCodigo(reenvio = false): void {
     this.cargando.set(true);
     this.error.set(null);
+    this.aviso.set(null);
+    const email = this.form.getRawValue().email.trim().toLowerCase();
+    this.auth.solicitarCodigoRegistro(email).subscribe({
+      next: (resp) => {
+        this.cargando.set(false);
+        this.destino.set(resp.destino);
+        this.codigo.set('');
+        this.verificando.set(true);
+        this.iniciarEspera(60);
+        if (reenvio) this.aviso.set('Te enviamos un código nuevo.');
+      },
+      error: (err) => {
+        this.cargando.set(false);
+        this.error.set(mensajeDeError(err, 'No pudimos enviar el código. Intenta de nuevo.'));
+      },
+    });
+  }
+
+  volverAlFormulario(): void {
+    this.detenerEspera();
+    this.verificando.set(false);
+    this.error.set(null);
+    this.aviso.set(null);
+  }
+
+  /** Paso 2: crea la empresa con el código que confirma el correo. */
+  crearCuenta(): void {
+    if (this.codigo().length !== 6 || this.cargando()) return;
+    this.cargando.set(true);
+    this.error.set(null);
+    this.aviso.set(null);
 
     const v = this.form.getRawValue();
     const opcional = (valor: string) => {
@@ -631,22 +736,39 @@ export class RegistroComponent {
         nombreAdmin: v.nombreAdmin.trim(),
         email: v.email.trim(),
         password: v.password,
+        codigoVerificacion: this.codigo(),
         aceptaTerminos: v.aceptaTerminos,
       })
       .subscribe({
         next: () => {
           this.cargando.set(false);
+          this.detenerEspera();
           this.enviado.set(true);
           void this.router.navigate(['/app/dashboard']);
         },
         error: (err) => {
           this.cargando.set(false);
-          const msg =
-            err?.error?.message ??
-            (err instanceof Error ? err.message : null) ??
-            'No pudimos crear la cuenta. Revisa los datos e intenta de nuevo.';
-          this.error.set(Array.isArray(msg) ? msg.join(', ') : msg);
+          this.codigo.set('');
+          const mensaje = mensajeDeError(err, 'No pudimos crear la cuenta. Revisa los datos e intenta de nuevo.');
+          // Si el problema no es el código (p. ej. NIT duplicado), se vuelve al formulario.
+          if (!/código|intentos/i.test(mensaje)) this.verificando.set(false);
+          this.error.set(mensaje);
         },
       });
+  }
+
+  private iniciarEspera(segundos: number): void {
+    this.detenerEspera();
+    this.espera.set(segundos);
+    this.temporizador = setInterval(() => {
+      const resto = this.espera() - 1;
+      this.espera.set(Math.max(0, resto));
+      if (resto <= 0) this.detenerEspera();
+    }, 1000);
+  }
+
+  private detenerEspera(): void {
+    if (this.temporizador) clearInterval(this.temporizador);
+    this.temporizador = null;
   }
 }

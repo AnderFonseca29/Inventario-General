@@ -27,12 +27,6 @@ export const PERMISOS = {
   CARGUES_CONFIRMAR: 'cargues.confirmar',
   CARGUES_ANULAR: 'cargues.anular',
 
-  BOTELLONES_REGISTRAR: 'botellones.registrar',
-  BOTELLONES_VER_PROPIOS: 'botellones.ver.propios',
-  BOTELLONES_VER_TODOS: 'botellones.ver.todos',
-  BOTELLONES_CONCILIAR: 'botellones.conciliar',
-  BOTELLONES_RESOLVER: 'botellones.resolver',
-
   PRODUCCION_VER: 'produccion.ver',
   PRODUCCION_OPERAR: 'produccion.operar',
   PRODUCCION_CONFIRMAR: 'produccion.confirmar',
@@ -49,11 +43,9 @@ export const PERMISOS = {
 
   AUDITORIA_VER: 'auditoria.ver',
 
-  // Modulos inteligentes (GESTOCK AI, notificaciones, IoT y mantenimiento).
+  // Modulos inteligentes (asistente de IA, notificaciones y mantenimiento).
   NOTIFICACIONES_VER: 'notificaciones.ver',
   IA_USAR: 'ia.usar',
-  IOT_VER: 'iot.ver',
-  IOT_OPERAR: 'iot.operar',
   MANTENIMIENTO_VER: 'mantenimiento.ver',
   MANTENIMIENTO_ADMINISTRAR: 'mantenimiento.administrar',
 } as const;
@@ -168,32 +160,6 @@ export const CATALOGO_PERMISOS: PermisoDefinicion[] = [
   },
 
   {
-    codigo: PERMISOS.BOTELLONES_REGISTRAR,
-    nombre: 'Registrar movimientos de botellón',
-    modulo: 'botellones',
-  },
-  {
-    codigo: PERMISOS.BOTELLONES_VER_PROPIOS,
-    nombre: 'Ver botellones propios',
-    modulo: 'botellones',
-  },
-  {
-    codigo: PERMISOS.BOTELLONES_VER_TODOS,
-    nombre: 'Ver todos los botellones',
-    modulo: 'botellones',
-  },
-  {
-    codigo: PERMISOS.BOTELLONES_CONCILIAR,
-    nombre: 'Conciliar botellones',
-    modulo: 'botellones',
-  },
-  {
-    codigo: PERMISOS.BOTELLONES_RESOLVER,
-    nombre: 'Resolver diferencias de botellones',
-    modulo: 'botellones',
-  },
-
-  {
     codigo: PERMISOS.PRODUCCION_VER,
     nombre: 'Ver producción',
     modulo: 'produccion',
@@ -256,18 +222,8 @@ export const CATALOGO_PERMISOS: PermisoDefinicion[] = [
   },
   {
     codigo: PERMISOS.IA_USAR,
-    nombre: 'Usar el asistente GESTOCK AI',
+    nombre: 'Usar el asistente Gestock IA',
     modulo: 'ia',
-  },
-  {
-    codigo: PERMISOS.IOT_VER,
-    nombre: 'Ver dispositivos y eventos IoT',
-    modulo: 'iot',
-  },
-  {
-    codigo: PERMISOS.IOT_OPERAR,
-    nombre: 'Operar la recepción inteligente IoT',
-    modulo: 'iot',
   },
   {
     codigo: PERMISOS.MANTENIMIENTO_VER,
@@ -296,8 +252,6 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
   [ROLES_SISTEMA.ADMINISTRADOR]: Object.values(PERMISOS),
   [ROLES_SISTEMA.VENDEDOR]: [
     PERMISOS.CARGUES_VER_PROPIOS,
-    PERMISOS.BOTELLONES_REGISTRAR,
-    PERMISOS.BOTELLONES_VER_PROPIOS,
     PERMISOS.NOTIFICACIONES_VER,
     PERMISOS.IA_USAR,
   ],
@@ -308,13 +262,9 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
     PERMISOS.INVENTARIO_CONFIRMAR,
     PERMISOS.CARGUES_VER_TODOS,
     PERMISOS.CARGUES_CONFIRMAR,
-    PERMISOS.BOTELLONES_VER_TODOS,
-    PERMISOS.BOTELLONES_CONCILIAR,
     PERMISOS.REPORTES_VER,
     PERMISOS.NOTIFICACIONES_VER,
     PERMISOS.IA_USAR,
-    PERMISOS.IOT_VER,
-    PERMISOS.IOT_OPERAR,
     PERMISOS.MANTENIMIENTO_VER,
   ],
   [ROLES_SISTEMA.PRODUCCION]: [
@@ -326,7 +276,6 @@ export const PERMISOS_POR_ROL_SISTEMA: Record<string, string[]> = {
     PERMISOS.MERMAS_REGISTRAR,
     PERMISOS.NOTIFICACIONES_VER,
     PERMISOS.IA_USAR,
-    PERMISOS.IOT_VER,
     PERMISOS.MANTENIMIENTO_VER,
     PERMISOS.MANTENIMIENTO_ADMINISTRAR,
   ],

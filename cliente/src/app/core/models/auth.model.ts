@@ -12,6 +12,24 @@ export interface SesionResponse {
   user: AuthenticatedUser;
 }
 
+/** El login con contraseña correcta pide un código enviado al correo. */
+export interface DesafioSegundoFactor {
+  requiereSegundoFactor: true;
+  desafioId: string;
+  destino: string;
+  expiraEn: string;
+}
+
+export type ResultadoLogin =
+  | { tipo: 'sesion'; user: AuthenticatedUser }
+  | { tipo: 'segundo-factor'; desafio: DesafioSegundoFactor };
+
+export interface CodigoEnviado {
+  ok: true;
+  destino: string;
+  expiraEn: string;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -36,6 +54,7 @@ export interface RegistroRequest {
   nombreAdmin: string;
   email: string;
   password: string;
+  codigoVerificacion: string;
   aceptaTerminos: boolean;
   versionLegal?: string;
   captchaToken?: string;
