@@ -73,17 +73,17 @@ import { Component, input } from '@angular/core';
     }
 
     .brand-mark__face--left {
-      fill: var(--brand-teal-100);
+      fill: var(--brand-emerald-100);
     }
 
     .brand-mark__face--right {
-      fill: var(--brand-teal-300);
+      fill: var(--brand-emerald-300);
       animation-delay: 0.08s;
     }
 
     .brand-mark__tape {
       fill: none;
-      stroke: var(--brand-teal-400);
+      stroke: var(--brand-emerald-400);
       stroke-width: 2.4;
       stroke-linecap: round;
       stroke-dasharray: 18;
@@ -170,19 +170,19 @@ import { Component, input } from '@angular/core';
     }
 
     .brand-mark--inverse .brand-mark__face--top {
-      fill: var(--brand-teal-300);
+      fill: var(--brand-emerald-300);
     }
 
     .brand-mark--inverse .brand-mark__face--left {
-      fill: var(--brand-teal-600);
+      fill: var(--brand-emerald-600);
     }
 
     .brand-mark--inverse .brand-mark__face--right {
-      fill: var(--brand-teal-800);
+      fill: var(--brand-emerald-800);
     }
 
     .brand-mark--inverse .brand-mark__tape {
-      stroke: var(--brand-teal-600);
+      stroke: var(--brand-emerald-600);
     }
 
     .brand-mark--inverse .brand-mark__sub {

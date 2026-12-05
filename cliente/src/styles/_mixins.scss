@@ -15,7 +15,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-@mixin focus-ring($color: rgba(15, 118, 110, 0.16)) {
+@mixin focus-ring($color: rgba(5, 150, 105, 0.16)) {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 4px $color;

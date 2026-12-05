@@ -4,12 +4,14 @@
 // Único archivo autorizado para declarar colores literales de la marca.
 // Las páginas públicas y la app usan exclusivamente las variables --brand-*.
 //
-// Escala teal (acción principal): 50 fondos muy suaves, 100–200 bordes y
-// rellenos, 300–400 detalles decorativos, 600 botones y enlaces (5,5:1 sobre
-// blanco), 700–950 texto oscuro y superficies profundas.
-// Escala neutra fría (pizarra): 50 fondo, 100 superficies, 200 bordes,
+// Escala esmeralda (acción principal): 50 fondos muy suaves, 100–200 bordes y
+// rellenos, 300–400 detalles decorativos, 600 rellenos y gradientes, 700 botones y
+// enlaces (5,5:1 sobre blanco),
+// 700–950 texto oscuro y superficies profundas.
+// Escala grafito (neutros): 50 fondo, 100 superficies, 200 bordes,
 // 300–400 separadores, 500 bordes de control, 600 texto secundario,
 // 700–800 texto fuerte, 900 texto principal, 950 tinta.
+// Índigo: acento para destacados, gráficos y estados informativos.
 // =============================================================================
 
 // Las declaraciones @font-face viven en src/index.html para conservar rutas
@@ -21,31 +23,39 @@
   --brand-font-display: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --brand-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  // Teal 50–950
-  --brand-teal-50: #effcf9;
-  --brand-teal-100: #d5f5ee;
-  --brand-teal-200: #ade9dd;
-  --brand-teal-300: #76d6c6;
-  --brand-teal-400: #2fb8a5;
-  --brand-teal-500: #14998a;
-  --brand-teal-600: #0f766e;
-  --brand-teal-700: #115e59;
-  --brand-teal-800: #134e4a;
-  --brand-teal-900: #0f3d3a;
-  --brand-teal-950: #052927;
+  // Esmeralda 50–950 (acción principal)
+  --brand-emerald-50: #ecfdf5;
+  --brand-emerald-100: #d1fae5;
+  --brand-emerald-200: #a7f3d0;
+  --brand-emerald-300: #6ee7b7;
+  --brand-emerald-400: #34d399;
+  --brand-emerald-500: #10b981;
+  --brand-emerald-600: #059669;
+  --brand-emerald-700: #047857;
+  --brand-emerald-800: #065f46;
+  --brand-emerald-900: #064e3b;
+  --brand-emerald-950: #022c22;
 
-  // Neutro pizarra 50–950
-  --brand-neutral-50: #f6f8f9;
-  --brand-neutral-100: #eef2f4;
-  --brand-neutral-200: #e1e7ea;
-  --brand-neutral-300: #cbd4d9;
-  --brand-neutral-400: #9aa8b0;
-  --brand-neutral-500: #6b7a84;
-  --brand-neutral-600: #4c5a63;
-  --brand-neutral-700: #374349;
-  --brand-neutral-800: #263036;
-  --brand-neutral-900: #141c22;
-  --brand-neutral-950: #0b1220;
+  // Índigo (acento: destacados, gráficos y detalles)
+  --brand-indigo-50: #eef2ff;
+  --brand-indigo-100: #e0e7ff;
+  --brand-indigo-400: #818cf8;
+  --brand-indigo-500: #6366f1;
+  --brand-indigo-600: #4f46e5;
+  --brand-indigo-700: #4338ca;
+
+  // Grafito 50–950 (neutros)
+  --brand-neutral-50: #f5f7f6;
+  --brand-neutral-100: #eceeed;
+  --brand-neutral-200: #dfe3e1;
+  --brand-neutral-300: #c7cdca;
+  --brand-neutral-400: #9aa29e;
+  --brand-neutral-500: #6b736f;
+  --brand-neutral-600: #4b5450;
+  --brand-neutral-700: #363d3a;
+  --brand-neutral-800: #262b29;
+  --brand-neutral-900: #161a19;
+  --brand-neutral-950: #0c0f0e;
 
   // Semánticos de superficie
   --brand-bg: var(--brand-neutral-50);
@@ -57,9 +67,9 @@
   --brand-text-muted: var(--brand-neutral-600);
 
   // Acción y acentos
-  --brand-primary: var(--brand-teal-600);
-  --brand-primary-dark: var(--brand-teal-700);
-  --brand-primary-soft: #e3f4f0;
+  --brand-primary: var(--brand-emerald-700);
+  --brand-primary-dark: var(--brand-emerald-800);
+  --brand-primary-soft: #e6f7ef;
   --brand-primary-contrast: #ffffff;
   --brand-olive: #3f6b4f;
   --brand-olive-soft: #e4f0e8;
@@ -69,21 +79,21 @@
   --brand-ochre-ink: #6b4a0b;
 
   // Superficies oscuras
-  --brand-espresso: #0b1220;
-  --brand-burgundy: #0f3d3a;
-  --brand-peach: #76d6c6;
+  --brand-espresso: #0c0f0e;
+  --brand-burgundy: #064e3b;
+  --brand-peach: #6ee7b7;
   --brand-ochre-light: #f2c46b;
-  --brand-on-dark: #f6f8f9;
+  --brand-on-dark: #f5f7f6;
 
   // Estado (siempre con su fondo suave)
-  --brand-success: #2f6b46;
-  --brand-success-soft: #e2f1e7;
+  --brand-success: #047857;
+  --brand-success-soft: #e6f7ef;
   --brand-warn: #8a5a0a;
   --brand-warn-soft: #faefd6;
   --brand-danger: #a12f2b;
   --brand-danger-soft: #f8e2df;
-  --brand-info: #2c6a8a;
-  --brand-info-soft: #e1eef5;
+  --brand-info: #4338ca;
+  --brand-info-soft: #eef2ff;
 
   // Espacio, formas y elevación
   --brand-max: 1280px;
@@ -228,8 +238,9 @@
 .brand-eyebrow::before {
   content: '';
   width: 18px;
-  height: 1px;
-  background: var(--brand-ochre-deep);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gradient-accent, var(--brand-indigo-500));
 }
 
 .brand-head--center .brand-eyebrow {

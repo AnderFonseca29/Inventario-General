@@ -61,7 +61,7 @@
 }
 
 .hero__title span {
-  background: linear-gradient(100deg, var(--brand-teal-700), var(--brand-teal-400) 45%, var(--brand-teal-700) 90%);
+  background: linear-gradient(100deg, var(--brand-emerald-700), var(--brand-indigo-600) 45%, var(--brand-emerald-700) 90%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -623,11 +623,11 @@
 }
 
 .app-side__mark .mark-cara--izq {
-  fill: var(--brand-teal-100);
+  fill: var(--brand-emerald-100);
 }
 
 .app-side__mark .mark-cara--der {
-  fill: var(--brand-teal-300);
+  fill: var(--brand-emerald-300);
 }
 
 @media (max-width: 900px) {
@@ -683,13 +683,13 @@
 .hero__aurora i:nth-child(1) {
   top: -18%;
   right: -8%;
-  background: var(--brand-teal-300);
+  background: var(--brand-emerald-300);
 }
 
 .hero__aurora i:nth-child(2) {
   bottom: -30%;
   left: -12%;
-  background: var(--brand-teal-200);
+  background: var(--brand-emerald-200);
   animation-duration: 22s;
   animation-delay: -6s;
 }
@@ -746,8 +746,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--brand-teal-500);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-teal-500) 60%, transparent);
+  background: var(--brand-emerald-500);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-emerald-500) 60%, transparent);
   animation: hero-pulso 1.8s ease-out infinite;
 }
 
@@ -794,7 +794,7 @@
 
 .app-row:hover {
   transform: translateX(3px);
-  border-color: var(--brand-teal-300);
+  border-color: var(--brand-emerald-300);
 }
 
 @keyframes hero-entra {
