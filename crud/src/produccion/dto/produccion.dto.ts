@@ -158,6 +158,17 @@ export class UpdateFormulaDto {
 
 // --------------------------- Órdenes de producción -------------------------
 
+/** Materia prima que usa la orden: cantidad total para toda la orden. */
+export class InsumoOrdenDto {
+  @IsUUID()
+  materiaPrimaId!: string;
+
+  @IsNumber({ maxDecimalPlaces: 4 })
+  @TransformDecimal()
+  @Min(0.0001)
+  cantidad!: number;
+}
+
 export class CreateOrdenDto {
   @IsUUID()
   productoId!: string;
@@ -174,6 +185,13 @@ export class CreateOrdenDto {
   @IsOptional()
   @IsString()
   observaciones?: string;
+
+  /** Insumos de la orden. Se reservan al iniciarla y se descuentan al completarla. */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => InsumoOrdenDto)
+  insumos?: InsumoOrdenDto[];
 }
 
 export class ConsumoOrdenDto {

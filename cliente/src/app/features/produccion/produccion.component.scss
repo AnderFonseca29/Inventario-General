@@ -74,6 +74,10 @@
   align-self: center;
 }
 
+.lineas.oculto {
+  display: none;
+}
+
 .linea-consumo {
   grid-template-columns: 1.6fr 1fr 1fr;
 }

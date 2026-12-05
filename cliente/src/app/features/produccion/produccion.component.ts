@@ -332,7 +332,7 @@ type Modo =
                     <label for="or-prod">Producto</label>
                     <select id="or-prod" class="form-control" formControlName="productoId">
                       <option value="">Selecciona…</option>
-                      @for (p of productos(); track p.id) {
+                      @for (p of productosActivos(); track p.id) {
                         <option [value]="p.id">{{ p.sku }} · {{ p.nombre }}</option>
                       }
                     </select>
@@ -346,6 +346,35 @@ type Modo =
                     <label for="or-obs">Observaciones</label>
                     <input id="or-obs" class="form-control" formControlName="observaciones" />
                   </div>
+                </div>
+
+                <div formArrayName="insumos" class="lineas">
+                  <div class="lineas-head">
+                    <label>Materias primas que usa la orden</label>
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="agregarInsumo()" [disabled]="materiasActivas().length === 0">
+                      <app-icon name="plus" /> Agregar materia prima
+                    </button>
+                  </div>
+                  @if (materiasActivas().length === 0) {
+                    <p class="campo-ayuda">No tienes materias primas activas. Créalas en la pestaña Materias primas si la orden consume insumos.</p>
+                  } @else if (insumos.length === 0) {
+                    <p class="campo-ayuda">Opcional. Agrega los insumos y la cantidad total que gasta la orden: se reservan al iniciarla y se descuentan al completarla.</p>
+                  }
+                  @for (linea of insumos.controls; track $index; let i = $index) {
+                    <div [formGroupName]="i" class="linea linea-formula">
+                      <select class="form-control" formControlName="materiaPrimaId" [attr.aria-label]="'Materia prima ' + (i + 1)">
+                        <option value="">Selecciona…</option>
+                        @for (m of materiasActivas(); track m.id) {
+                          <option [value]="m.id">{{ m.nombre }} · disp. {{ numero(m.disponible) }}{{ m.unidad?.abreviatura ? ' ' + m.unidad?.abreviatura : '' }}</option>
+                        }
+                      </select>
+                      <input class="form-control" type="number" step="any" min="0" formControlName="cantidad"
+                        placeholder="Cantidad" [attr.aria-label]="'Cantidad de la materia prima ' + (i + 1)" />
+                      <button type="button" class="btn btn-danger btn-sm" (click)="quitarInsumo(i)" title="Quitar">
+                        <app-icon name="trash" />
+                      </button>
+                    </div>
+                  }
                 </div>
               </div>
               <div class="modal-footer">
@@ -380,7 +409,10 @@ type Modo =
                   </div>
                 </div>
 
-                <div formArrayName="consumos" class="lineas" [hidden]="consumos.length === 0">
+                @if (consumos.length === 0) {
+                  <p class="campo-ayuda">Esta orden no tiene materias primas asociadas: solo se suma el producto a la bodega.</p>
+                }
+                <div formArrayName="consumos" class="lineas" [class.oculto]="consumos.length === 0">
                   <div class="lineas-head">
                     <label>Consumo de materias primas</label>
                   </div>
@@ -457,7 +489,12 @@ export class ProduccionComponent {
     productoId: ['', [Validators.required]],
     cantidadPlanificada: [1 as number, [Validators.required]],
     observaciones: [''],
+    insumos: this.fb.array([]),
   });
+
+  /** Solo se ofrecen materias primas activas para las órdenes. */
+  readonly materiasActivas = computed(() => this.materias().filter((m) => m.activo));
+  readonly productosActivos = computed(() => this.productos().filter((p) => p.activo !== false));
 
   readonly formCompletar = this.fb.nonNullable.group({
     bodegaId: ['', [Validators.required]],
@@ -496,6 +533,23 @@ export class ProduccionComponent {
 
   get consumos(): FormArray {
     return this.formCompletar.controls.consumos;
+  }
+
+  get insumos(): FormArray {
+    return this.formOrden.controls.insumos;
+  }
+
+  agregarInsumo(): void {
+    this.insumos.push(
+      this.fb.nonNullable.group({
+        materiaPrimaId: ['', [Validators.required]],
+        cantidad: [null as number | null, [Validators.required, Validators.min(0.0001)]],
+      }),
+    );
+  }
+
+  quitarInsumo(i: number): void {
+    this.insumos.removeAt(i);
   }
 
   constructor() {
@@ -627,6 +681,7 @@ export class ProduccionComponent {
       lote: '',
       observaciones: '',
     });
+    this.recargarMaterias();
     this.modo.set('recepcion');
   }
 
@@ -666,22 +721,37 @@ export class ProduccionComponent {
       cantidadPlanificada: 1,
       observaciones: '',
     });
+    this.insumos.clear();
+    // Lista fresca: la orden puede abrirse desde otra pestaña.
+    this.recargarMaterias();
     this.modo.set('orden');
   }
 
   guardarOrden(): void {
     if (this.formOrden.invalid) {
       this.formOrden.markAllAsTouched();
-      this.errorModal.set('Selecciona el producto y la cantidad a producir');
+      this.errorModal.set(
+        this.insumos.invalid
+          ? 'Cada materia prima necesita una cantidad mayor que cero'
+          : 'Selecciona el producto y la cantidad a producir',
+      );
       return;
     }
     const v = this.formOrden.getRawValue();
+    const insumos = (v.insumos as { materiaPrimaId: string; cantidad: number | null }[]).map(
+      (i) => ({ materiaPrimaId: i.materiaPrimaId, cantidad: aNumero(i.cantidad) ?? 0 }),
+    );
+    if (new Set(insumos.map((i) => i.materiaPrimaId)).size !== insumos.length) {
+      this.errorModal.set('Cada materia prima solo puede aparecer una vez');
+      return;
+    }
     this.guardando.set(true);
     this.produccion
       .crearOrden({
         productoId: v.productoId,
         cantidadPlanificada: aNumero(v.cantidadPlanificada) ?? 0,
         observaciones: v.observaciones || undefined,
+        insumos: insumos.length ? insumos : undefined,
       })
       .subscribe({
         next: () => this.exito('Orden creada'),
@@ -714,7 +784,11 @@ export class ProduccionComponent {
   iniciarOrden(o: OrdenProduccion): void {
     this.produccion.iniciarOrden(o.id).subscribe({
       next: () => {
-        this.toast.exito('Orden iniciada y materias primas reservadas');
+        this.toast.exito(
+          (o._count?.detalles ?? 0) > 0
+            ? 'Orden iniciada y materias primas reservadas'
+            : 'Orden iniciada',
+        );
         this.recargarMaterias();
         this.cargar();
       },

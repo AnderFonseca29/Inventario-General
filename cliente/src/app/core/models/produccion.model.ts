@@ -138,6 +138,8 @@ export interface OrdenRequest {
   formulaId?: string;
   cantidadPlanificada: number;
   observaciones?: string;
+  /** Materias primas que usa la orden (cantidad total de la orden). */
+  insumos?: { materiaPrimaId: string; cantidad: number }[];
 }
 
 export interface ConsumoRequest {

@@ -539,6 +539,28 @@ export class ProduccionService {
     }
 
     const planificada = new Prisma.Decimal(dto.cantidadPlanificada);
+    // Insumos indicados en la orden: la cantidad ya es el total de la orden.
+    let insumos: { materiaPrimaId: string; cantidadTeorica: Prisma.Decimal }[] =
+      detallesFormula.map((detalle) => ({
+        materiaPrimaId: detalle.materiaPrimaId,
+        cantidadTeorica: detalle.cantidad.mul(planificada),
+      }));
+    if (dto.insumos?.length) {
+      const ids = dto.insumos.map((i) => i.materiaPrimaId);
+      if (new Set(ids).size !== ids.length) {
+        throw new BadRequestException('Cada materia prima solo puede aparecer una vez en la orden');
+      }
+      const activas = await this.prisma.materiaPrima.count({
+        where: { empresaId, id: { in: ids }, activo: true },
+      });
+      if (activas !== ids.length) {
+        throw new BadRequestException('Una o más materias primas no existen o están inactivas');
+      }
+      insumos = dto.insumos.map((i) => ({
+        materiaPrimaId: i.materiaPrimaId,
+        cantidadTeorica: new Prisma.Decimal(i.cantidad),
+      }));
+    }
     const orden = await conReintentoConsecutivo(() =>
       this.prisma.$transaction(async (tx) => {
         const consecutivo = await siguienteCodigo(
@@ -558,12 +580,7 @@ export class ProduccionService {
             cantidadPlanificada: dto.cantidadPlanificada,
             observaciones: dto.observaciones,
             creadoPorId: actorId,
-            detalles: {
-              create: detallesFormula.map((detalle) => ({
-                materiaPrimaId: detalle.materiaPrimaId,
-                cantidadTeorica: detalle.cantidad.mul(planificada),
-              })),
-            },
+            detalles: { create: insumos },
           },
           include: { detalles: true },
         });
