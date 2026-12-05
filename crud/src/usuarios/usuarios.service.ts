@@ -48,9 +48,7 @@ export class UsuariosService {
       },
     });
     if (roles.length !== rolIds.length) {
-      throw new BadRequestException(
-        'Uno o más roles no pertenecen a la empresa',
-      );
+      throw new BadRequestException('Uno o más roles no pertenecen a la empresa');
     }
     return roles;
   }
@@ -114,17 +112,13 @@ export class UsuariosService {
       select: { esSuperAdmin: true },
     });
     if (objetivo?.esSuperAdmin) {
-      throw new ForbiddenException(
-        'No puede modificar una cuenta de administración de plataforma',
-      );
+      throw new ForbiddenException('No puede modificar una cuenta de administración de plataforma');
     }
     const permisosObjetivo = await this.permisosDeUsuario(objetivoId);
     const propios = new Set(actor.permisos);
     const excedidos = [...permisosObjetivo].filter((c) => !propios.has(c));
     if (excedidos.length > 0) {
-      throw new ForbiddenException(
-        'No puede modificar un usuario con más privilegios que usted',
-      );
+      throw new ForbiddenException('No puede modificar un usuario con más privilegios que usted');
     }
   }
 
@@ -199,12 +193,7 @@ export class UsuariosService {
     return this.serialize(usuario);
   }
 
-  async crear(
-    empresaId: string,
-    dto: CreateUsuarioDto,
-    actor: ActorUsuarios,
-    ip?: string,
-  ) {
+  async crear(empresaId: string, dto: CreateUsuarioDto, actor: ActorUsuarios, ip?: string) {
     const email = dto.email.toLowerCase();
     const existe = await this.prisma.usuario.findUnique({ where: { email } });
     if (existe) {
@@ -315,12 +304,7 @@ export class UsuariosService {
     return this.obtener(empresaId, id);
   }
 
-  async desactivar(
-    empresaId: string,
-    id: string,
-    actor: ActorUsuarios,
-    ip?: string,
-  ) {
+  async desactivar(empresaId: string, id: string, actor: ActorUsuarios, ip?: string) {
     if (id === actor.id) {
       throw new BadRequestException('No puede desactivar su propio usuario');
     }

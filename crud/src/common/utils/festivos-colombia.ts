@@ -14,24 +14,9 @@
  * horaria del servidor.
  */
 
-const FESTIVOS_FIJOS = [
-  '01-01',
-  '05-01',
-  '07-20',
-  '08-07',
-  '12-08',
-  '12-25',
-] as const;
+const FESTIVOS_FIJOS = ['01-01', '05-01', '07-20', '08-07', '12-08', '12-25'] as const;
 
-const FESTIVOS_EMILIANI = [
-  '01-06',
-  '03-19',
-  '06-29',
-  '08-15',
-  '10-12',
-  '11-01',
-  '11-11',
-] as const;
+const FESTIVOS_EMILIANI = ['01-06', '03-19', '06-29', '08-15', '10-12', '11-01', '11-11'] as const;
 
 const MILISEGUNDOS_DIA = 24 * 60 * 60 * 1000;
 

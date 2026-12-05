@@ -89,9 +89,7 @@ describeSiHayBase('Concurrencia de membresia (hallazgo A/H)', () => {
     });
 
     const intentos = await Promise.allSettled(
-      Array.from({ length: 5 }, () =>
-        servicio.renovarMembresia(empresaId, base.id, {}, usuarioId),
-      ),
+      Array.from({ length: 5 }, () => servicio.renovarMembresia(empresaId, base.id, {}, usuarioId)),
     );
     const exitos = intentos.filter((r) => r.status === 'fulfilled').length;
 
@@ -117,9 +115,7 @@ describeSiHayBase('Concurrencia de membresia (hallazgo A/H)', () => {
     });
 
     const intentos = await Promise.allSettled(
-      Array.from({ length: 5 }, () =>
-        servicio.cancelarMembresia(empresaId, base.id, usuarioId),
-      ),
+      Array.from({ length: 5 }, () => servicio.cancelarMembresia(empresaId, base.id, usuarioId)),
     );
     const exitos = intentos.filter((r) => r.status === 'fulfilled').length;
 

@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PROPIETARIO_KEY } from '../decorators/propietario.decorator';
 import { AuthenticatedUser } from '../types/authenticated-user';
@@ -16,18 +11,16 @@ export class PropietarioGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const soloPropietario = this.reflector.getAllAndOverride<boolean>(
-      PROPIETARIO_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const soloPropietario = this.reflector.getAllAndOverride<boolean>(PROPIETARIO_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
     if (!soloPropietario) {
       return true;
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<{ user?: AuthenticatedUser }>();
+    const request = context.switchToHttp().getRequest<{ user?: AuthenticatedUser }>();
     const user = request.user;
 
     if (user?.esSuperAdmin) {
@@ -35,9 +28,7 @@ export class PropietarioGuard implements CanActivate {
     }
 
     if (!user?.esPropietario) {
-      throw new ForbiddenException(
-        'Esta seccion es solo para el dueno de la empresa',
-      );
+      throw new ForbiddenException('Esta seccion es solo para el dueno de la empresa');
     }
 
     return true;

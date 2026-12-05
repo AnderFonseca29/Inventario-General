@@ -1,11 +1,7 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { IsNumber, validate } from 'class-validator';
-import {
-  DECIMALES_MAXIMOS,
-  normalizarDecimal,
-  TransformDecimal,
-} from './decimal';
+import { DECIMALES_MAXIMOS, normalizarDecimal, TransformDecimal } from './decimal';
 
 describe('normalizarDecimal (hallazgo S)', () => {
   it('acepta numeros', () => {

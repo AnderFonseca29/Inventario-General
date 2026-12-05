@@ -77,10 +77,7 @@ export class ResumenService {
       carguesPorEstado.set(c.estado, (carguesPorEstado.get(c.estado) ?? 0) + 1);
     }
 
-    const botellonesPorTipo = new Map<
-      string,
-      { movimientos: number; cantidad: Prisma.Decimal }
-    >();
+    const botellonesPorTipo = new Map<string, { movimientos: number; cantidad: Prisma.Decimal }>();
     for (const b of botellones) {
       const actual = botellonesPorTipo.get(b.tipo) ?? {
         movimientos: 0,
@@ -95,10 +92,7 @@ export class ResumenService {
     let membresiasActivas = 0;
     const ahora = new Date();
     for (const m of membresias) {
-      membresiasPorEstado.set(
-        m.estado,
-        (membresiasPorEstado.get(m.estado) ?? 0) + 1,
-      );
+      membresiasPorEstado.set(m.estado, (membresiasPorEstado.get(m.estado) ?? 0) + 1);
       if (m.estado === EstadoMembresia.ACTIVA && m.fechaFin >= ahora) {
         membresiasActivas += 1;
       }

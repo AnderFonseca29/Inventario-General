@@ -32,10 +32,7 @@ export class MembresiaService {
     try {
       return await fn();
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException(mensaje);
       }
       throw error;
@@ -62,10 +59,7 @@ export class MembresiaService {
     });
   }
 
-  private estadoEfectivo(
-    estado: EstadoMembresia,
-    fechaFin: Date,
-  ): EstadoMembresia {
+  private estadoEfectivo(estado: EstadoMembresia, fechaFin: Date): EstadoMembresia {
     if (estado === EstadoMembresia.ACTIVA && fechaFin.getTime() < Date.now()) {
       return EstadoMembresia.VENCIDA;
     }
@@ -110,12 +104,7 @@ export class MembresiaService {
     return construirPaginado(clientes, total, filtros.pagina, filtros.limite);
   }
 
-  async crearCliente(
-    empresaId: string,
-    dto: CreateClienteDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearCliente(empresaId: string, dto: CreateClienteDto, actorId: string, ip?: string) {
     const creado = await this.ejecutar(
       () =>
         this.prisma.cliente.create({
@@ -173,9 +162,7 @@ export class MembresiaService {
       where: { clienteId: id },
     });
     if (referencias > 0) {
-      throw new ConflictException(
-        'El cliente tiene membresías asociadas; desactívalo en su lugar',
-      );
+      throw new ConflictException('El cliente tiene membresías asociadas; desactívalo en su lugar');
     }
     await this.prisma.cliente.delete({ where: { id } });
     return { ok: true };
@@ -197,16 +184,11 @@ export class MembresiaService {
 
   // ----------------------------- Planes de membresía -----------------------
 
-  async listarPlanesMembresia(
-    empresaId: string,
-    filtros: ListarPlanesMembresiaDto,
-  ) {
+  async listarPlanesMembresia(empresaId: string, filtros: ListarPlanesMembresiaDto) {
     const buscar = filtros.buscar?.trim();
     const where: Prisma.PlanMembresiaWhereInput = {
       empresaId,
-      ...(buscar
-        ? { nombre: { contains: buscar, mode: 'insensitive' as const } }
-        : {}),
+      ...(buscar ? { nombre: { contains: buscar, mode: 'insensitive' as const } } : {}),
     };
     const [planes, total] = await Promise.all([
       this.prisma.planMembresia.findMany({
@@ -283,9 +265,7 @@ export class MembresiaService {
       where: { planId: id },
     });
     if (referencias > 0) {
-      throw new ConflictException(
-        'El plan tiene membresías asociadas; desactívalo en su lugar',
-      );
+      throw new ConflictException('El plan tiene membresías asociadas; desactívalo en su lugar');
     }
     await this.prisma.planMembresia.delete({ where: { id } });
     return { ok: true };
@@ -379,12 +359,7 @@ export class MembresiaService {
     );
   }
 
-  async crearMembresia(
-    empresaId: string,
-    dto: CreateMembresiaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearMembresia(empresaId: string, dto: CreateMembresiaDto, actorId: string, ip?: string) {
     await this.exigirCliente(empresaId, dto.clienteId);
     const plan = await this.exigirPlanMembresia(empresaId, dto.planId);
     const fechaInicio = dto.fechaInicio
@@ -447,9 +422,7 @@ export class MembresiaService {
         data: { estado: EstadoMembresia.VENCIDA },
       });
       if (afectadas.count === 0) {
-        throw new ConflictException(
-          'La membresía ya fue renovada o no está activa',
-        );
+        throw new ConflictException('La membresía ya fue renovada o no está activa');
       }
       return tx.membresiaCliente.create({
         data: {
@@ -479,12 +452,7 @@ export class MembresiaService {
     return creada;
   }
 
-  async cancelarMembresia(
-    empresaId: string,
-    id: string,
-    actorId: string,
-    ip?: string,
-  ) {
+  async cancelarMembresia(empresaId: string, id: string, actorId: string, ip?: string) {
     const membresia = await this.obtenerMembresia(empresaId, id);
     // Transición atómica (hallazgo A/H): solo una cancelación concurrente pasa
     // de no-cancelada a CANCELADA; la segunda recibe 409 en lugar de "cancelar"

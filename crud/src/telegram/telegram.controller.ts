@@ -12,10 +12,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Public } from '../common/decorators/public.decorator';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { SoloSuperAdmin } from '../common/decorators/superadmin.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -77,9 +74,7 @@ export class TelegramController {
     );
     return {
       enviado,
-      motivo: enviado
-        ? null
-        : 'Telegram no confirmo el envio. Revisa la configuracion del bot.',
+      motivo: enviado ? null : 'Telegram no confirmo el envio. Revisa la configuracion del bot.',
     };
   }
 
@@ -107,9 +102,7 @@ export class TelegramController {
     );
     return {
       enviado,
-      motivo: enviado
-        ? null
-        : 'Configura TELEGRAM_GROUP_CHAT_ID y agrega el bot al grupo.',
+      motivo: enviado ? null : 'Configura TELEGRAM_GROUP_CHAT_ID y agrega el bot al grupo.',
     };
   }
 
@@ -124,8 +117,7 @@ export class TelegramController {
     @Headers('x-telegram-bot-api-secret-token') cabecera: string | undefined,
     @Body() update: UpdateTelegram,
   ) {
-    const esperado =
-      this.config.get<string>('TELEGRAM_WEBHOOK_SECRET')?.trim() ?? '';
+    const esperado = this.config.get<string>('TELEGRAM_WEBHOOK_SECRET')?.trim() ?? '';
     if (!esperado || (secreto !== esperado && cabecera !== esperado)) {
       throw new ForbiddenException('Webhook de Telegram no autorizado');
     }
@@ -134,9 +126,7 @@ export class TelegramController {
       await this.procesarUpdate(update);
     } catch (error) {
       // Telegram reintenta si respondemos con error: se registra y se responde 200.
-      this.logger.error(
-        `Error procesando update de Telegram: ${(error as Error).message}`,
-      );
+      this.logger.error(`Error procesando update de Telegram: ${(error as Error).message}`);
     }
     return { ok: true };
   }
@@ -186,9 +176,7 @@ export class TelegramController {
       } catch (error) {
         await this.telegram.enviar(
           chat,
-          `<b>⚠️ No se pudo vincular</b>\n\n${this.telegram.escaparHtml(
-            (error as Error).message,
-          )}`,
+          `<b>⚠️ No se pudo vincular</b>\n\n${this.telegram.escaparHtml((error as Error).message)}`,
         );
       }
       return;

@@ -1,10 +1,4 @@
-import {
-  ArrayUnique,
-  IsArray,
-  IsOptional,
-  IsString,
-  MinLength,
-} from 'class-validator';
+import { ArrayUnique, IsArray, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class CreateRolDto {
   @IsString()

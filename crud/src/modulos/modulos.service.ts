@@ -1,16 +1,8 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
-import {
-  CreateModuloDto,
-  ReordenarModulosDto,
-  UpdateModuloDto,
-} from './dto/modulo.dto';
+import { CreateModuloDto, ReordenarModulosDto, UpdateModuloDto } from './dto/modulo.dto';
 
 @Injectable()
 export class ModulosService {
@@ -52,9 +44,7 @@ export class ModulosService {
     const base = this.generarClave(nombre);
     let clave = base;
     let sufijo = 2;
-    while (
-      await this.prisma.modulo.findFirst({ where: { empresaId, clave } })
-    ) {
+    while (await this.prisma.modulo.findFirst({ where: { empresaId, clave } })) {
       clave = `${base}-${sufijo}`;
       sufijo += 1;
     }
@@ -69,12 +59,7 @@ export class ModulosService {
     return (ultimo._max.orden ?? 0) + 1;
   }
 
-  async crear(
-    empresaId: string,
-    dto: CreateModuloDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crear(empresaId: string, dto: CreateModuloDto, actorId: string, ip?: string) {
     const modulo = await this.prisma.modulo.create({
       data: {
         empresaId,
@@ -150,9 +135,7 @@ export class ModulosService {
   async eliminar(empresaId: string, id: string, actorId: string, ip?: string) {
     const modulo = await this.obtener(empresaId, id);
     if (modulo.tipo === 'SISTEMA') {
-      throw new BadRequestException(
-        'No se puede eliminar un módulo del sistema',
-      );
+      throw new BadRequestException('No se puede eliminar un módulo del sistema');
     }
 
     await this.prisma.modulo.delete({ where: { id } });
@@ -169,20 +152,13 @@ export class ModulosService {
     return { ok: true };
   }
 
-  async reordenar(
-    empresaId: string,
-    dto: ReordenarModulosDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async reordenar(empresaId: string, dto: ReordenarModulosDto, actorId: string, ip?: string) {
     const ids = dto.items.map((item) => item.id);
     const existentes = await this.prisma.modulo.count({
       where: { empresaId, id: { in: ids } },
     });
     if (existentes !== ids.length) {
-      throw new BadRequestException(
-        'Algún de los módulos no pertenece a la empresa',
-      );
+      throw new BadRequestException('Algún de los módulos no pertenece a la empresa');
     }
 
     await this.prisma.$transaction(

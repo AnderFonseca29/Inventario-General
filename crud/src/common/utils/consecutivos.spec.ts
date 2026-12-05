@@ -1,9 +1,5 @@
 import { Prisma } from '@prisma/client';
-import {
-  conReintentoConsecutivo,
-  esConflictoUnico,
-  generarConsecutivo,
-} from './consecutivos';
+import { conReintentoConsecutivo, esConflictoUnico, generarConsecutivo } from './consecutivos';
 
 function p2002(): Prisma.PrismaClientKnownRequestError {
   return new Prisma.PrismaClientKnownRequestError('duplicado', {
@@ -50,9 +46,7 @@ describe('consecutivos (hallazgo H)', () => {
   });
 
   it('se rinde tras agotar los intentos', async () => {
-    await expect(
-      conReintentoConsecutivo(() => Promise.reject(p2002())),
-    ).rejects.toThrow();
+    await expect(conReintentoConsecutivo(() => Promise.reject(p2002()))).rejects.toThrow();
   });
 
   it('esConflictoUnico distingue P2002', () => {

@@ -31,20 +31,13 @@ export class DerechosController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post()
   crear(@Body() dto: CrearSolicitudDerechosDto, @Req() req: Request) {
-    return this.derechosService.crear(
-      dto,
-      req.ip,
-      req.get('user-agent') ?? null,
-    );
+    return this.derechosService.crear(dto, req.ip, req.get('user-agent') ?? null);
   }
 
   @Public()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Get('consulta/:radicado')
-  consultar(
-    @Param('radicado') radicado: string,
-    @Query() query: ConsultarDerechosDto,
-  ) {
+  consultar(@Param('radicado') radicado: string, @Query() query: ConsultarDerechosDto) {
     return this.derechosService.consultar(radicado, query.correo);
   }
 

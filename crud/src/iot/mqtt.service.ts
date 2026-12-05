@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Observable, Subject } from 'rxjs';
 import { connect, type MqttClient } from 'mqtt';
@@ -49,9 +44,10 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
 
   constructor(private readonly config: ConfigService) {
     this.habilitado = config.get<string>('MQTT_ENABLED') === 'true';
-    this.prefijo = (
-      config.get<string>('MQTT_TOPIC_PREFIX') ?? 'gestock/recepcion'
-    ).replace(/\/+$/, '');
+    this.prefijo = (config.get<string>('MQTT_TOPIC_PREFIX') ?? 'gestock/recepcion').replace(
+      /\/+$/,
+      '',
+    );
     this.clienteId = `${config.get<string>('MQTT_CLIENT_ID') ?? 'gestock-backend'}-${randomBytes(3).toString('hex')}`;
     this.url = config.get<string>('MQTT_URL') ?? '';
   }

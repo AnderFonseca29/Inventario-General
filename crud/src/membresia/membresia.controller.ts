@@ -25,10 +25,7 @@ import {
   UpdateClienteDto,
   UpdatePlanMembresiaDto,
 } from './dto/membresia.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { SoloPropietario } from '../common/decorators/propietario.decorator';
@@ -53,10 +50,7 @@ export class MembresiaController {
     @Query() filtros: ListarClientesDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.membresia.listarClientes(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.membresia.listarClientes(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -67,12 +61,7 @@ export class MembresiaController {
     @Body() dto: CreateClienteDto,
     @Req() req: Request,
   ) {
-    return this.membresia.crearCliente(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.crearCliente(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('clientes/:id')
@@ -83,13 +72,7 @@ export class MembresiaController {
     @Body() dto: UpdateClienteDto,
     @Req() req: Request,
   ) {
-    return this.membresia.actualizarCliente(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.actualizarCliente(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('clientes/:id')
@@ -110,10 +93,7 @@ export class MembresiaController {
     @Query() filtros: ListarPlanesMembresiaDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.membresia.listarPlanesMembresia(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.membresia.listarPlanesMembresia(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -124,12 +104,7 @@ export class MembresiaController {
     @Body() dto: CreatePlanMembresiaDto,
     @Req() req: Request,
   ) {
-    return this.membresia.crearPlanMembresia(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.crearPlanMembresia(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('planes/:id')
@@ -140,13 +115,7 @@ export class MembresiaController {
     @Body() dto: UpdatePlanMembresiaDto,
     @Req() req: Request,
   ) {
-    return this.membresia.actualizarPlanMembresia(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.actualizarPlanMembresia(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('planes/:id')
@@ -167,10 +136,7 @@ export class MembresiaController {
     @Query() filtros: ListarMembresiasDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.membresia.listarMembresias(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.membresia.listarMembresias(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -181,12 +147,7 @@ export class MembresiaController {
     @Body() dto: CreateMembresiaDto,
     @Req() req: Request,
   ) {
-    return this.membresia.crearMembresia(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.crearMembresia(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Post('membresias/:id/renovar')
@@ -197,13 +158,7 @@ export class MembresiaController {
     @Body() dto: RenovarMembresiaDto,
     @Req() req: Request,
   ) {
-    return this.membresia.renovarMembresia(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.renovarMembresia(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Post('membresias/:id/cancelar')
@@ -213,11 +168,6 @@ export class MembresiaController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: Request,
   ) {
-    return this.membresia.cancelarMembresia(
-      exigirEmpresa(user),
-      id,
-      user.id,
-      req.ip,
-    );
+    return this.membresia.cancelarMembresia(exigirEmpresa(user), id, user.id, req.ip);
   }
 }

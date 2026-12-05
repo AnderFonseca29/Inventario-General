@@ -4,11 +4,7 @@ import { AuditoriaService } from '../auditoria/auditoria.service';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { ChatIaDto } from './dto/ia.dto';
-import {
-  ContextoIa,
-  IaToolsService,
-  ResultadoHerramienta,
-} from './ia-tools.service';
+import { ContextoIa, IaToolsService, ResultadoHerramienta } from './ia-tools.service';
 import { PROMPT_SISTEMA } from './prompt';
 
 /**
@@ -83,11 +79,7 @@ export class IaService {
     private readonly config: ConfigService,
   ) {}
 
-  async chat(
-    empresaId: string,
-    usuario: AuthenticatedUser,
-    dto: ChatIaDto,
-  ) {
+  async chat(empresaId: string, usuario: AuthenticatedUser, dto: ChatIaDto) {
     const conversacion = await this.obtenerOCrearConversacion(
       empresaId,
       usuario.id,
@@ -119,11 +111,7 @@ export class IaService {
     let resultado: RespuestaInterna;
     if (this.proveedorConfigurado()) {
       try {
-        resultado = await this.responderConProveedor(
-          ctx,
-          [...historial].reverse(),
-          dto.mensaje,
-        );
+        resultado = await this.responderConProveedor(ctx, [...historial].reverse(), dto.mensaje);
       } catch (error) {
         this.logger.warn(
           `Proveedor de IA no disponible, se usa el motor local: ${(error as Error).message}`,
@@ -171,11 +159,7 @@ export class IaService {
     };
   }
 
-  async eliminarConversacion(
-    empresaId: string,
-    usuarioId: string,
-    id: string,
-  ) {
+  async eliminarConversacion(empresaId: string, usuarioId: string, id: string) {
     const conversacion = await this.prisma.conversacionIA.findFirst({
       where: { id, empresaId, usuarioId },
       select: { id: true },
@@ -193,8 +177,7 @@ export class IaService {
 
   private proveedorConfigurado(): boolean {
     return (
-      this.config.get<string>('AI_ENABLED') !== 'false' &&
-      !!this.config.get<string>('AI_API_KEY')
+      this.config.get<string>('AI_ENABLED') !== 'false' && !!this.config.get<string>('AI_API_KEY')
     );
   }
 
@@ -232,11 +215,7 @@ export class IaService {
       mensajes.push(respuesta);
       for (const llamada of llamadas) {
         const argumentos = this.parsearArgumentos(llamada.function.arguments);
-        const resultado = await this.tools.ejecutar(
-          llamada.function.name,
-          argumentos,
-          ctx,
-        );
+        const resultado = await this.tools.ejecutar(llamada.function.name, argumentos, ctx);
         usadas.push({ nombre: llamada.function.name, ok: resultado.ok });
         mensajes.push({
           role: 'tool',
@@ -249,8 +228,7 @@ export class IaService {
     // Ultima llamada sin herramientas para forzar una respuesta en texto.
     const cierre = await this.llamarModelo(mensajes, false);
     return {
-      respuesta:
-        (cierre.choices?.[0]?.message?.content ?? '').trim() || AYUDA,
+      respuesta: (cierre.choices?.[0]?.message?.content ?? '').trim() || AYUDA,
       herramientas: usadas,
       proveedor: 'openai-compatible',
     };
@@ -260,9 +238,10 @@ export class IaService {
     mensajes: MensajeLlm[],
     conHerramientas = true,
   ): Promise<RespuestaModelo> {
-    const baseUrl = (
-      this.config.get<string>('AI_BASE_URL') ?? 'https://api.openai.com/v1'
-    ).replace(/\/+$/, '');
+    const baseUrl = (this.config.get<string>('AI_BASE_URL') ?? 'https://api.openai.com/v1').replace(
+      /\/+$/,
+      '',
+    );
     const control = new AbortController();
     const timeout = setTimeout(
       () => control.abort(),
@@ -301,9 +280,7 @@ export class IaService {
   private parsearArgumentos(texto: string): Record<string, unknown> {
     try {
       const valor = JSON.parse(texto || '{}') as unknown;
-      return typeof valor === 'object' && valor !== null
-        ? (valor as Record<string, unknown>)
-        : {};
+      return typeof valor === 'object' && valor !== null ? (valor as Record<string, unknown>) : {};
     } catch {
       return {};
     }
@@ -311,10 +288,7 @@ export class IaService {
 
   // ------------------------------ Motor local ------------------------------
 
-  private async responderLocal(
-    ctx: ContextoIa,
-    mensaje: string,
-  ): Promise<RespuestaInterna> {
+  private async responderLocal(ctx: ContextoIa, mensaje: string): Promise<RespuestaInterna> {
     const usadas: UsoHerramienta[] = [];
     const ejecutar = async (
       nombre: string,
@@ -363,7 +337,9 @@ export class IaService {
       return final(this.formatearRecepciones(r));
     }
 
-    if (/(iot|esp32|sensor|mqtt|clasificacion|clasificador|camara|hardware|dispositivo)/.test(texto)) {
+    if (
+      /(iot|esp32|sensor|mqtt|clasificacion|clasificador|camara|hardware|dispositivo)/.test(texto)
+    ) {
       const r = await ejecutar('alertas_iot', { limite: 10 });
       return final(this.formatearIot(r));
     }
@@ -415,10 +391,7 @@ export class IaService {
 
   private async reporteLocal(
     ctx: ContextoIa,
-    ejecutar: (
-      nombre: string,
-      args?: Record<string, unknown>,
-    ) => Promise<ResultadoHerramienta>,
+    ejecutar: (nombre: string, args?: Record<string, unknown>) => Promise<ResultadoHerramienta>,
   ): Promise<string> {
     const secciones: string[] = ['**Reporte operativo de GESTOCK**', ''];
 
@@ -476,10 +449,8 @@ export class IaService {
       const d = mantenimiento.datos as {
         porEstado: { estado: string; cantidad: number }[];
       };
-      const abiertas =
-        d.porEstado.find((x) => x.estado === 'ABIERTA')?.cantidad ?? 0;
-      const enProceso =
-        d.porEstado.find((x) => x.estado === 'EN_PROCESO')?.cantidad ?? 0;
+      const abiertas = d.porEstado.find((x) => x.estado === 'ABIERTA')?.cantidad ?? 0;
+      const enProceso = d.porEstado.find((x) => x.estado === 'EN_PROCESO')?.cantidad ?? 0;
       secciones.push(
         '**Mantenimiento**',
         `- Incidencias abiertas: ${abiertas}`,
@@ -540,10 +511,7 @@ export class IaService {
     return lineas.join('\n');
   }
 
-  private formatearStockBajo(
-    r: ResultadoHerramienta,
-    soloAgotados: boolean,
-  ): string {
+  private formatearStockBajo(r: ResultadoHerramienta, soloAgotados: boolean): string {
     if (!r.ok) return this.respuestaError(r);
     const d = r.datos as {
       umbralStockBajo: number;
@@ -551,9 +519,7 @@ export class IaService {
       agotados: number;
       productos: ProductoStock[];
     };
-    const productos = soloAgotados
-      ? d.productos.filter((p) => p.stock <= 0)
-      : d.productos;
+    const productos = soloAgotados ? d.productos.filter((p) => p.stock <= 0) : d.productos;
 
     if (productos.length === 0) {
       return soloAgotados
@@ -569,9 +535,7 @@ export class IaService {
     ];
     for (const p of productos.slice(0, 15)) {
       lineas.push(
-        `- ${p.nombre} (${p.sku}): ${numero(p.stock)} unidades${
-          p.stock <= 0 ? ' · AGOTADO' : ''
-        }`,
+        `- ${p.nombre} (${p.sku}): ${numero(p.stock)} unidades${p.stock <= 0 ? ' · AGOTADO' : ''}`,
       );
     }
     if (productos.length > 15) {
@@ -639,9 +603,7 @@ export class IaService {
       ),
       '',
       '**Ultimos 30 dias por tipo**',
-      ...d.porTipoUltimos30Dias.map(
-        (t) => `- ${t.tipo}: ${t.cantidad} movimientos`,
-      ),
+      ...d.porTipoUltimos30Dias.map((t) => `- ${t.tipo}: ${t.cantidad} movimientos`),
     ].join('\n');
   }
 
@@ -737,17 +699,13 @@ export class IaService {
       lineas.push('- Sin eventos registrados.');
     } else {
       for (const x of d.eventos.slice(0, 10)) {
-        lineas.push(
-          `- ${fecha(x.fecha)} · ${x.tipo} · ${x.dispositivo ?? 'sin dispositivo'}`,
-        );
+        lineas.push(`- ${fecha(x.fecha)} · ${x.tipo} · ${x.dispositivo ?? 'sin dispositivo'}`);
       }
     }
     if (d.recepcionesFallidas.length > 0) {
       lineas.push('', '**Recepciones fallidas**');
       for (const x of d.recepcionesFallidas) {
-        lineas.push(
-          `- ${x.codigo} · operacion ${x.operacion} · ${x.motivo ?? 'sin detalle'}`,
-        );
+        lineas.push(`- ${x.codigo} · operacion ${x.operacion} · ${x.motivo ?? 'sin detalle'}`);
       }
     }
     lineas.push(
@@ -820,9 +778,7 @@ export class IaService {
     return [
       '**Actividad reciente**',
       '',
-      ...registros.map(
-        (x) => `- ${fecha(x.fecha)} · ${x.accion} · ${x.entidad} · ${x.usuario}`,
-      ),
+      ...registros.map((x) => `- ${fecha(x.fecha)} · ${x.accion} · ${x.entidad} · ${x.usuario}`),
     ].join('\n');
   }
 

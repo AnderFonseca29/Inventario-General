@@ -1,10 +1,4 @@
-import {
-  ArrayNotEmpty,
-  ArrayUnique,
-  IsArray,
-  IsEnum,
-  IsOptional,
-} from 'class-validator';
+import { ArrayNotEmpty, ArrayUnique, IsArray, IsEnum, IsOptional } from 'class-validator';
 import { DocumentoLegal, MetodoAceptacion } from '@prisma/client';
 
 export class AceptarDocumentosDto {

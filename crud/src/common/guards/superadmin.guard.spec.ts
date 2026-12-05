@@ -27,8 +27,6 @@ describe('SuperAdminGuard', () => {
 
   it('rechaza a usuarios de empresa en endpoints de plataforma', () => {
     const guard = new SuperAdminGuard(reflectorCon(true));
-    expect(() => guard.canActivate(contexto({ esSuperAdmin: false }))).toThrow(
-      ForbiddenException,
-    );
+    expect(() => guard.canActivate(contexto({ esSuperAdmin: false }))).toThrow(ForbiddenException);
   });
 });

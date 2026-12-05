@@ -11,9 +11,7 @@
  */
 import { PrismaClient } from '@prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
-import {
-  SuscripcionesPagosService,
-} from '../src/suscripciones/suscripciones-pagos.service';
+import { SuscripcionesPagosService } from '../src/suscripciones/suscripciones-pagos.service';
 import { WompiTransaction } from '../src/suscripciones/wompi.service';
 
 const databaseUrl = process.env.E2E_DATABASE_URL;
@@ -44,9 +42,7 @@ describeSiHayBase('Idempotencia de pago Wompi', () => {
     await prisma.$connect();
 
     const plan = await prisma.plan.findFirstOrThrow({ where: { codigo: 'pro' } });
-    transaccion.amount_in_cents = Math.round(
-      Number(plan.precioMensual.toString()) * 100,
-    );
+    transaccion.amount_in_cents = Math.round(Number(plan.precioMensual.toString()) * 100);
     const empresa = await prisma.empresa.create({
       data: { nombre: `Empresa E2E ${Date.now()}`, nit: `E2E-${Date.now()}` },
     });
@@ -77,12 +73,9 @@ describeSiHayBase('Idempotencia de pago Wompi', () => {
 
     const wompiFalso = {
       validarEvento: () => undefined,
-      consultarTransaccion: async () => transaccion,
+      consultarTransaccion: () => Promise.resolve(transaccion),
     };
-    servicio = new SuscripcionesPagosService(
-      prisma,
-      wompiFalso as never,
-    );
+    servicio = new SuscripcionesPagosService(prisma, wompiFalso as never);
   });
 
   afterAll(async () => {

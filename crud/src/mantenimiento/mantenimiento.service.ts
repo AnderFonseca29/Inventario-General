@@ -63,11 +63,7 @@ export class MantenimientoService {
     return incidencia;
   }
 
-  async crear(
-    empresaId: string,
-    dto: CrearIncidenciaDto,
-    actor: AuthenticatedUser,
-  ) {
+  async crear(empresaId: string, dto: CrearIncidenciaDto, actor: AuthenticatedUser) {
     if (dto.dispositivoId) {
       const dispositivo = await this.prisma.dispositivoIoT.findFirst({
         where: { id: dto.dispositivoId, empresaId },
@@ -99,9 +95,7 @@ export class MantenimientoService {
         incidencia.descripcion,
         '',
         `Prioridad: ${incidencia.prioridad}`,
-        incidencia.dispositivo
-          ? `Equipo: ${incidencia.dispositivo.nombre}`
-          : null,
+        incidencia.dispositivo ? `Equipo: ${incidencia.dispositivo.nombre}` : null,
         'Gestiona la incidencia desde el modulo de Mantenimiento.',
       ]
         .filter((linea): linea is string => linea !== null)

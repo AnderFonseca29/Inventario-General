@@ -19,10 +19,7 @@ import {
   ResetPasswordDto,
   UpdateUsuarioDto,
 } from './dto/usuario.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -49,19 +46,13 @@ export class UsuariosController {
     @Query() filtros: ListarUsuariosDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.usuariosService.listar(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.usuariosService.listar(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
   @Get(':id')
   @Permisos(PERMISOS.USUARIOS_VER)
-  obtener(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
+  obtener(@CurrentUser() user: AuthenticatedUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.usuariosService.obtener(exigirEmpresa(user), id);
   }
 
@@ -72,12 +63,7 @@ export class UsuariosController {
     @Body() dto: CreateUsuarioDto,
     @Req() req: Request,
   ) {
-    return this.usuariosService.crear(
-      exigirEmpresa(user),
-      dto,
-      actorDe(user),
-      req.ip,
-    );
+    return this.usuariosService.crear(exigirEmpresa(user), dto, actorDe(user), req.ip);
   }
 
   @Patch(':id')
@@ -88,13 +74,7 @@ export class UsuariosController {
     @Body() dto: UpdateUsuarioDto,
     @Req() req: Request,
   ) {
-    return this.usuariosService.actualizar(
-      exigirEmpresa(user),
-      id,
-      dto,
-      actorDe(user),
-      req.ip,
-    );
+    return this.usuariosService.actualizar(exigirEmpresa(user), id, dto, actorDe(user), req.ip);
   }
 
   @Patch(':id/desactivar')
@@ -104,12 +84,7 @@ export class UsuariosController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: Request,
   ) {
-    return this.usuariosService.desactivar(
-      exigirEmpresa(user),
-      id,
-      actorDe(user),
-      req.ip,
-    );
+    return this.usuariosService.desactivar(exigirEmpresa(user), id, actorDe(user), req.ip);
   }
 
   @Patch(':id/password')
@@ -120,12 +95,6 @@ export class UsuariosController {
     @Body() dto: ResetPasswordDto,
     @Req() req: Request,
   ) {
-    return this.usuariosService.resetPassword(
-      exigirEmpresa(user),
-      id,
-      dto,
-      actorDe(user),
-      req.ip,
-    );
+    return this.usuariosService.resetPassword(exigirEmpresa(user), id, dto, actorDe(user), req.ip);
   }
 }

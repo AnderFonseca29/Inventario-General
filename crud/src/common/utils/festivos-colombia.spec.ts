@@ -1,8 +1,4 @@
-import {
-  domingoDePascua,
-  esFestivo,
-  festivosDe,
-} from './festivos-colombia';
+import { domingoDePascua, esFestivo, festivosDe } from './festivos-colombia';
 
 const fecha = (texto: string): Date => new Date(`${texto}T12:00:00.000Z`);
 

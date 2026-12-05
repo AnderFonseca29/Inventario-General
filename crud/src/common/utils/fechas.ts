@@ -72,9 +72,7 @@ function utcDesdeHoraLocal(
   segundos = 0,
   milisegundos = 0,
 ): Date {
-  const aproximado = new Date(
-    Date.UTC(anio, mes - 1, dia, horas, minutos, segundos, milisegundos),
-  );
+  const aproximado = new Date(Date.UTC(anio, mes - 1, dia, horas, minutos, segundos, milisegundos));
   const desplazamiento = desplazamientoZona(aproximado);
   const corregido = new Date(aproximado.getTime() - desplazamiento * 60000);
   const ajuste = desplazamientoZona(corregido);
@@ -111,9 +109,7 @@ export function aInstanteUtc(entrada: unknown): Date | undefined {
     const [anio, mes, dia] = fecha.split('-').map(Number);
     const [horas, minutos, segundosConDecimal] = hora.split(':');
     const segundos = Number(segundosConDecimal ?? 0);
-    const milisegundos = segundosConDecimal
-      ? Math.round((segundos % 1) * 1000)
-      : 0;
+    const milisegundos = segundosConDecimal ? Math.round((segundos % 1) * 1000) : 0;
     return utcDesdeHoraLocal(
       anio,
       mes,
@@ -158,25 +154,16 @@ export function sumarDiasHabiles(desde: Date, dias: number): Date {
   const valor = (tipo: string): number =>
     Number(partes.find((parte) => parte.type === tipo)?.value ?? 0);
 
-  let cursor = new Date(
-    Date.UTC(valor('year'), valor('month') - 1, valor('day'), 12),
-  );
+  let cursor = new Date(Date.UTC(valor('year'), valor('month') - 1, valor('day'), 12));
   const anio = valor('year');
   // La suma puede cruzar de ano (por ejemplo, radicado el 20 de diciembre).
-  const festivos = new Set([
-    ...festivosDe(anio),
-    ...festivosDe(anio + 1),
-  ]);
+  const festivos = new Set([...festivosDe(anio), ...festivosDe(anio + 1)]);
   let sumados = 0;
   const total = Math.max(0, Math.trunc(dias));
   while (sumados < total) {
     cursor = new Date(cursor.getTime() + 24 * 60 * 60 * 1000);
     const diaSemana = cursor.getUTCDay();
-    if (
-      diaSemana !== 0 &&
-      diaSemana !== 6 &&
-      !festivos.has(cursor.toISOString().slice(0, 10))
-    ) {
+    if (diaSemana !== 0 && diaSemana !== 6 && !festivos.has(cursor.toISOString().slice(0, 10))) {
       sumados += 1;
     }
   }

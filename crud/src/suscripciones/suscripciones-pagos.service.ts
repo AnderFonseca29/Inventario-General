@@ -101,31 +101,34 @@ export class SuscripcionesPagosService {
     const firma = this.wompi.firmar(referencia, montoCentavos);
     const checkoutUrl = this.wompi.urlCheckout(referencia, montoCentavos, firma);
 
-    const [suscripcion, pago] = await this.prisma.$transaction(async (tx) => {
-      const suscripcionCreada = await tx.suscripcion.create({
-        data: {
-          empresaId,
-          planId: plan.id,
-          estado: 'PENDIENTE',
-          diasGracia: plan.diasGracia,
-        },
-      });
+    const [suscripcion, pago] = await this.prisma.$transaction(
+      async (tx) => {
+        const suscripcionCreada = await tx.suscripcion.create({
+          data: {
+            empresaId,
+            planId: plan.id,
+            estado: 'PENDIENTE',
+            diasGracia: plan.diasGracia,
+          },
+        });
 
-      const pagoCreado = await tx.pago.create({
-        data: {
-          empresaId,
-          suscripcionId: suscripcionCreada.id,
-          monto: plan.precioMensual,
-          moneda: plan.moneda,
-          metodo: 'WOMPI',
-          referencia,
-          estado: 'PENDIENTE',
-          registradoPorId: usuarioId,
-        },
-      });
+        const pagoCreado = await tx.pago.create({
+          data: {
+            empresaId,
+            suscripcionId: suscripcionCreada.id,
+            monto: plan.precioMensual,
+            moneda: plan.moneda,
+            metodo: 'WOMPI',
+            referencia,
+            estado: 'PENDIENTE',
+            registradoPorId: usuarioId,
+          },
+        });
 
-      return [suscripcionCreada, pagoCreado] as const;
-    }, { maxWait: 10_000, timeout: 15_000 });
+        return [suscripcionCreada, pagoCreado] as const;
+      },
+      { maxWait: 10_000, timeout: 15_000 },
+    );
 
     return {
       checkoutUrl,
@@ -210,9 +213,7 @@ export class SuscripcionesPagosService {
 
     const esperado = this.aCentavos(pago.monto);
     if (transaccion.amount_in_cents !== esperado) {
-      throw new BadRequestException(
-        'El monto de la transacción no coincide con la orden',
-      );
+      throw new BadRequestException('El monto de la transacción no coincide con la orden');
     }
     if (pago.wompiTransaccionId && pago.wompiTransaccionId !== transaccion.id) {
       throw new BadRequestException('La transacción no coincide con la orden');
@@ -273,9 +274,7 @@ export class SuscripcionesPagosService {
           data: {
             estado: estadoSuscripcion,
             fechaInicio: aprobado ? ahora : undefined,
-            fechaFin: aprobado
-              ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000)
-              : ahora,
+            fechaFin: aprobado ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000) : ahora,
           },
         });
 

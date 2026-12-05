@@ -3,6 +3,13 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERMISOS } from '../common/constants/permisos';
 
+/** Convierte a texto solo valores primitivos; objetos o vacios usan el defecto. */
+function texto(valor: unknown, defecto = ''): string {
+  if (typeof valor === 'string') return valor;
+  if (typeof valor === 'number' || typeof valor === 'boolean') return String(valor);
+  return defecto;
+}
+
 export interface ContextoIa {
   empresaId: string;
   usuarioId: string;
@@ -77,8 +84,7 @@ export class IaToolsService {
         type: 'function',
         function: {
           name: 'stock_bajo',
-          description:
-            'Lista los productos agotados o por debajo del umbral de stock configurado.',
+          description: 'Lista los productos agotados o por debajo del umbral de stock configurado.',
           parameters: SIN_PARAMETROS,
         },
       },
@@ -101,8 +107,7 @@ export class IaToolsService {
         type: 'function',
         function: {
           name: 'recepciones_recientes',
-          description:
-            'Devuelve las ultimas recepciones IoT y de materia prima registradas.',
+          description: 'Devuelve las ultimas recepciones IoT y de materia prima registradas.',
           parameters: {
             type: 'object',
             properties: {
@@ -185,42 +190,21 @@ export class IaToolsService {
         case 'resumen_inventario':
           return await this.resumenInventario(ctx);
         case 'buscar_producto':
-          return await this.buscarProducto(
-            ctx,
-            String(argumentos.termino ?? ''),
-          );
+          return await this.buscarProducto(ctx, texto(argumentos.termino));
         case 'stock_bajo':
           return await this.stockBajo(ctx);
         case 'movimientos_recientes':
-          return await this.movimientosRecientes(
-            ctx,
-            this.limite(argumentos.limite, 10, 30),
-          );
+          return await this.movimientosRecientes(ctx, this.limite(argumentos.limite, 10, 30));
         case 'recepciones_recientes':
-          return await this.recepcionesRecientes(
-            ctx,
-            this.limite(argumentos.limite, 10, 30),
-          );
+          return await this.recepcionesRecientes(ctx, this.limite(argumentos.limite, 10, 30));
         case 'alertas_iot':
-          return await this.alertasIot(
-            ctx,
-            this.limite(argumentos.limite, 10, 30),
-          );
+          return await this.alertasIot(ctx, this.limite(argumentos.limite, 10, 30));
         case 'incidencias_mantenimiento':
-          return await this.incidencias(
-            ctx,
-            this.limite(argumentos.limite, 10, 30),
-          );
+          return await this.incidencias(ctx, this.limite(argumentos.limite, 10, 30));
         case 'usuarios_empresa':
-          return await this.usuarios(
-            ctx,
-            this.limite(argumentos.limite, 20, 50),
-          );
+          return await this.usuarios(ctx, this.limite(argumentos.limite, 20, 50));
         case 'auditoria_reciente':
-          return await this.auditoria(
-            ctx,
-            this.limite(argumentos.limite, 10, 30),
-          );
+          return await this.auditoria(ctx, this.limite(argumentos.limite, 10, 30));
         default:
           return {
             ok: false,
@@ -229,9 +213,7 @@ export class IaToolsService {
           };
       }
     } catch (error) {
-      this.logger.error(
-        `Error ejecutando ${nombre}: ${(error as Error).message}`,
-      );
+      this.logger.error(`Error ejecutando ${nombre}: ${(error as Error).message}`);
       return {
         ok: false,
         herramienta: nombre,
@@ -240,9 +222,7 @@ export class IaToolsService {
     }
   }
 
-  private async resumenInventario(
-    ctx: ContextoIa,
-  ): Promise<ResultadoHerramienta> {
+  private async resumenInventario(ctx: ContextoIa): Promise<ResultadoHerramienta> {
     if (!this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
       return this.sinPermiso('resumen_inventario');
     }
@@ -267,17 +247,12 @@ export class IaToolsService {
         umbralStockBajo: umbral,
         agotados: agotados.slice(0, 10),
         stockBajo: bajos.slice(0, 10),
-        mayoresExistencias: [...activos]
-          .sort((a, b) => b.stock - a.stock)
-          .slice(0, 5),
+        mayoresExistencias: [...activos].sort((a, b) => b.stock - a.stock).slice(0, 5),
       },
     };
   }
 
-  private async buscarProducto(
-    ctx: ContextoIa,
-    termino: string,
-  ): Promise<ResultadoHerramienta> {
+  private async buscarProducto(ctx: ContextoIa, termino: string): Promise<ResultadoHerramienta> {
     if (!this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
       return this.sinPermiso('buscar_producto');
     }
@@ -292,9 +267,7 @@ export class IaToolsService {
     const productos = await this.productosConStock(ctx.empresaId);
     const encontrados = productos
       .filter(
-        (p) =>
-          p.nombre.toLowerCase().includes(limpio) ||
-          p.sku.toLowerCase().includes(limpio),
+        (p) => p.nombre.toLowerCase().includes(limpio) || p.sku.toLowerCase().includes(limpio),
       )
       .slice(0, 20);
     if (encontrados.length === 0) {
@@ -383,9 +356,7 @@ export class IaToolsService {
     ctx: ContextoIa,
     limite: number,
   ): Promise<ResultadoHerramienta> {
-    const puedeIot =
-      this.tiene(ctx, PERMISOS.IOT_VER) ||
-      this.tiene(ctx, PERMISOS.INVENTARIO_VER);
+    const puedeIot = this.tiene(ctx, PERMISOS.IOT_VER) || this.tiene(ctx, PERMISOS.INVENTARIO_VER);
     const puedeProduccion = this.tiene(ctx, PERMISOS.PRODUCCION_VER);
     if (!puedeIot && !puedeProduccion) {
       return this.sinPermiso('recepciones_recientes');
@@ -439,14 +410,8 @@ export class IaToolsService {
     };
   }
 
-  private async alertasIot(
-    ctx: ContextoIa,
-    limite: number,
-  ): Promise<ResultadoHerramienta> {
-    if (
-      !this.tiene(ctx, PERMISOS.IOT_VER) &&
-      !this.tiene(ctx, PERMISOS.INVENTARIO_VER)
-    ) {
+  private async alertasIot(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
+    if (!this.tiene(ctx, PERMISOS.IOT_VER) && !this.tiene(ctx, PERMISOS.INVENTARIO_VER)) {
       return this.sinPermiso('alertas_iot');
     }
     const [dispositivos, eventos, fallidas] = await Promise.all([
@@ -492,10 +457,7 @@ export class IaToolsService {
     };
   }
 
-  private async incidencias(
-    ctx: ContextoIa,
-    limite: number,
-  ): Promise<ResultadoHerramienta> {
+  private async incidencias(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
     if (!this.tiene(ctx, PERMISOS.MANTENIMIENTO_VER)) {
       return this.sinPermiso('incidencias_mantenimiento');
     }
@@ -536,10 +498,7 @@ export class IaToolsService {
     };
   }
 
-  private async usuarios(
-    ctx: ContextoIa,
-    limite: number,
-  ): Promise<ResultadoHerramienta> {
+  private async usuarios(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
     if (!this.tiene(ctx, PERMISOS.USUARIOS_VER)) {
       return this.sinPermiso('usuarios_empresa');
     }
@@ -569,10 +528,7 @@ export class IaToolsService {
     };
   }
 
-  private async auditoria(
-    ctx: ContextoIa,
-    limite: number,
-  ): Promise<ResultadoHerramienta> {
+  private async auditoria(ctx: ContextoIa, limite: number): Promise<ResultadoHerramienta> {
     if (!this.tiene(ctx, PERMISOS.AUDITORIA_VER)) {
       return this.sinPermiso('auditoria_reciente');
     }
@@ -621,10 +577,7 @@ export class IaToolsService {
       controlaInventario: p.controlaInventario,
       costo: Number(p.costo),
       precioVenta: Number(p.precioVenta),
-      stock: p.existencias.reduce(
-        (total, existencia) => total + Number(existencia.cantidad),
-        0,
-      ),
+      stock: p.existencias.reduce((total, existencia) => total + Number(existencia.cantidad), 0),
     }));
   }
 

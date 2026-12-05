@@ -151,9 +151,9 @@ describe('UsuariosService - proteccion contra escalada (hallazgo E)', () => {
     const { servicio } = crearServicio({
       permisosDelObjetivo: ['inventario.ajustar'],
     });
-    await expect(
-      servicio.desactivar('empresa-1', 'objetivo-1', actorLimitado),
-    ).rejects.toThrow(ForbiddenException);
+    await expect(servicio.desactivar('empresa-1', 'objetivo-1', actorLimitado)).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('permite operar sobre un usuario con iguales o menores privilegios', async () => {
@@ -177,8 +177,8 @@ describe('UsuariosService - proteccion contra escalada (hallazgo E)', () => {
     const { servicio, prisma } = crearServicio({});
     prisma.$transaction.mockResolvedValue([]);
     const superActor: ActorUsuarios = { ...actorLimitado, esSuperAdmin: true };
-    await expect(
-      servicio.desactivar('empresa-1', 'objetivo-1', superActor),
-    ).resolves.toEqual({ ok: true });
+    await expect(servicio.desactivar('empresa-1', 'objetivo-1', superActor)).resolves.toEqual({
+      ok: true,
+    });
   });
 });

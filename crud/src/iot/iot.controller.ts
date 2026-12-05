@@ -11,10 +11,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -62,12 +59,7 @@ export class IotController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActualizarDispositivoDto,
   ) {
-    return this.iot.actualizarDispositivo(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user,
-    );
+    return this.iot.actualizarDispositivo(exigirEmpresa(user), id, dto, user);
   }
 
   @Get('eventos')
@@ -77,10 +69,7 @@ export class IotController {
     @Query() filtros: ListarEventosDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.iot.listarEventos(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.iot.listarEventos(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -91,41 +80,25 @@ export class IotController {
     @Query() filtros: ListarRecepcionesDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.iot.listarRecepciones(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.iot.listarRecepciones(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
   @Post('recepciones')
   @Permisos(PERMISOS.IOT_OPERAR, PERMISOS.INVENTARIO_OPERAR)
-  registrarRecepcion(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: RegistrarRecepcionDto,
-  ) {
+  registrarRecepcion(@CurrentUser() user: AuthenticatedUser, @Body() dto: RegistrarRecepcionDto) {
     return this.iot.registrarRecepcion(exigirEmpresa(user), dto, user);
   }
 
   @Post('recepciones/:id/reintentar')
   @Permisos(PERMISOS.IOT_OPERAR)
-  reintentar(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
-    return this.iot.reintentarClasificacion(
-      exigirEmpresa(user),
-      id,
-      user,
-    );
+  reintentar(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.iot.reintentarClasificacion(exigirEmpresa(user), id, user);
   }
 
   @Post('simular-deteccion')
   @Permisos(PERMISOS.IOT_OPERAR)
-  simular(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: SimularDeteccionDto,
-  ) {
+  simular(@CurrentUser() user: AuthenticatedUser, @Body() dto: SimularDeteccionDto) {
     return this.iot.simularDeteccion(exigirEmpresa(user), dto, user);
   }
 }

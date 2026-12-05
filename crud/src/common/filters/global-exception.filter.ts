@@ -113,8 +113,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         case 'P2003':
           return {
             status: HttpStatus.CONFLICT,
-            mensaje:
-              'La operacion hace referencia a un registro inexistente o en uso',
+            mensaje: 'La operacion hace referencia a un registro inexistente o en uso',
           };
         case 'P2000':
         case 'P2001':

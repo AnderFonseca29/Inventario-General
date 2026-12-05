@@ -59,9 +59,7 @@ export class HealthController {
 
     const planPrueba = datos[0]?.plan ? 'ok' : 'no configurado';
     const catalogoPermisos =
-      Number(datos[0]?.permisos ?? 0) >= CATALOGO_PERMISOS.length
-        ? 'ok'
-        : 'incompleto';
+      Number(datos[0]?.permisos ?? 0) >= CATALOGO_PERMISOS.length ? 'ok' : 'incompleto';
 
     return {
       status: 'ok',

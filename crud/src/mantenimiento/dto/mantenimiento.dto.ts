@@ -1,8 +1,5 @@
 import { IsEnum, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import {
-  EstadoIncidencia,
-  PrioridadNotificacion,
-} from '@prisma/client';
+import { EstadoIncidencia, PrioridadNotificacion } from '@prisma/client';
 import { PaginacionDto } from '../../common/dto/paginacion.dto';
 
 export class ListarIncidenciasDto extends PaginacionDto {

@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { TENANT_KEY } from '../decorators/permisos.decorator';
@@ -36,17 +31,15 @@ export class TenantGuard implements CanActivate {
     ]);
     if (esPublico) return true;
 
-    const requiereEmpresa = this.reflector.getAllAndOverride<boolean>(
-      TENANT_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const requiereEmpresa = this.reflector.getAllAndOverride<boolean>(TENANT_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     // Los endpoints de plataforma (empresas, permisos, suscripciones globales)
     // no se marcan como tenant.
     if (!requiereEmpresa) return true;
 
-    const request = context
-      .switchToHttp()
-      .getRequest<{ user?: AuthenticatedUser }>();
+    const request = context.switchToHttp().getRequest<{ user?: AuthenticatedUser }>();
     const user = request.user;
 
     if (!user) {

@@ -6,10 +6,7 @@ import type { Request } from 'express';
 import { AuthService } from '../auth.service';
 import { leerCookie } from '../../common/utils/cookies';
 import { COOKIE_ACCESO } from '../sesion-cookies.service';
-import type {
-  AuthenticatedUser,
-  JwtPayload,
-} from '../../common/types/authenticated-user';
+import type { AuthenticatedUser, JwtPayload } from '../../common/types/authenticated-user';
 
 /**
  * Lee el token de acceso de la cookie httpOnly. Se conserva el Bearer como

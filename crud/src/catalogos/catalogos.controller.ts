@@ -28,10 +28,7 @@ import {
   UpdateUbicacionDto,
   UpdateUnidadDto,
 } from './dto/catalogo.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -56,12 +53,7 @@ export class CatalogosController {
     @Body() dto: CreateCategoriaDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearCategoria(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearCategoria(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('categorias/:id')
@@ -72,13 +64,7 @@ export class CatalogosController {
     @Body() dto: UpdateCategoriaDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarCategoria(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarCategoria(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('categorias/:id')
@@ -104,12 +90,7 @@ export class CatalogosController {
     @Body() dto: CreateUnidadDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearUnidad(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearUnidad(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('unidades/:id')
@@ -120,13 +101,7 @@ export class CatalogosController {
     @Body() dto: UpdateUnidadDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarUnidad(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarUnidad(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('unidades/:id')
@@ -152,12 +127,7 @@ export class CatalogosController {
     @Body() dto: CreatePresentacionDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearPresentacion(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearPresentacion(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('presentaciones/:id')
@@ -168,13 +138,7 @@ export class CatalogosController {
     @Body() dto: UpdatePresentacionDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarPresentacion(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarPresentacion(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('presentaciones/:id')
@@ -189,10 +153,7 @@ export class CatalogosController {
   // ------------------------------- Productos -------------------------------
   @Get('productos')
   @Permisos(PERMISOS.CATALOGOS_VER)
-  listarProductos(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query('buscar') buscar?: string,
-  ) {
+  listarProductos(@CurrentUser() user: AuthenticatedUser, @Query('buscar') buscar?: string) {
     return this.catalogos.listarProductos(exigirEmpresa(user), buscar);
   }
 
@@ -212,12 +173,7 @@ export class CatalogosController {
     @Body() dto: CreateProductoDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearProducto(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearProducto(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('productos/:id')
@@ -228,13 +184,7 @@ export class CatalogosController {
     @Body() dto: UpdateProductoDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarProducto(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarProducto(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('productos/:id')
@@ -260,12 +210,7 @@ export class CatalogosController {
     @Body() dto: CreateProveedorDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearProveedor(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearProveedor(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('proveedores/:id')
@@ -276,13 +221,7 @@ export class CatalogosController {
     @Body() dto: UpdateProveedorDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarProveedor(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarProveedor(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('proveedores/:id')
@@ -308,12 +247,7 @@ export class CatalogosController {
     @Body() dto: CreateBodegaDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearBodega(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearBodega(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('bodegas/:id')
@@ -324,13 +258,7 @@ export class CatalogosController {
     @Body() dto: UpdateBodegaDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarBodega(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarBodega(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('bodegas/:id')
@@ -345,10 +273,7 @@ export class CatalogosController {
   // ------------------------------ Ubicaciones ------------------------------
   @Get('ubicaciones')
   @Permisos(PERMISOS.CATALOGOS_VER)
-  listarUbicaciones(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query('bodegaId') bodegaId?: string,
-  ) {
+  listarUbicaciones(@CurrentUser() user: AuthenticatedUser, @Query('bodegaId') bodegaId?: string) {
     return this.catalogos.listarUbicaciones(exigirEmpresa(user), bodegaId);
   }
 
@@ -359,12 +284,7 @@ export class CatalogosController {
     @Body() dto: CreateUbicacionDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.crearUbicacion(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.crearUbicacion(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('ubicaciones/:id')
@@ -375,13 +295,7 @@ export class CatalogosController {
     @Body() dto: UpdateUbicacionDto,
     @Req() req: Request,
   ) {
-    return this.catalogos.actualizarUbicacion(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.catalogos.actualizarUbicacion(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('ubicaciones/:id')

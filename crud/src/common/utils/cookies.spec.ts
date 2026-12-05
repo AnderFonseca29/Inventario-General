@@ -6,8 +6,7 @@ describe('leerCookie', () => {
   });
 
   it('encuentra una cookie entre varias y respeta el valor completo', () => {
-    const cabecera =
-      'otra=1; inv_access_token=abc.def.ghi; inv_refresh_token=xyz';
+    const cabecera = 'otra=1; inv_access_token=abc.def.ghi; inv_refresh_token=xyz';
 
     expect(leerCookie(cabecera, 'inv_access_token')).toBe('abc.def.ghi');
     expect(leerCookie(cabecera, 'inv_refresh_token')).toBe('xyz');

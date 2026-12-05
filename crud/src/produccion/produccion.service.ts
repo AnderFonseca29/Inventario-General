@@ -9,10 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
 import { construirPaginado } from '../common/utils/paginacion';
-import {
-  conReintentoConsecutivo,
-  generarConsecutivo,
-} from '../common/utils/consecutivos';
+import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
 import {
   CompletarOrdenDto,
   CreateFormulaDto,
@@ -39,10 +36,7 @@ export class ProduccionService {
     try {
       return await fn();
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException(mensaje);
       }
       throw error;
@@ -102,16 +96,11 @@ export class ProduccionService {
 
   // ----------------------------- Materias primas ---------------------------
 
-  async listarMateriasPrimas(
-    empresaId: string,
-    filtros: ListarMateriasPrimasDto,
-  ) {
+  async listarMateriasPrimas(empresaId: string, filtros: ListarMateriasPrimasDto) {
     const buscar = filtros.buscar?.trim();
     const where: Prisma.MateriaPrimaWhereInput = {
       empresaId,
-      ...(buscar
-        ? { nombre: { contains: buscar, mode: 'insensitive' as const } }
-        : {}),
+      ...(buscar ? { nombre: { contains: buscar, mode: 'insensitive' as const } } : {}),
     };
     const [materias, total] = await Promise.all([
       this.prisma.materiaPrima.findMany({
@@ -230,9 +219,7 @@ export class ProduccionService {
   async listarRecepciones(empresaId: string, filtros: ListarRecepcionesDto) {
     const where: Prisma.RecepcionMateriaPrimaWhereInput = {
       empresaId,
-      ...(filtros.materiaPrimaId
-        ? { materiaPrimaId: filtros.materiaPrimaId }
-        : {}),
+      ...(filtros.materiaPrimaId ? { materiaPrimaId: filtros.materiaPrimaId } : {}),
     };
     const [recepciones, total] = await Promise.all([
       this.prisma.recepcionMateriaPrima.findMany({
@@ -251,16 +238,8 @@ export class ProduccionService {
     return construirPaginado(recepciones, total, filtros.pagina, filtros.limite);
   }
 
-  async crearRecepcion(
-    empresaId: string,
-    dto: CreateRecepcionDto,
-    actorId: string,
-    ip?: string,
-  ) {
-    const materia = await this.obtenerMateriaPrima(
-      empresaId,
-      dto.materiaPrimaId,
-    );
+  async crearRecepcion(empresaId: string, dto: CreateRecepcionDto, actorId: string, ip?: string) {
+    const materia = await this.obtenerMateriaPrima(empresaId, dto.materiaPrimaId);
     if (dto.proveedorId) {
       if (
         !(await this.prisma.proveedor.count({
@@ -281,10 +260,7 @@ export class ProduccionService {
       const costoNuevo = new Prisma.Decimal(dto.costoUnitario);
       const totalBase = disponible.plus(cantidad);
       if (totalBase.greaterThan(0)) {
-        nuevoCosto = disponible
-          .mul(costoActual)
-          .plus(cantidad.mul(costoNuevo))
-          .div(totalBase);
+        nuevoCosto = disponible.mul(costoActual).plus(cantidad.mul(costoNuevo)).div(totalBase);
       } else {
         nuevoCosto = costoNuevo;
       }
@@ -370,12 +346,7 @@ export class ProduccionService {
     }
   }
 
-  async crearFormula(
-    empresaId: string,
-    dto: CreateFormulaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearFormula(empresaId: string, dto: CreateFormulaDto, actorId: string, ip?: string) {
     await this.exigirProducto(empresaId, dto.productoId);
     await this.validarDetallesFormula(empresaId, dto.detalles);
 
@@ -428,8 +399,7 @@ export class ProduccionService {
     ip?: string,
   ) {
     await this.obtenerFormula(empresaId, id);
-    if (dto.detalles)
-      await this.validarDetallesFormula(empresaId, dto.detalles);
+    if (dto.detalles) await this.validarDetallesFormula(empresaId, dto.detalles);
 
     const actualizada = await this.prisma.$transaction(async (tx) => {
       if (dto.detalles) {
@@ -467,9 +437,7 @@ export class ProduccionService {
       where: { formulaId: id },
     });
     if (usados > 0) {
-      throw new ConflictException(
-        'La fórmula tiene órdenes de producción asociadas',
-      );
+      throw new ConflictException('La fórmula tiene órdenes de producción asociadas');
     }
     await this.prisma.formula.delete({ where: { id } });
     return { ok: true };
@@ -513,8 +481,7 @@ export class ProduccionService {
         },
       },
     });
-    if (!orden)
-      throw new NotFoundException('Orden de producción no encontrada');
+    if (!orden) throw new NotFoundException('Orden de producción no encontrada');
     return orden;
   }
 
@@ -532,12 +499,7 @@ export class ProduccionService {
       : undefined;
   }
 
-  async crearOrden(
-    empresaId: string,
-    dto: CreateOrdenDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearOrden(empresaId: string, dto: CreateOrdenDto, actorId: string, ip?: string) {
     await this.exigirProducto(empresaId, dto.productoId);
 
     let detallesFormula: {
@@ -551,9 +513,7 @@ export class ProduccionService {
       });
       if (!formula) throw new BadRequestException('Fórmula inválida');
       if (formula.productoId !== dto.productoId) {
-        throw new BadRequestException(
-          'La fórmula no corresponde al producto de la orden',
-        );
+        throw new BadRequestException('La fórmula no corresponde al producto de la orden');
       }
       detallesFormula = formula.detalles.map((detalle) => ({
         materiaPrimaId: detalle.materiaPrimaId,
@@ -625,9 +585,7 @@ export class ProduccionService {
           data: { estado: 'EN_PROCESO', iniciadaEn: new Date() },
         });
         if (transicion.count === 0) {
-          throw new BadRequestException(
-            'Solo se inician ordenes en estado borrador o planificada',
-          );
+          throw new BadRequestException('Solo se inician ordenes en estado borrador o planificada');
         }
         for (const detalle of actual.detalles) {
           const mp = await tx.materiaPrima.findUnique({
@@ -656,14 +614,9 @@ export class ProduccionService {
       }),
     );
 
-    await this.auditar(
-      empresaId,
-      actorId,
-      'orden_produccion.iniciada',
-      'OrdenProduccion',
-      id,
-      { consecutivo: orden.consecutivo },
-    );
+    await this.auditar(empresaId, actorId, 'orden_produccion.iniciada', 'OrdenProduccion', id, {
+      consecutivo: orden.consecutivo,
+    });
     return orden;
   }
 
@@ -697,12 +650,7 @@ export class ProduccionService {
     });
   }
 
-  async completarOrden(
-    empresaId: string,
-    id: string,
-    dto: CompletarOrdenDto,
-    actorId: string,
-  ) {
+  async completarOrden(empresaId: string, id: string, dto: CompletarOrdenDto, actorId: string) {
     await this.exigirBodega(empresaId, dto.bodegaId);
     const producida = new Prisma.Decimal(dto.cantidadProducida);
     const consumos = new Map(
@@ -793,17 +741,10 @@ export class ProduccionService {
       }),
     );
 
-    await this.auditar(
-      empresaId,
-      actorId,
-      'orden_produccion.completada',
-      'OrdenProduccion',
-      id,
-      {
-        consecutivo: orden.consecutivo,
-        cantidadProducida: dto.cantidadProducida,
-      },
-    );
+    await this.auditar(empresaId, actorId, 'orden_produccion.completada', 'OrdenProduccion', id, {
+      consecutivo: orden.consecutivo,
+      cantidadProducida: dto.cantidadProducida,
+    });
     return orden;
   }
 
@@ -825,9 +766,7 @@ export class ProduccionService {
           data: { estado: 'CANCELADA' },
         });
         if (transicion.count === 0) {
-          throw new BadRequestException(
-            'La orden ya está completada o cancelada',
-          );
+          throw new BadRequestException('La orden ya está completada o cancelada');
         }
         if (actual.estado === 'EN_PROCESO') {
           for (const detalle of actual.detalles) {
@@ -849,14 +788,9 @@ export class ProduccionService {
       }),
     );
 
-    await this.auditar(
-      empresaId,
-      actorId,
-      'orden_produccion.cancelada',
-      'OrdenProduccion',
-      id,
-      { consecutivo: orden.consecutivo },
-    );
+    await this.auditar(empresaId, actorId, 'orden_produccion.cancelada', 'OrdenProduccion', id, {
+      consecutivo: orden.consecutivo,
+    });
     return orden;
   }
 
@@ -886,16 +820,9 @@ export class ProduccionService {
     return construirPaginado(mermas, total, filtros.pagina, filtros.limite);
   }
 
-  async crearMerma(
-    empresaId: string,
-    dto: CreateMermaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearMerma(empresaId: string, dto: CreateMermaDto, actorId: string, ip?: string) {
     if (!dto.materiaPrimaId && !dto.productoId) {
-      throw new BadRequestException(
-        'La merma debe indicar una materia prima o un producto',
-      );
+      throw new BadRequestException('La merma debe indicar una materia prima o un producto');
     }
     if (dto.materiaPrimaId) {
       await this.exigirMateriaPrima(empresaId, dto.materiaPrimaId);

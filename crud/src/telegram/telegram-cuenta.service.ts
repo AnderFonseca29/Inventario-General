@@ -84,9 +84,7 @@ export class TelegramCuentaService {
       );
     }
     if (vinculacion.expiraEn.getTime() < Date.now()) {
-      throw new BadRequestException(
-        'El codigo expiro. Genera uno nuevo en GESTOCK.',
-      );
+      throw new BadRequestException('El codigo expiro. Genera uno nuevo en GESTOCK.');
     }
 
     const yaVinculado = await this.prisma.telegramCuenta.findUnique({

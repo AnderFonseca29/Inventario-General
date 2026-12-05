@@ -1,31 +1,20 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  CategoriaNotificacion,
-  Notificacion,
-  Prisma,
-  PrioridadNotificacion,
-} from '@prisma/client';
+import { CategoriaNotificacion, Notificacion, Prisma, PrioridadNotificacion } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { TelegramCuentaService } from '../telegram/telegram-cuenta.service';
 import { TelegramService } from '../telegram/telegram.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { construirPaginado } from '../common/utils/paginacion';
-import {
-  ActualizarPreferenciasDto,
-  ListarNotificacionesDto,
-} from './dto/notificaciones.dto';
+import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
 
 /**
  * Permiso minimo para ver cada categoria. Una notificacion de empresa solo se
  * muestra a quien pueda consultar el modulo relacionado: el RBAC se valida en
  * el backend, no solo ocultando la campana en Angular.
  */
-const PERMISO_POR_CATEGORIA: Record<
-  CategoriaNotificacion,
-  string[] | null
-> = {
+const PERMISO_POR_CATEGORIA: Record<CategoriaNotificacion, string[] | null> = {
   INVENTARIO: [PERMISOS.INVENTARIO_VER],
   RECEPCION: [PERMISOS.INVENTARIO_VER, PERMISOS.IOT_VER],
   IOT: [PERMISOS.IOT_VER],
@@ -101,16 +90,12 @@ export class NotificacionesService {
 
       // Telegram se envia en segundo plano: el inventario no espera a Telegram.
       void this.enviarTelegram(notificacion).catch((error) =>
-        this.logger.warn(
-          `Fallo el envio por Telegram: ${(error as Error).message}`,
-        ),
+        this.logger.warn(`Fallo el envio por Telegram: ${(error as Error).message}`),
       );
 
       return notificacion;
     } catch (error) {
-      this.logger.error(
-        `No se pudo crear la notificacion: ${(error as Error).message}`,
-      );
+      this.logger.error(`No se pudo crear la notificacion: ${(error as Error).message}`);
       return null;
     }
   }
@@ -138,10 +123,7 @@ export class NotificacionesService {
       ]);
 
       const totales = new Map(
-        agrupado.map((fila) => [
-          fila.productoId,
-          Number(fila._sum.cantidad ?? 0),
-        ]),
+        agrupado.map((fila) => [fila.productoId, Number(fila._sum.cantidad ?? 0)]),
       );
       const desde = new Date(Date.now() - 12 * 60 * 60 * 1000);
 
@@ -182,9 +164,7 @@ export class NotificacionesService {
         });
       }
     } catch (error) {
-      this.logger.error(
-        `No se pudo evaluar el stock: ${(error as Error).message}`,
-      );
+      this.logger.error(`No se pudo evaluar el stock: ${(error as Error).message}`);
     }
   }
 
@@ -228,11 +208,7 @@ export class NotificacionesService {
     return { noLeidas: total, criticasNoLeidas: criticas };
   }
 
-  async marcarLeida(
-    empresaId: string,
-    user: ContextoUsuario,
-    id: string,
-  ): Promise<Notificacion> {
+  async marcarLeida(empresaId: string, user: ContextoUsuario, id: string): Promise<Notificacion> {
     const notificacion = await this.prisma.notificacion.findFirst({
       where: this.whereVisible(empresaId, user, false, id),
     });
@@ -287,19 +263,12 @@ export class NotificacionesService {
     };
   }
 
-  async actualizarPreferencias(
-    usuarioId: string,
-    dto: ActualizarPreferenciasDto,
-  ) {
-    const categorias = dto.categorias
-      ? [...new Set(dto.categorias)]
-      : undefined;
+  async actualizarPreferencias(usuarioId: string, dto: ActualizarPreferenciasDto) {
+    const categorias = dto.categorias ? [...new Set(dto.categorias)] : undefined;
     const preferencia = await this.prisma.preferenciaNotificacion.upsert({
       where: { usuarioId },
       update: {
-        ...(dto.telegramActivo !== undefined
-          ? { telegramActivo: dto.telegramActivo }
-          : {}),
+        ...(dto.telegramActivo !== undefined ? { telegramActivo: dto.telegramActivo } : {}),
         ...(categorias ? { categorias } : {}),
       },
       create: {
@@ -328,10 +297,7 @@ export class NotificacionesService {
         const preferencia = await this.preferencias(notificacion.usuarioId);
         if (
           preferencia.telegramActivo &&
-          this.categoriaPermitida(
-            preferencia.categorias,
-            notificacion.categoria,
-          )
+          this.categoriaPermitida(preferencia.categorias, notificacion.categoria)
         ) {
           tareas.push(this.telegram.enviar(cuenta.chatId, html));
         }
@@ -355,10 +321,7 @@ export class NotificacionesService {
         const cuenta = preferencia.usuario.telegramCuenta;
         if (
           cuenta?.activo &&
-          this.categoriaPermitida(
-            preferencia.categorias,
-            notificacion.categoria,
-          )
+          this.categoriaPermitida(preferencia.categorias, notificacion.categoria)
         ) {
           tareas.push(this.telegram.enviar(cuenta.chatId, html));
         }
@@ -366,9 +329,7 @@ export class NotificacionesService {
 
       const vaAlGrupo =
         notificacion.prioridad === 'CRITICA' ||
-        this.telegram
-          .categoriasDelGrupo()
-          .includes(notificacion.categoria);
+        this.telegram.categoriasDelGrupo().includes(notificacion.categoria);
       if (vaAlGrupo) {
         tareas.push(this.telegram.enviarGrupo(html));
       }
@@ -376,9 +337,7 @@ export class NotificacionesService {
 
     if (tareas.length === 0) return;
     const resultados = await Promise.allSettled(tareas);
-    const fallos = resultados.filter(
-      (r) => r.status === 'rejected' || r.value === false,
-    ).length;
+    const fallos = resultados.filter((r) => r.status === 'rejected' || r.value === false).length;
     if (fallos > 0) {
       this.logger.warn(
         `Telegram no confirmo ${fallos} de ${tareas.length} mensajes para la notificacion ${notificacion.id}`,
@@ -389,9 +348,7 @@ export class NotificacionesService {
   private formatear(notificacion: Notificacion): string {
     const escapar = (texto: string) => this.telegram.escaparHtml(texto);
     return [
-      `${ICONO_PRIORIDAD[notificacion.prioridad]} <b>GESTOCK – ${escapar(
-        notificacion.titulo,
-      )}</b>`,
+      `${ICONO_PRIORIDAD[notificacion.prioridad]} <b>GESTOCK – ${escapar(notificacion.titulo)}</b>`,
       '',
       escapar(notificacion.mensaje),
       '',
@@ -403,10 +360,7 @@ export class NotificacionesService {
     ].join('\n');
   }
 
-  private categoriaPermitida(
-    categorias: string[],
-    categoria: CategoriaNotificacion,
-  ): boolean {
+  private categoriaPermitida(categorias: string[], categoria: CategoriaNotificacion): boolean {
     return categorias.length === 0 || categorias.includes(categoria);
   }
 
@@ -425,17 +379,10 @@ export class NotificacionesService {
     };
   }
 
-  private categoriasVisibles(
-    permisos: string[],
-  ): CategoriaNotificacion[] {
-    return (Object.keys(PERMISO_POR_CATEGORIA) as CategoriaNotificacion[]).filter(
-      (categoria) => {
-        const requeridos = PERMISO_POR_CATEGORIA[categoria];
-        return (
-          requeridos === null ||
-          requeridos.some((permiso) => permisos.includes(permiso))
-        );
-      },
-    );
+  private categoriasVisibles(permisos: string[]): CategoriaNotificacion[] {
+    return (Object.keys(PERMISO_POR_CATEGORIA) as CategoriaNotificacion[]).filter((categoria) => {
+      const requeridos = PERMISO_POR_CATEGORIA[categoria];
+      return requeridos === null || requeridos.some((permiso) => permisos.includes(permiso));
+    });
   }
 }

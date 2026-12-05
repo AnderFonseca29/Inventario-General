@@ -1,20 +1,7 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Req,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { EmpresasService } from './empresas.service';
-import {
-  CreateEmpresaDto,
-  UpdateEmpresaDto,
-  UpdateEstadoEmpresaDto,
-} from './dto/empresa.dto';
+import { CreateEmpresaDto, UpdateEmpresaDto, UpdateEstadoEmpresaDto } from './dto/empresa.dto';
 import { SoloSuperAdmin } from '../common/decorators/superadmin.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';

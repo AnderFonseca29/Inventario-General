@@ -1,10 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ReportesService } from './reportes.service';
 import { RangoFechasDto } from './dto/reportes.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { SoloPropietario } from '../common/decorators/propietario.decorator';
@@ -30,19 +27,13 @@ export class ReportesController {
 
   @Get('movimientos')
   @Permisos(PERMISOS.REPORTES_VER)
-  movimientos(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query() filtros: RangoFechasDto,
-  ) {
+  movimientos(@CurrentUser() user: AuthenticatedUser, @Query() filtros: RangoFechasDto) {
     return this.reportes.movimientos(exigirEmpresa(user), filtros);
   }
 
   @Get('produccion')
   @Permisos(PERMISOS.REPORTES_VER)
-  produccion(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query() filtros: RangoFechasDto,
-  ) {
+  produccion(@CurrentUser() user: AuthenticatedUser, @Query() filtros: RangoFechasDto) {
     return this.reportes.produccion(exigirEmpresa(user), filtros);
   }
 

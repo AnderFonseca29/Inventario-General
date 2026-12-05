@@ -28,10 +28,7 @@ import {
   UpdateFormulaDto,
   UpdateMateriaPrimaDto,
 } from './dto/produccion.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -51,10 +48,7 @@ export class ProduccionController {
     @Query() filtros: ListarMateriasPrimasDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.produccion.listarMateriasPrimas(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.produccion.listarMateriasPrimas(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -65,12 +59,7 @@ export class ProduccionController {
     @Body() dto: CreateMateriaPrimaDto,
     @Req() req: Request,
   ) {
-    return this.produccion.crearMateriaPrima(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.crearMateriaPrima(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('materias-primas/:id')
@@ -81,13 +70,7 @@ export class ProduccionController {
     @Body() dto: UpdateMateriaPrimaDto,
     @Req() req: Request,
   ) {
-    return this.produccion.actualizarMateriaPrima(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.actualizarMateriaPrima(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('materias-primas/:id')
@@ -108,10 +91,7 @@ export class ProduccionController {
     @Query() filtros: ListarRecepcionesDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.produccion.listarRecepciones(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.produccion.listarRecepciones(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -122,12 +102,7 @@ export class ProduccionController {
     @Body() dto: CreateRecepcionDto,
     @Req() req: Request,
   ) {
-    return this.produccion.crearRecepcion(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.crearRecepcion(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   // -------------------------------- Fórmulas -------------------------------
@@ -154,12 +129,7 @@ export class ProduccionController {
     @Body() dto: CreateFormulaDto,
     @Req() req: Request,
   ) {
-    return this.produccion.crearFormula(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.crearFormula(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('formulas/:id')
@@ -170,13 +140,7 @@ export class ProduccionController {
     @Body() dto: UpdateFormulaDto,
     @Req() req: Request,
   ) {
-    return this.produccion.actualizarFormula(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.actualizarFormula(exigirEmpresa(user), id, dto, user.id, req.ip);
   }
 
   @Delete('formulas/:id')
@@ -197,10 +161,7 @@ export class ProduccionController {
     @Query() filtros: ListarOrdenesDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.produccion.listarOrdenes(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.produccion.listarOrdenes(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -220,12 +181,7 @@ export class ProduccionController {
     @Body() dto: CreateOrdenDto,
     @Req() req: Request,
   ) {
-    return this.produccion.crearOrden(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.crearOrden(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Post('ordenes/:id/iniciar')
@@ -244,12 +200,7 @@ export class ProduccionController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: CompletarOrdenDto,
   ) {
-    return this.produccion.completarOrden(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user.id,
-    );
+    return this.produccion.completarOrden(exigirEmpresa(user), id, dto, user.id);
   }
 
   @Post('ordenes/:id/cancelar')
@@ -270,10 +221,7 @@ export class ProduccionController {
     @Query() filtros: ListarMermasDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.produccion.listarMermas(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.produccion.listarMermas(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -284,12 +232,7 @@ export class ProduccionController {
     @Body() dto: CreateMermaDto,
     @Req() req: Request,
   ) {
-    return this.produccion.crearMerma(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.produccion.crearMerma(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Post('mermas/:id/aprobar')

@@ -1,9 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { AprovisionamientoService, DIAS_PRUEBA } from './aprovisionamiento.service';
-import {
-  CATALOGO_PERMISOS,
-  PERMISOS_POR_ROL_SISTEMA,
-} from '../common/constants/permisos';
+import { CATALOGO_PERMISOS, PERMISOS_POR_ROL_SISTEMA } from '../common/constants/permisos';
 
 type Datos = Record<string, unknown>;
 
@@ -37,9 +34,7 @@ function crearTx(opciones: { conPlan?: boolean } = {}) {
         void argumentos;
         return Promise.resolve({});
       }),
-      findMany: jest.fn(() =>
-        Promise.resolve([{ id: 'rol-propietario' }, { id: 'rol-admin' }]),
-      ),
+      findMany: jest.fn(() => Promise.resolve([{ id: 'rol-propietario' }, { id: 'rol-admin' }])),
     },
     modulo: {
       createMany: jest.fn(() => Promise.resolve({ count: 1 })),

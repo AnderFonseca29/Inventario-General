@@ -245,4 +245,3 @@ export class ListarMermasDto extends PaginacionDto {
   @IsEnum(EstadoMerma)
   estado?: EstadoMerma;
 }
-

@@ -1,22 +1,9 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { CarguesService } from './cargues.service';
 import { CrearCargueDto, ListarCarguesDto } from './dto/cargues.dto';
 import { responderPaginado } from '../common/utils/responder-paginado';
-import {
-  Permisos,
-  PermisosAlguno,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, PermisosAlguno, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -34,11 +21,7 @@ export class CarguesController {
     @Query() filtros: ListarCarguesDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.cargues.listar(
-      exigirEmpresa(user),
-      user,
-      filtros,
-    );
+    const resultado = await this.cargues.listar(exigirEmpresa(user), user, filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -50,10 +33,7 @@ export class CarguesController {
 
   @Get(':id')
   @PermisosAlguno(PERMISOS.CARGUES_VER_PROPIOS, PERMISOS.CARGUES_VER_TODOS)
-  obtener(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
+  obtener(@CurrentUser() user: AuthenticatedUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.cargues.obtener(exigirEmpresa(user), id, user);
   }
 
@@ -65,19 +45,13 @@ export class CarguesController {
 
   @Post(':id/confirmar')
   @Permisos(PERMISOS.CARGUES_CONFIRMAR)
-  confirmar(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
+  confirmar(@CurrentUser() user: AuthenticatedUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.cargues.confirmar(exigirEmpresa(user), id, user.id);
   }
 
   @Post(':id/anular')
   @Permisos(PERMISOS.CARGUES_ANULAR)
-  anular(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
+  anular(@CurrentUser() user: AuthenticatedUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.cargues.anular(exigirEmpresa(user), id, user.id);
   }
 }

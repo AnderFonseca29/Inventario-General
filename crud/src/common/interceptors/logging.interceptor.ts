@@ -1,10 +1,4 @@
-import {
-  CallHandler,
-  ExecutionContext,
-  Injectable,
-  Logger,
-  NestInterceptor,
-} from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, Logger, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import type { Request, Response } from 'express';
@@ -22,10 +16,8 @@ export class LoggingInterceptor implements NestInterceptor {
     const url = request.originalUrl ?? request.url;
     const inicio = Date.now();
 
-    const usuario = (request as Request & { user?: { id?: string; correo?: string } })
-      .user;
-    const empresaId = (request as Request & { empresaId?: string | null })
-      .empresaId;
+    const usuario = (request as Request & { user?: { id?: string; correo?: string } }).user;
+    const empresaId = (request as Request & { empresaId?: string | null }).empresaId;
     const ip =
       (request.headers['x-forwarded-for'] as string)?.split(',')[0].trim() ??
       request.ip ??

@@ -119,10 +119,7 @@ describeSiHayBase('Concurrencia de inventario (hallazgo A)', () => {
   }
 
   /** Replica exacta del ajuste atomico del servicio. */
-  async function ajustarAtomico(
-    tx: Prisma.TransactionClient,
-    delta: Prisma.Decimal,
-  ) {
+  async function ajustarAtomico(tx: Prisma.TransactionClient, delta: Prisma.Decimal) {
     const clave = { empresaId, productoId, bodegaId };
     if (delta.isNegative()) {
       const requerido = delta.abs();
@@ -155,9 +152,7 @@ describeSiHayBase('Concurrencia de inventario (hallazgo A)', () => {
       for (const detalle of doc.detalles) {
         const cantidad = new Prisma.Decimal(detalle.cantidad);
         const delta =
-          doc.tipo === 'ENTRADA' || doc.tipo === 'AJUSTE'
-            ? cantidad
-            : cantidad.negated();
+          doc.tipo === 'ENTRADA' || doc.tipo === 'AJUSTE' ? cantidad : cantidad.negated();
         await ajustarAtomico(tx, delta);
         await tx.movimientoInventario.create({
           data: {
@@ -232,9 +227,7 @@ describeSiHayBase('Concurrencia de inventario (hallazgo A)', () => {
     await fijarCantidad('0');
     const id = await crearDocumento('ENTRADA', '100');
 
-    const resultados = await Promise.allSettled(
-      Array.from({ length: 10 }, () => confirmar(id)),
-    );
+    const resultados = await Promise.allSettled(Array.from({ length: 10 }, () => confirmar(id)));
     const exitosos = resultados.filter((r) => r.status === 'fulfilled').length;
 
     expect(exitosos).toBe(1);
@@ -247,9 +240,7 @@ describeSiHayBase('Concurrencia de inventario (hallazgo A)', () => {
 
   it('10 salidas simultaneas de 30 unidades sobre 100 nunca dejan stock negativo', async () => {
     await fijarCantidad('100');
-    const ids = await Promise.all(
-      Array.from({ length: 10 }, () => crearDocumento('SALIDA', '30')),
-    );
+    const ids = await Promise.all(Array.from({ length: 10 }, () => crearDocumento('SALIDA', '30')));
 
     const resultados = await Promise.allSettled(ids.map((id) => confirmar(id)));
     const exitosos = resultados.filter((r) => r.status === 'fulfilled').length;

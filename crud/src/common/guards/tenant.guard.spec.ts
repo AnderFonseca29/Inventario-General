@@ -16,10 +16,7 @@ function contexto(
   } as unknown as ExecutionContext;
 }
 
-function reflectorCon(valores: {
-  publico?: boolean;
-  tenant?: boolean;
-}): Reflector {
+function reflectorCon(valores: { publico?: boolean; tenant?: boolean }): Reflector {
   return {
     getAllAndOverride: (clave: string) => {
       if (clave === 'isPublic') return valores.publico;
@@ -47,9 +44,7 @@ const superAdmin: AuthenticatedUser = {
 
 describe('TenantGuard (hallazgo K)', () => {
   it('deja pasar rutas publicas', () => {
-    const guard = new TenantGuard(
-      reflectorCon({ publico: true, tenant: true }),
-    );
+    const guard = new TenantGuard(reflectorCon({ publico: true, tenant: true }));
     expect(guard.canActivate(contexto(undefined))).toBe(true);
   });
 
@@ -65,16 +60,14 @@ describe('TenantGuard (hallazgo K)', () => {
 
   it('bloquea al superadmin sin empresaId explicito', () => {
     const guard = new TenantGuard(reflectorCon({ tenant: true }));
-    expect(() => guard.canActivate(contexto(superAdmin))).toThrow(
-      ForbiddenException,
-    );
+    expect(() => guard.canActivate(contexto(superAdmin))).toThrow(ForbiddenException);
   });
 
   it('bloquea al superadmin aunque declare empresaId por query', () => {
     const guard = new TenantGuard(reflectorCon({ tenant: true }));
-    expect(() =>
-      guard.canActivate(contexto(superAdmin, { empresaId: 'e9' })),
-    ).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(contexto(superAdmin, { empresaId: 'e9' }))).toThrow(
+      ForbiddenException,
+    );
   });
 
   it('exigirEmpresa devuelve la empresa del usuario', () => {

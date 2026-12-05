@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-  Query,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { EstadoDocumento } from '@prisma/client';
 import { InventarioService } from './inventario.service';
@@ -17,10 +8,7 @@ import {
   ListarMovimientosDto,
 } from './dto/inventario.dto';
 import { responderPaginado } from '../common/utils/responder-paginado';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -38,10 +26,7 @@ export class InventarioController {
     @Query() filtros: ListarExistenciasDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.inventario.listarExistencias(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.inventario.listarExistencias(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -52,10 +37,7 @@ export class InventarioController {
     @Query() filtros: ListarMovimientosDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.inventario.listarMovimientos(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.inventario.listarMovimientos(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
@@ -79,10 +61,7 @@ export class InventarioController {
 
   @Post('documentos')
   @Permisos(PERMISOS.INVENTARIO_OPERAR)
-  crearDocumento(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: CreateDocumentoDto,
-  ) {
+  crearDocumento(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateDocumentoDto) {
     return this.inventario.crearDocumento(exigirEmpresa(user), dto, user.id);
   }
 

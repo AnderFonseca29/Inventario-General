@@ -3,10 +3,7 @@
  * caracteres seguros, pero se decodifica el valor por si el navegador lo envia
  * codificado.
  */
-export function leerCookie(
-  cabecera: string | undefined,
-  nombre: string,
-): string | null {
+export function leerCookie(cabecera: string | undefined, nombre: string): string | null {
   if (!cabecera) return null;
 
   for (const parte of cabecera.split(';')) {

@@ -2,10 +2,7 @@ import { Body, Controller, Get, Patch, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { EmpresasService } from './empresas.service';
 import { UpdateEmpresaDto } from './dto/empresa.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -29,11 +26,6 @@ export class MiEmpresaController {
     @Body() dto: UpdateEmpresaDto,
     @Req() req: Request,
   ) {
-    return this.empresasService.actualizar(
-      exigirEmpresa(user),
-      dto,
-      user.id,
-      req.ip,
-    );
+    return this.empresasService.actualizar(exigirEmpresa(user), dto, user.id, req.ip);
   }
 }

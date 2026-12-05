@@ -27,6 +27,13 @@ import {
 } from './dto/iot.dto';
 import { MensajeMqtt, MqttService } from './mqtt.service';
 
+/** Convierte a texto solo valores primitivos; objetos o vacios usan el defecto. */
+function texto(valor: unknown, defecto = ''): string {
+  if (typeof valor === 'string') return valor;
+  if (typeof valor === 'number' || typeof valor === 'boolean') return String(valor);
+  return defecto;
+}
+
 @Injectable()
 export class IotService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(IotService.name);
@@ -93,9 +100,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       },
     });
     if (!producto) {
-      throw new NotFoundException(
-        `No existe un producto con el codigo ${dto.codigoProducto}`,
-      );
+      throw new NotFoundException(`No existe un producto con el codigo ${dto.codigoProducto}`);
     }
     if (!producto.activo) {
       throw new BadRequestException('El producto esta inactivo');
@@ -130,10 +135,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       });
     } catch (error) {
       // Carrera de dos peticiones con el mismo idOperacion.
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         const duplicada = await this.prisma.recepcionIoT.findUnique({
           where: { empresaId_idOperacion: { empresaId, idOperacion } },
         });
@@ -153,11 +155,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
         },
         actor.id,
       );
-      await this.inventario.confirmarDocumento(
-        empresaId,
-        documento.id,
-        actor.id,
-      );
+      await this.inventario.confirmarDocumento(empresaId, documento.id, actor.id);
 
       const publicado = this.publicarClasificacion(
         idOperacion,
@@ -246,11 +244,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Reenvia la orden de clasificacion sin volver a mover stock. */
-  async reintentarClasificacion(
-    empresaId: string,
-    id: string,
-    actor: AuthenticatedUser,
-  ) {
+  async reintentarClasificacion(empresaId: string, id: string, actor: AuthenticatedUser) {
     const recepcion = await this.prisma.recepcionIoT.findFirst({
       where: { id, empresaId },
     });
@@ -258,14 +252,10 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       throw new NotFoundException('Recepcion no encontrada');
     }
     if (recepcion.estado === 'COMPLETADA') {
-      throw new BadRequestException(
-        'El ESP32 ya confirmo la clasificacion de esta recepcion',
-      );
+      throw new BadRequestException('El ESP32 ya confirmo la clasificacion de esta recepcion');
     }
     if (!recepcion.productoId) {
-      throw new BadRequestException(
-        'La recepcion no tiene un producto valido asociado',
-      );
+      throw new BadRequestException('La recepcion no tiene un producto valido asociado');
     }
 
     const producto = await this.prisma.producto.findUnique({
@@ -282,9 +272,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       where: { id: recepcion.id },
       data: {
         estado: publicado ? 'CLASIFICANDO' : 'VALIDADA',
-        mensaje: publicado
-          ? null
-          : 'Clasificacion pendiente: MQTT no disponible.',
+        mensaje: publicado ? null : 'Clasificacion pendiente: MQTT no disponible.',
       },
     });
 
@@ -310,26 +298,15 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
    * Simulacion explicita para probar la interfaz sin hardware. El evento queda
    * marcado con `simulado: true` y no mueve stock ni marca el equipo online.
    */
-  async simularDeteccion(
-    empresaId: string,
-    dto: SimularDeteccionDto,
-    actor: AuthenticatedUser,
-  ) {
+  async simularDeteccion(empresaId: string, dto: SimularDeteccionDto, actor: AuthenticatedUser) {
     const dispositivo = dto.deviceId?.trim() || 'ESP32_GESTOCK';
-    const evento = await this.registrarEvento(
-      empresaId,
+    const evento = await this.registrarEvento(empresaId, dispositivo, 'caja_detectada', {
+      simulado: true,
+      evento: 'caja_detectada',
       dispositivo,
-      'caja_detectada',
-      {
-        simulado: true,
-        evento: 'caja_detectada',
-        dispositivo,
-        id_operacion: `SIM-${randomUUID()}`,
-        nota:
-          dto.nota?.trim() ||
-          'Deteccion simulada desde GESTOCK. No proviene del sensor fisico.',
-      },
-    );
+      id_operacion: `SIM-${randomUUID()}`,
+      nota: dto.nota?.trim() || 'Deteccion simulada desde GESTOCK. No proviene del sensor fisico.',
+    });
 
     await this.auditoria.registrar({
       empresaId,
@@ -516,8 +493,9 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const dispositivo = String(
-      datos.dispositivo ?? datos.device_id ?? datos.deviceId ?? 'ESP32_GESTOCK',
+    const dispositivo = texto(
+      datos.dispositivo ?? datos.device_id ?? datos.deviceId,
+      'ESP32_GESTOCK',
     );
     const empresaId = await this.resolverEmpresa(dispositivo);
     if (!empresaId) {
@@ -546,7 +524,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
     dispositivo: string,
     datos: Record<string, unknown>,
   ): Promise<void> {
-    const evento = String(datos.evento ?? 'caja_detectada');
+    const evento = texto(datos.evento, 'caja_detectada');
     await this.registrarEvento(empresaId, dispositivo, evento, datos);
     if (evento === 'caja_detectada') {
       await this.notificaciones.crear({
@@ -556,8 +534,8 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
         titulo: 'Caja detectada',
         mensaje: [
           `Sensor: ${dispositivo}`,
-          datos.distancia ? `Distancia: ${datos.distancia} cm` : null,
-          datos.id_operacion ? `Operacion: ${datos.id_operacion}` : null,
+          datos.distancia ? `Distancia: ${texto(datos.distancia)} cm` : null,
+          datos.id_operacion ? `Operacion: ${texto(datos.id_operacion)}` : null,
           '',
           'Escanea el codigo del producto para registrar la recepcion.',
         ]
@@ -573,7 +551,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
     dispositivo: string,
     datos: Record<string, unknown>,
   ): Promise<void> {
-    const conexion = String(datos.conexion ?? '').toLowerCase();
+    const conexion = texto(datos.conexion).toLowerCase();
     if (conexion === 'offline') {
       await this.actualizarConexion(empresaId, dispositivo, 'offline');
       await this.registrarEvento(empresaId, dispositivo, 'desconexion', datos);
@@ -596,10 +574,9 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const estado = String(datos.estado ?? 'estado');
-    const idOperacion = String(datos.id_operacion ?? datos.idOperacion ?? '');
-    const completada =
-      estado === 'clasificacion_completada' || estado === 'completada';
+    const estado = texto(datos.estado, 'estado');
+    const idOperacion = texto(datos.id_operacion ?? datos.idOperacion);
+    const completada = estado === 'clasificacion_completada' || estado === 'completada';
     const fallida = estado.includes('fall') || estado === 'error';
 
     if (completada || fallida) {
@@ -616,9 +593,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
           where: { id: recepcion.id },
           data: {
             estado: completada ? 'COMPLETADA' : 'FALLIDA',
-            mensaje: completada
-              ? null
-              : String(datos.mensaje ?? 'El ESP32 reporto un fallo'),
+            mensaje: completada ? null : texto(datos.mensaje, 'El ESP32 reporto un fallo'),
           },
         });
         await this.notificaciones.crear({
@@ -626,16 +601,14 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
           usuarioId: recepcion.usuarioId,
           categoria: 'RECEPCION',
           prioridad: completada ? 'MEDIA' : 'CRITICA',
-          titulo: completada
-            ? 'Clasificacion completada'
-            : 'Clasificacion fallida',
+          titulo: completada ? 'Clasificacion completada' : 'Clasificacion fallida',
           mensaje: [
             `Producto: ${recepcion.codigoProducto}`,
             `Operacion: ${recepcion.idOperacion}`,
             `Cantidad: ${recepcion.cantidad} unidades`,
             completada
               ? 'El ESP32 confirmo el movimiento fisico.'
-              : `El ESP32 reporto: ${String(datos.mensaje ?? 'fallo')}`,
+              : `El ESP32 reporto: ${texto(datos.mensaje, 'fallo')}`,
           ].join('\n'),
           modulo: 'recepcion-iot',
           entidadId: actualizada.id,
@@ -652,17 +625,14 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
 
   // -------------------------------- Utilidades --------------------------------
 
-  private async resolverEmpresa(
-    deviceId: string,
-  ): Promise<string | null> {
+  private async resolverEmpresa(deviceId: string): Promise<string | null> {
     const dispositivo = await this.prisma.dispositivoIoT.findFirst({
       where: { deviceId },
       select: { empresaId: true },
       orderBy: { creadoEn: 'asc' },
     });
     if (dispositivo) return dispositivo.empresaId;
-    const deConfiguracion =
-      this.config.get<string>('IOT_EMPRESA_ID')?.trim() || null;
+    const deConfiguracion = this.config.get<string>('IOT_EMPRESA_ID')?.trim() || null;
     return deConfiguracion;
   }
 
@@ -679,11 +649,7 @@ export class IotService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private actualizarConexion(
-    empresaId: string,
-    deviceId: string,
-    estado: 'online' | 'offline',
-  ) {
+  private actualizarConexion(empresaId: string, deviceId: string, estado: 'online' | 'offline') {
     return this.prisma.dispositivoIoT.updateMany({
       where: { empresaId, deviceId },
       data: {

@@ -42,10 +42,7 @@ describe('AuthController (sesion en cookies)', () => {
       limpiar: jest.fn(),
       leerRefresco: jest.fn(),
     };
-    const controller = new AuthController(
-      authService as never,
-      cookies as never,
-    );
+    const controller = new AuthController(authService as never, cookies as never);
     return { authService, cookies, controller };
   }
 
@@ -75,11 +72,7 @@ describe('AuthController (sesion en cookies)', () => {
 
     const resultado = await controller.refresh({}, req('inv_refresh_token=r'), res);
 
-    expect(authService.refresh).toHaveBeenCalledWith(
-      { refreshToken: 'r' },
-      '10.0.0.1',
-      'jest',
-    );
+    expect(authService.refresh).toHaveBeenCalledWith({ refreshToken: 'r' }, '10.0.0.1', 'jest');
     expect(cookies.establecer).toHaveBeenCalledTimes(1);
     expect(resultado).toEqual({ user: usuario });
   });
@@ -88,9 +81,7 @@ describe('AuthController (sesion en cookies)', () => {
     const { cookies, controller } = crear();
     cookies.leerRefresco.mockReturnValue(null);
 
-    await expect(controller.refresh({}, req(), res)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(controller.refresh({}, req(), res)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(cookies.limpiar).toHaveBeenCalledWith(res);
   });
 
@@ -101,9 +92,7 @@ describe('AuthController (sesion en cookies)', () => {
       new UnauthorizedException('Refresh token revocado o expirado'),
     );
 
-    await expect(controller.refresh({}, req(), res)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(controller.refresh({}, req(), res)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(cookies.limpiar).toHaveBeenCalledWith(res);
     expect(cookies.establecer).not.toHaveBeenCalled();
   });

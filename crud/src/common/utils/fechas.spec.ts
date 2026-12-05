@@ -1,9 +1,4 @@
-import {
-  aInstanteUtc,
-  finDelDiaUtc,
-  sumarDiasHabiles,
-  ZONA_HORARIA,
-} from './fechas';
+import { aInstanteUtc, finDelDiaUtc, sumarDiasHabiles, ZONA_HORARIA } from './fechas';
 
 describe('fechas (hallazgo T)', () => {
   it('interpreta una fecha sin hora como medianoche de Colombia', () => {

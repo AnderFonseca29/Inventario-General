@@ -10,10 +10,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import {
-  EstadoSolicitudDerechos,
-  TipoSolicitudDerechos,
-} from '@prisma/client';
+import { EstadoSolicitudDerechos, TipoSolicitudDerechos } from '@prisma/client';
 import { PaginacionDto } from '../../common/dto/paginacion.dto';
 
 const limpiar = ({ value }: { value: unknown }): unknown =>

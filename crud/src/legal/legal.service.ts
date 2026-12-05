@@ -55,9 +55,7 @@ export class LegalService {
     );
 
     if (documentos.length === 0) {
-      throw new BadRequestException(
-        'Debe aceptar al menos un documento legal vigente',
-      );
+      throw new BadRequestException('Debe aceptar al menos un documento legal vigente');
     }
 
     const metodo = dto.metodo ?? MetodoAceptacion.PRIMER_LOGIN;

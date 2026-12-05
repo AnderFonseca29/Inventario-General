@@ -42,11 +42,7 @@ export class RealtimeService {
   suscribir(empresaId: string, usuarioId: string): Observable<EventoSse> {
     const eventos = this.emisiones.pipe(
       filter((emision) => emision.empresaId === empresaId),
-      filter(
-        (emision) =>
-          !emision.evento.usuarioId ||
-          emision.evento.usuarioId === usuarioId,
-      ),
+      filter((emision) => !emision.evento.usuarioId || emision.evento.usuarioId === usuarioId),
       map((emision) => ({
         type: emision.evento.tipo,
         data: emision.evento.datos,
@@ -54,9 +50,7 @@ export class RealtimeService {
     );
 
     // Latido periodico para que proxies y navegadores no cierren la conexion.
-    const latido = interval(25000).pipe(
-      map(() => ({ type: 'ping', data: { ts: Date.now() } })),
-    );
+    const latido = interval(25000).pipe(map(() => ({ type: 'ping', data: { ts: Date.now() } })));
 
     return merge(eventos, latido);
   }

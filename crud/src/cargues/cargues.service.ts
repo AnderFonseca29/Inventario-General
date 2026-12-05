@@ -1,16 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { PERMISOS } from '../common/constants/permisos';
-import {
-  conReintentoConsecutivo,
-  generarConsecutivo,
-} from '../common/utils/consecutivos';
+import { conReintentoConsecutivo, generarConsecutivo } from '../common/utils/consecutivos';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { construirPaginado } from '../common/utils/paginacion';
 import { CrearCargueDto, ListarCarguesDto } from './dto/cargues.dto';
@@ -34,11 +27,7 @@ export class CarguesService {
     );
   }
 
-  async listar(
-    empresaId: string,
-    user: AuthenticatedUser,
-    filtros: ListarCarguesDto,
-  ) {
+  async listar(empresaId: string, user: AuthenticatedUser, filtros: ListarCarguesDto) {
     const where: Prisma.CargueWhereInput = { empresaId };
     if (filtros.estado) where.estado = filtros.estado;
     const buscar = filtros.buscar?.trim();
@@ -148,10 +137,7 @@ export class CarguesService {
 
   // ------------------------------- Escritura -------------------------------
 
-  private async generarConsecutivo(
-    tx: Prisma.TransactionClient,
-    empresaId: string,
-  ) {
+  private async generarConsecutivo(tx: Prisma.TransactionClient, empresaId: string) {
     const consecutivo = await generarConsecutivo(
       'CAR',
       () => tx.cargue.count({ where: { empresaId } }),
@@ -206,9 +192,7 @@ export class CarguesService {
         let totalCosto = new Prisma.Decimal(0);
         const detalles = dto.detalles.map((detalle) => {
           const costoUnitario = new Prisma.Decimal(
-            detalle.costoUnitario ??
-              mapaProductos.get(detalle.productoId)?.costo ??
-              0,
+            detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
           );
           const cantidad = new Prisma.Decimal(detalle.cantidad);
           const subtotal = costoUnitario.times(cantidad);
@@ -265,9 +249,7 @@ export class CarguesService {
       });
       if (!cargueActual) throw new NotFoundException('Cargue no encontrado');
       if (cargueActual.estado !== 'BORRADOR') {
-        throw new BadRequestException(
-          'Solo se confirman cargues en estado borrador',
-        );
+        throw new BadRequestException('Solo se confirman cargues en estado borrador');
       }
 
       // Confirmar descarga el stock de la bodega origen hacia el vendedor y

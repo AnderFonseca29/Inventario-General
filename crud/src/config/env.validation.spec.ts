@@ -28,8 +28,8 @@ describe('validateEnv', () => {
   });
 
   it('exige secretos largos en producción', () => {
-    expect(() =>
-      validateEnv({ ...base, NODE_ENV: 'production' }),
-    ).toThrow(/al menos 32 caracteres/);
+    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(
+      /al menos 32 caracteres/,
+    );
   });
 });

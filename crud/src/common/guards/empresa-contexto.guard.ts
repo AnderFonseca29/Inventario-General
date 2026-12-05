@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PERMISOS_KEY } from '../decorators/permisos.decorator';
 import { SIN_EMPRESA_KEY } from '../decorators/sin-empresa.decorator';
@@ -28,10 +23,10 @@ export class EmpresaContextoGuard implements CanActivate {
       return true;
     }
 
-    const sinEmpresa = this.reflector.getAllAndOverride<boolean>(
-      SIN_EMPRESA_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const sinEmpresa = this.reflector.getAllAndOverride<boolean>(SIN_EMPRESA_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     if (sinEmpresa) {
       return true;
     }
@@ -61,9 +56,7 @@ export class EmpresaContextoGuard implements CanActivate {
     const empresaIdQuery = request.query?.empresaId;
     if (
       typeof empresaIdQuery === 'string' &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        empresaIdQuery,
-      )
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(empresaIdQuery)
     ) {
       user.empresaId = empresaIdQuery;
       // Express 5 expone query como getter de solo lectura: se redefine sin

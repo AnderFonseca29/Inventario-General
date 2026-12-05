@@ -107,8 +107,7 @@ export class AuditoriaService {
         usuario: { select: { id: true, nombre: true, email: true } },
       },
     });
-    if (!registro)
-      throw new NotFoundException('Registro de auditoría no encontrado');
+    if (!registro) throw new NotFoundException('Registro de auditoría no encontrado');
     return registro;
   }
 }

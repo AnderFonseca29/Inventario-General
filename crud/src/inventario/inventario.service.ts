@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { EstadoDocumento, Prisma, TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -31,12 +27,7 @@ const PREFIJO_CONSECUTIVO: Record<TipoMovimiento, string> = {
   MERMA: 'MER',
 };
 
-const TIPOS_MANUALES: TipoMovimiento[] = [
-  'ENTRADA',
-  'SALIDA',
-  'AJUSTE',
-  'TRANSFERENCIA',
-];
+const TIPOS_MANUALES: TipoMovimiento[] = ['ENTRADA', 'SALIDA', 'AJUSTE', 'TRANSFERENCIA'];
 
 @Injectable()
 export class InventarioService {
@@ -92,12 +83,7 @@ export class InventarioService {
       }),
       this.prisma.existencia.count({ where }),
     ]);
-    return construirPaginado(
-      existencias,
-      total,
-      filtros.pagina,
-      filtros.limite,
-    );
+    return construirPaginado(existencias, total, filtros.pagina, filtros.limite);
   }
 
   async listarMovimientos(empresaId: string, filtros: ListarMovimientosDto) {
@@ -127,12 +113,7 @@ export class InventarioService {
       }),
       this.prisma.movimientoInventario.count({ where }),
     ]);
-    return construirPaginado(
-      movimientos,
-      total,
-      filtros.pagina,
-      filtros.limite,
-    );
+    return construirPaginado(movimientos, total, filtros.pagina, filtros.limite);
   }
 
   async listarDocumentos(empresaId: string, estado?: EstadoDocumento) {
@@ -183,22 +164,16 @@ export class InventarioService {
     }
     if (dto.tipo === 'TRANSFERENCIA') {
       if (!dto.bodegaDestinoId) {
-        throw new BadRequestException(
-          'La transferencia requiere bodega destino',
-        );
+        throw new BadRequestException('La transferencia requiere bodega destino');
       }
       if (dto.bodegaDestinoId === dto.bodegaId) {
-        throw new BadRequestException(
-          'La bodega destino debe ser diferente a la de origen',
-        );
+        throw new BadRequestException('La bodega destino debe ser diferente a la de origen');
       }
     }
     for (const detalle of dto.detalles) {
       if (dto.tipo === 'ENTRADA' || dto.tipo === 'SALIDA') {
         if (detalle.cantidad <= 0) {
-          throw new BadRequestException(
-            `La cantidad debe ser mayor a cero para ${dto.tipo}`,
-          );
+          throw new BadRequestException(`La cantidad debe ser mayor a cero para ${dto.tipo}`);
         }
       }
       if (dto.tipo === 'TRANSFERENCIA' && detalle.cantidad <= 0) {
@@ -299,14 +274,7 @@ export class InventarioService {
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
         // Otro proceso creó el registro; aplicar incremento atómico.
-        await this.ajustarExistencia(
-          tx,
-          empresaId,
-          productoId,
-          bodegaId,
-          delta,
-          nombreProducto,
-        );
+        await this.ajustarExistencia(tx, empresaId, productoId, bodegaId, delta, nombreProducto);
         return;
       }
       throw e;
@@ -383,11 +351,7 @@ export class InventarioService {
     }
   }
 
-  async crearDocumento(
-    empresaId: string,
-    dto: CreateDocumentoDto,
-    actorId: string,
-  ) {
+  async crearDocumento(empresaId: string, dto: CreateDocumentoDto, actorId: string) {
     this.validarDocumento(dto);
     await this.exigirBodega(empresaId, dto.bodegaId);
     if (dto.bodegaDestinoId) {
@@ -406,11 +370,7 @@ export class InventarioService {
 
     const documento = await this.enTransaccion(async () =>
       this.prisma.$transaction(async (tx) => {
-        const consecutivo = await this.generarConsecutivo(
-          tx,
-          empresaId,
-          dto.tipo,
-        );
+        const consecutivo = await this.generarConsecutivo(tx, empresaId, dto.tipo);
         const creado = await tx.documentoInventario.create({
           data: {
             empresaId,
@@ -418,8 +378,7 @@ export class InventarioService {
             consecutivo,
             estado: 'BORRADOR',
             bodegaId: dto.bodegaId,
-            bodegaDestinoId:
-              dto.tipo === 'TRANSFERENCIA' ? dto.bodegaDestinoId : null,
+            bodegaDestinoId: dto.tipo === 'TRANSFERENCIA' ? dto.bodegaDestinoId : null,
             observaciones: dto.observaciones,
             usuarioId: actorId,
             detalles: {
@@ -427,9 +386,7 @@ export class InventarioService {
                 productoId: detalle.productoId,
                 cantidad: detalle.cantidad,
                 costoUnitario:
-                  detalle.costoUnitario ??
-                  mapaProductos.get(detalle.productoId)?.costo ??
-                  0,
+                  detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
                 nombreSnapshot: mapaProductos.get(detalle.productoId)?.nombre,
               })),
             },
@@ -471,15 +428,11 @@ export class InventarioService {
           data: { estado: 'CONFIRMADO', confirmadoEn: new Date() },
         });
         if (transicion.count === 0) {
-          throw new BadRequestException(
-            'Solo se confirman documentos en estado borrador',
-          );
+          throw new BadRequestException('Solo se confirman documentos en estado borrador');
         }
 
         if (!doc.bodegaId) {
-          throw new BadRequestException(
-            'El documento no tiene bodega de origen',
-          );
+          throw new BadRequestException('El documento no tiene bodega de origen');
         }
         for (const detalle of doc.detalles) {
           const nombre = detalle.producto?.nombre ?? detalle.productoId;
@@ -502,8 +455,7 @@ export class InventarioService {
               empresaId,
               productoId: detalle.productoId,
               bodegaId: doc.bodegaId,
-              bodegaDestinoId:
-                doc.tipo === 'TRANSFERENCIA' ? doc.bodegaDestinoId : null,
+              bodegaDestinoId: doc.tipo === 'TRANSFERENCIA' ? doc.bodegaDestinoId : null,
               tipo: doc.tipo,
               cantidad: detalle.cantidad,
               costoUnitario: detalle.costoUnitario,
@@ -559,9 +511,7 @@ export class InventarioService {
           data: { estado: 'ANULADO' },
         });
         if (transicion.count === 0) {
-          throw new BadRequestException(
-            'El documento ya fue modificado por otra operación',
-          );
+          throw new BadRequestException('El documento ya fue modificado por otra operación');
         }
 
         if (estadoOrigen === 'CONFIRMADO') {
@@ -609,4 +559,3 @@ export class InventarioService {
     return documento;
   }
 }
-

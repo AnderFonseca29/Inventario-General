@@ -11,10 +11,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
@@ -38,28 +35,19 @@ export class MantenimientoController {
     @Query() filtros: ListarIncidenciasDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.mantenimiento.listar(
-      exigirEmpresa(user),
-      filtros,
-    );
+    const resultado = await this.mantenimiento.listar(exigirEmpresa(user), filtros);
     return responderPaginado(res, resultado);
   }
 
   @Get('incidencias/:id')
   @Permisos(PERMISOS.MANTENIMIENTO_VER)
-  obtener(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  obtener(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.mantenimiento.obtener(exigirEmpresa(user), id);
   }
 
   @Post('incidencias')
   @Permisos(PERMISOS.MANTENIMIENTO_ADMINISTRAR)
-  crear(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: CrearIncidenciaDto,
-  ) {
+  crear(@CurrentUser() user: AuthenticatedUser, @Body() dto: CrearIncidenciaDto) {
     return this.mantenimiento.crear(exigirEmpresa(user), dto, user);
   }
 
@@ -70,11 +58,6 @@ export class MantenimientoController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActualizarIncidenciaDto,
   ) {
-    return this.mantenimiento.actualizar(
-      exigirEmpresa(user),
-      id,
-      dto,
-      user,
-    );
+    return this.mantenimiento.actualizar(exigirEmpresa(user), id, dto, user);
   }
 }

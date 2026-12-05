@@ -35,10 +35,7 @@ export class CatalogosService {
     try {
       return await fn();
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException(mensaje);
       }
       throw error;
@@ -99,12 +96,7 @@ export class CatalogosService {
     });
   }
 
-  async crearCategoria(
-    empresaId: string,
-    dto: CreateCategoriaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearCategoria(empresaId: string, dto: CreateCategoriaDto, actorId: string, ip?: string) {
     const creado = await this.ejecutar(
       () =>
         this.prisma.categoria.create({
@@ -178,12 +170,7 @@ export class CatalogosService {
     });
   }
 
-  async crearUnidad(
-    empresaId: string,
-    dto: CreateUnidadDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearUnidad(empresaId: string, dto: CreateUnidadDto, actorId: string, ip?: string) {
     const creado = await this.ejecutar(
       () =>
         this.prisma.unidad.create({
@@ -367,10 +354,7 @@ export class CatalogosService {
     return producto;
   }
 
-  private async validarRefsProducto(
-    empresaId: string,
-    dto: CreateProductoDto | UpdateProductoDto,
-  ) {
+  private async validarRefsProducto(empresaId: string, dto: CreateProductoDto | UpdateProductoDto) {
     if (dto.categoriaId) await this.exigirCategoria(empresaId, dto.categoriaId);
     if (dto.unidadId) await this.exigirUnidad(empresaId, dto.unidadId);
     if (dto.presentacionId) {
@@ -378,12 +362,7 @@ export class CatalogosService {
     }
   }
 
-  async crearProducto(
-    empresaId: string,
-    dto: CreateProductoDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearProducto(empresaId: string, dto: CreateProductoDto, actorId: string, ip?: string) {
     await this.validarRefsProducto(empresaId, dto);
     const creado = await this.ejecutar(
       () =>
@@ -454,9 +433,7 @@ export class CatalogosService {
       })) +
       (await this.prisma.cargueDetalle.count({ where: { productoId: id } }));
     if (referencias > 0) {
-      throw new ConflictException(
-        'El producto tiene movimientos o existencias asociadas',
-      );
+      throw new ConflictException('El producto tiene movimientos o existencias asociadas');
     }
     await this.prisma.producto.delete({ where: { id } });
     return { ok: true };
@@ -472,12 +449,7 @@ export class CatalogosService {
     });
   }
 
-  async crearProveedor(
-    empresaId: string,
-    dto: CreateProveedorDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearProveedor(empresaId: string, dto: CreateProveedorDto, actorId: string, ip?: string) {
     const creado = await this.prisma.proveedor.create({
       data: { empresaId, ...dto, activo: dto.activo ?? true },
     });
@@ -545,12 +517,7 @@ export class CatalogosService {
     });
   }
 
-  async crearBodega(
-    empresaId: string,
-    dto: CreateBodegaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearBodega(empresaId: string, dto: CreateBodegaDto, actorId: string, ip?: string) {
     const creado = await this.ejecutar(
       () =>
         this.prisma.bodega.create({
@@ -633,12 +600,7 @@ export class CatalogosService {
     });
   }
 
-  async crearUbicacion(
-    empresaId: string,
-    dto: CreateUbicacionDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async crearUbicacion(empresaId: string, dto: CreateUbicacionDto, actorId: string, ip?: string) {
     await this.exigirBodega(empresaId, dto.bodegaId);
     const creado = await this.prisma.ubicacion.create({
       data: {

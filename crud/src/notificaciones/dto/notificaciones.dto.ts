@@ -1,17 +1,6 @@
 import { Type } from 'class-transformer';
-import {
-  IsArray,
-  IsBoolean,
-  IsEnum,
-  IsIn,
-  IsOptional,
-  IsString,
-  MaxLength,
-} from 'class-validator';
-import {
-  CategoriaNotificacion,
-  PrioridadNotificacion,
-} from '@prisma/client';
+import { IsArray, IsBoolean, IsEnum, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { CategoriaNotificacion, PrioridadNotificacion } from '@prisma/client';
 import { PaginacionDto } from '../../common/dto/paginacion.dto';
 
 export class ListarNotificacionesDto extends PaginacionDto {

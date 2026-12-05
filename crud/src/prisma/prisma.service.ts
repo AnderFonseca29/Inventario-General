@@ -1,24 +1,14 @@
-import {
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { ajustarDatabaseUrl } from '../common/utils/database-url';
 
 @Injectable()
-export class PrismaService
-  extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
+export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
   constructor() {
     const url = process.env.DATABASE_URL;
-    super(
-      url ? { datasources: { db: { url: ajustarDatabaseUrl(url) ?? url } } } : undefined,
-    );
+    super(url ? { datasources: { db: { url: ajustarDatabaseUrl(url) ?? url } } } : undefined);
   }
 
   async onModuleInit(): Promise<void> {

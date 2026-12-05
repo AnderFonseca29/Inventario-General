@@ -47,9 +47,7 @@ export async function generarConsecutivo(
  * Ejecuta `operacion` y, si falla por consecutivo duplicado (P2002), la
  * reintenta hasta `MAX_INTENTOS` veces. Cualquier otro error se propaga.
  */
-export async function conReintentoConsecutivo<T>(
-  operacion: () => Promise<T>,
-): Promise<T> {
+export async function conReintentoConsecutivo<T>(operacion: () => Promise<T>): Promise<T> {
   let ultimoError: Error = errorUnicidad();
   for (let intento = 1; intento <= MAX_INTENTOS; intento += 1) {
     try {
@@ -64,8 +62,5 @@ export async function conReintentoConsecutivo<T>(
 
 /** Detecta la violacion de unicidad de Prisma (P2002). */
 export function esConflictoUnico(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  );
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
 }

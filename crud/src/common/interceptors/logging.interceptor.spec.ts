@@ -29,22 +29,18 @@ describe('LoggingInterceptor (hallazgo N)', () => {
 
   it('deja pasar la respuesta sin modificarla', (done) => {
     const siguiente = { handle: () => of('ok') };
-    interceptor
-      .intercept(contextoCon('/api/catalogos'), siguiente)
-      .subscribe((valor) => {
-        expect(valor).toBe('ok');
-        done();
-      });
+    interceptor.intercept(contextoCon('/api/catalogos'), siguiente).subscribe((valor) => {
+      expect(valor).toBe('ok');
+      done();
+    });
   });
 
   it('no rompe cuando la peticion no tiene usuario ni empresa', (done) => {
     const siguiente = { handle: () => of('ok') };
-    interceptor
-      .intercept(contextoCon('/api/health'), siguiente)
-      .subscribe(() => {
-        expect(true).toBe(true);
-        done();
-      });
+    interceptor.intercept(contextoCon('/api/health'), siguiente).subscribe(() => {
+      expect(true).toBe(true);
+      done();
+    });
   });
 
   it('propaga el error del handler', (done) => {

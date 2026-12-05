@@ -14,19 +14,13 @@ import {
 import type { Response } from 'express';
 import type { Observable } from 'rxjs';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { responderPaginado } from '../common/utils/responder-paginado';
 import { RealtimeService, type EventoSse } from '../realtime/realtime.service';
-import {
-  ActualizarPreferenciasDto,
-  ListarNotificacionesDto,
-} from './dto/notificaciones.dto';
+import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
 import { NotificacionesService, type ContextoUsuario } from './notificaciones.service';
 
 @RequiereEmpresa()
@@ -82,10 +76,7 @@ export class NotificacionesController {
 
   @Patch(':id/leer')
   @Permisos(PERMISOS.NOTIFICACIONES_VER)
-  marcarLeida(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  marcarLeida(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.notificaciones.marcarLeida(exigirEmpresa(user), this.contexto(user), id);
   }
 
@@ -97,10 +88,7 @@ export class NotificacionesController {
 
   @Delete(':id')
   @Permisos(PERMISOS.NOTIFICACIONES_VER)
-  archivar(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  archivar(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.notificaciones.archivar(exigirEmpresa(user), this.contexto(user), id);
   }
 

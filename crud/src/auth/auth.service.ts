@@ -16,10 +16,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
 import { PermisosCacheService } from '../common/cache/permisos-cache.service';
 import { AuthenticatedUser } from '../common/types/authenticated-user';
-import {
-  DIAS_PRUEBA,
-  AprovisionamientoService,
-} from '../empresas/aprovisionamiento.service';
+import { DIAS_PRUEBA, AprovisionamientoService } from '../empresas/aprovisionamiento.service';
 import {
   DOCUMENTOS_LEGALES_VIGENTES,
   VERSION_DOCUMENTOS_LEGALES,
@@ -132,14 +129,8 @@ export class AuthService {
   }
 
   private async exigirSinBloqueo(email: string, ip?: string): Promise<void> {
-    const { porEmail, porIp, ultimoEmail } = await this.intentosRecientes(
-      email,
-      ip,
-    );
-    const esperaMs = Math.max(
-      this.esperaBloqueo(porEmail),
-      this.esperaBloqueo(porIp),
-    );
+    const { porEmail, porIp, ultimoEmail } = await this.intentosRecientes(email, ip);
+    const esperaMs = Math.max(this.esperaBloqueo(porEmail), this.esperaBloqueo(porIp));
     if (esperaMs === 0 || !ultimoEmail) return;
     const transcurrido = Date.now() - ultimoEmail.getTime();
     if (transcurrido < esperaMs) {
@@ -324,8 +315,7 @@ export class AuthService {
     const passwordHash = await argon2.hash(dto.password);
     // Sin proveedor de correo configurado no se puede verificar la cuenta:
     // se deja habilitada para no bloquear a usuarios reales.
-    const correoHabilitado =
-      this.config.get<string>('EMAIL_ENABLED') === 'true';
+    const correoHabilitado = this.config.get<string>('EMAIL_ENABLED') === 'true';
 
     let alta: Awaited<ReturnType<AprovisionamientoService['crear']>>;
     try {
@@ -372,10 +362,7 @@ export class AuthService {
         return creada;
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException(
           'El correo o el NIT ya están registrados. Si es tu empresa, inicia sesión.',
         );
@@ -403,11 +390,7 @@ export class AuthService {
     return { ...tokens, user };
   }
 
-  async refresh(
-    dto: { refreshToken: string },
-    ip?: string,
-    userAgent?: string,
-  ) {
+  async refresh(dto: { refreshToken: string }, ip?: string, userAgent?: string) {
     let payload: { sub: string };
     try {
       payload = await this.jwt.verifyAsync<{ sub: string }>(dto.refreshToken, {
@@ -439,8 +422,7 @@ export class AuthService {
       const mismoContexto =
         (!almacenado.ip || almacenado.ip === ip) &&
         (!almacenado.userAgent || almacenado.userAgent === userAgent);
-      const dentroDeGracia =
-        revocadoHace >= 0 && revocadoHace <= GRACIA_REFRESCO_MS;
+      const dentroDeGracia = revocadoHace >= 0 && revocadoHace <= GRACIA_REFRESCO_MS;
 
       if (dentroDeGracia && mismoContexto) {
         await this.auditoria.registrar({
@@ -490,10 +472,7 @@ export class AuthService {
     return { ok: true };
   }
 
-  async changePassword(
-    usuarioId: string,
-    dto: ChangePasswordDto,
-  ): Promise<{ ok: true }> {
+  async changePassword(usuarioId: string, dto: ChangePasswordDto): Promise<{ ok: true }> {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
     });
@@ -501,10 +480,7 @@ export class AuthService {
       throw new UnauthorizedException('Usuario inexistente');
     }
 
-    const valida = await argon2.verify(
-      usuario.passwordHash,
-      dto.currentPassword,
-    );
+    const valida = await argon2.verify(usuario.passwordHash, dto.currentPassword);
     if (!valida) {
       throw new UnauthorizedException('La contraseña actual no es correcta');
     }

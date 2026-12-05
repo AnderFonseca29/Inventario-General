@@ -73,8 +73,7 @@ export class WompiService {
   } {
     const publica = this.config.get<string>('WOMPI_PUBLIC_KEY') || undefined;
     const privada = this.config.get<string>('WOMPI_PRIVATE_KEY') || undefined;
-    const integridad =
-      this.config.get<string>('WOMPI_INTEGRITY_SECRET') || undefined;
+    const integridad = this.config.get<string>('WOMPI_INTEGRITY_SECRET') || undefined;
     const eventos = this.config.get<string>('WOMPI_EVENTS_SECRET') || undefined;
     const explicito = this.config.get<string>('WOMPI_ENV')?.toLowerCase();
 
@@ -141,7 +140,8 @@ export class WompiService {
       );
     }
 
-    const urlApp = this.config.get<string>('APP_URL') ?? 'https://inventario-general-delta.vercel.app';
+    const urlApp =
+      this.config.get<string>('APP_URL') ?? 'https://inventario-general-delta.vercel.app';
     try {
       const parsed = new URL(urlApp);
       if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();

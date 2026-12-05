@@ -12,10 +12,7 @@ import {
 import type { Request } from 'express';
 import { RolesService } from './roles.service';
 import { CreateRolDto, UpdateRolDto } from './dto/rol.dto';
-import {
-  Permisos,
-  RequiereEmpresa,
-} from '../common/decorators/permisos.decorator';
+import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
@@ -43,26 +40,14 @@ export class RolesController {
 
   @Get(':id')
   @Permisos(PERMISOS.ROLES_VER)
-  obtener(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('id', new ParseUUIDPipe()) id: string,
-  ) {
+  obtener(@CurrentUser() user: AuthenticatedUser, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.rolesService.obtener(exigirEmpresa(user), id);
   }
 
   @Post()
   @Permisos(PERMISOS.ROLES_ADMINISTRAR)
-  crear(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: CreateRolDto,
-    @Req() req: Request,
-  ) {
-    return this.rolesService.crear(
-      exigirEmpresa(user),
-      dto,
-      actorDe(user),
-      req.ip,
-    );
+  crear(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateRolDto, @Req() req: Request) {
+    return this.rolesService.crear(exigirEmpresa(user), dto, actorDe(user), req.ip);
   }
 
   @Patch(':id')
@@ -73,13 +58,7 @@ export class RolesController {
     @Body() dto: UpdateRolDto,
     @Req() req: Request,
   ) {
-    return this.rolesService.actualizar(
-      exigirEmpresa(user),
-      id,
-      dto,
-      actorDe(user),
-      req.ip,
-    );
+    return this.rolesService.actualizar(exigirEmpresa(user), id, dto, actorDe(user), req.ip);
   }
 
   @Delete(':id')
@@ -89,11 +68,6 @@ export class RolesController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: Request,
   ) {
-    return this.rolesService.eliminar(
-      exigirEmpresa(user),
-      id,
-      actorDe(user),
-      req.ip,
-    );
+    return this.rolesService.eliminar(exigirEmpresa(user), id, actorDe(user), req.ip);
   }
 }

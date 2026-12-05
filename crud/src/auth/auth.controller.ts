@@ -41,11 +41,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.authService.login(
-      dto,
-      req.ip,
-      req.headers['user-agent'],
-    );
+    const resultado = await this.authService.login(dto, req.ip, req.headers['user-agent']);
     this.sesionCookies.establecer(res, resultado);
     return { user: resultado.user };
   }
@@ -59,11 +55,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const resultado = await this.authService.registro(
-      dto,
-      req.ip,
-      req.headers['user-agent'],
-    );
+    const resultado = await this.authService.registro(dto, req.ip, req.headers['user-agent']);
     this.sesionCookies.establecer(res, resultado);
     return { user: resultado.user };
   }
@@ -127,10 +119,7 @@ export class AuthController {
   @Post('change-password')
   @HttpCode(200)
   @RequiereEmpresa(false)
-  changePassword(
-    @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: ChangePasswordDto,
-  ) {
+  changePassword(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChangePasswordDto) {
     return this.authService.changePassword(user.id, dto);
   }
 }

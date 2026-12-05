@@ -115,20 +115,15 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
     AI_MODEL: (config.AI_MODEL as string) ?? 'gpt-4o-mini',
     AI_MAX_TOKENS: Number(config.AI_MAX_TOKENS ?? 800),
     AI_REQUEST_TIMEOUT: Number(config.AI_REQUEST_TIMEOUT ?? 20000),
-    AI_BASE_URL:
-      (config.AI_BASE_URL as string) ?? 'https://api.openai.com/v1',
+    AI_BASE_URL: (config.AI_BASE_URL as string) ?? 'https://api.openai.com/v1',
 
     // Bot de Telegram: el token vive solo en el backend.
     TELEGRAM_ENABLED: (config.TELEGRAM_ENABLED as string) ?? 'false',
     TELEGRAM_BOT_TOKEN: config.TELEGRAM_BOT_TOKEN as string | undefined,
     TELEGRAM_BOT_USERNAME: config.TELEGRAM_BOT_USERNAME as string | undefined,
-    TELEGRAM_WEBHOOK_SECRET: config.TELEGRAM_WEBHOOK_SECRET as
-      | string
-      | undefined,
+    TELEGRAM_WEBHOOK_SECRET: config.TELEGRAM_WEBHOOK_SECRET as string | undefined,
     TELEGRAM_WEBHOOK_URL: config.TELEGRAM_WEBHOOK_URL as string | undefined,
-    TELEGRAM_GROUP_CHAT_ID: config.TELEGRAM_GROUP_CHAT_ID as
-      | string
-      | undefined,
+    TELEGRAM_GROUP_CHAT_ID: config.TELEGRAM_GROUP_CHAT_ID as string | undefined,
     TELEGRAM_GROUP_CATEGORIAS:
       (config.TELEGRAM_GROUP_CATEGORIAS as string) ?? 'IOT,SISTEMA,SEGURIDAD',
 

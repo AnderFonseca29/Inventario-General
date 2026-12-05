@@ -14,11 +14,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { ModulosService } from './modulos.service';
-import {
-  CreateModuloDto,
-  ReordenarModulosDto,
-  UpdateModuloDto,
-} from './dto/modulo.dto';
+import { CreateModuloDto, ReordenarModulosDto, UpdateModuloDto } from './dto/modulo.dto';
 import { Permisos } from '../common/decorators/permisos.decorator';
 import { PERMISOS } from '../common/constants/permisos';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -52,9 +48,7 @@ export class ModulosController {
     @Query('empresaId', new ParseUUIDPipe({ optional: true }))
     empresaIdQuery?: string,
   ) {
-    return this.modulosService.listar(
-      this.resolverEmpresaRequerida(user, empresaIdQuery),
-    );
+    return this.modulosService.listar(this.resolverEmpresaRequerida(user, empresaIdQuery));
   }
 
   @Get(':id')
@@ -65,10 +59,7 @@ export class ModulosController {
     @Query('empresaId', new ParseUUIDPipe({ optional: true }))
     empresaIdQuery?: string,
   ) {
-    return this.modulosService.obtener(
-      this.resolverEmpresaRequerida(user, empresaIdQuery),
-      id,
-    );
+    return this.modulosService.obtener(this.resolverEmpresaRequerida(user, empresaIdQuery), id);
   }
 
   @Post()
@@ -141,17 +132,11 @@ export class ModulosController {
     );
   }
 
-  private resolverEmpresaOpcional(
-    user: AuthenticatedUser,
-    empresaIdQuery?: string,
-  ): string | null {
+  private resolverEmpresaOpcional(user: AuthenticatedUser, empresaIdQuery?: string): string | null {
     return user.empresaId ?? empresaIdQuery ?? null;
   }
 
-  private resolverEmpresaRequerida(
-    user: AuthenticatedUser,
-    empresaIdQuery?: string,
-  ): string {
+  private resolverEmpresaRequerida(user: AuthenticatedUser, empresaIdQuery?: string): string {
     // EmpresaContextoGuard resuelve el empresaId del superadministrador desde
     // la query y lo deja en user.empresaId; ademas elimina la query para que
     // no interfiera con los DTO. Por eso se consulta primero al usuario.

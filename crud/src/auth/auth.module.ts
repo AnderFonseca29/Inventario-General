@@ -12,13 +12,7 @@ import { SesionCookiesService } from './sesion-cookies.service';
 @Module({
   imports: [PassportModule, JwtModule.register({}), EmpresasModule],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    CaptchaService,
-    JwtStrategy,
-    TokensPurgaService,
-    SesionCookiesService,
-  ],
+  providers: [AuthService, CaptchaService, JwtStrategy, TokensPurgaService, SesionCookiesService],
   exports: [AuthService],
 })
 export class AuthModule {}

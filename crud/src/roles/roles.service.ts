@@ -31,10 +31,7 @@ export class RolesService {
    * modificar roles con permisos que el mismo no posee; de lo contrario podia
    * fabricar un rol "Administrador" y asignarselo.
    */
-  private exigirPermisosNoSuperiores(
-    actor: ActorRoles,
-    codigos: string[],
-  ): void {
+  private exigirPermisosNoSuperiores(actor: ActorRoles, codigos: string[]): void {
     if (actor.esSuperAdmin) return;
     const propios = new Set(actor.permisos);
     const excedidos = codigos.filter((codigo) => !propios.has(codigo));
@@ -70,9 +67,7 @@ export class RolesService {
     const encontrados = new Set(permisos.map((p) => p.codigo));
     const faltantes = codigos.filter((c) => !encontrados.has(c));
     if (faltantes.length > 0) {
-      throw new BadRequestException(
-        `Permisos inexistentes: ${faltantes.join(', ')}`,
-      );
+      throw new BadRequestException(`Permisos inexistentes: ${faltantes.join(', ')}`);
     }
     return permisos.map((p) => p.id);
   }
@@ -109,16 +104,10 @@ export class RolesService {
       where: { rolId },
       select: { usuarioId: true },
     });
-    this.permisosCache.invalidarVarios(
-      asignaciones.map((a) => a.usuarioId),
-    );
+    this.permisosCache.invalidarVarios(asignaciones.map((a) => a.usuarioId));
   }
 
-  async crear(    empresaId: string,
-    dto: CreateRolDto,
-    actor: ActorRoles,
-    ip?: string,
-  ) {
+  async crear(empresaId: string, dto: CreateRolDto, actor: ActorRoles, ip?: string) {
     const existe = await this.prisma.rol.findFirst({
       where: { empresaId, nombre: dto.nombre },
     });
@@ -205,12 +194,7 @@ export class RolesService {
     return this.obtener(empresaId, id);
   }
 
-  async eliminar(
-    empresaId: string,
-    id: string,
-    actor: ActorRoles,
-    ip?: string,
-  ) {
+  async eliminar(empresaId: string, id: string, actor: ActorRoles, ip?: string) {
     const rol = await this.obtener(empresaId, id);
     if (rol.esSistema) {
       throw new BadRequestException('No se puede eliminar un rol de sistema');

@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service';
@@ -22,9 +18,7 @@ export class EmpresasService {
     const email = dto.admin.email.toLowerCase();
     const existe = await this.prisma.usuario.findUnique({ where: { email } });
     if (existe) {
-      throw new ConflictException(
-        'El correo del administrador ya está registrado',
-      );
+      throw new ConflictException('El correo del administrador ya está registrado');
     }
     if (dto.nit) {
       const existeNit = await this.prisma.empresa.findUnique({
@@ -107,12 +101,7 @@ export class EmpresasService {
     return empresa;
   }
 
-  async actualizar(
-    id: string,
-    dto: UpdateEmpresaDto,
-    actorId: string,
-    ip?: string,
-  ) {
+  async actualizar(id: string, dto: UpdateEmpresaDto, actorId: string, ip?: string) {
     await this.obtener(id);
     const empresa = await this.prisma.empresa.update({
       where: { id },

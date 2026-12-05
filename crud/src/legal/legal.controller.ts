@@ -20,12 +20,7 @@ export class LegalController {
     @Body() dto: AceptarDocumentosDto,
     @Req() req: Request,
   ) {
-    return this.legalService.aceptar(
-      usuario,
-      dto,
-      req.ip,
-      req.get('user-agent') ?? null,
-    );
+    return this.legalService.aceptar(usuario, dto, req.ip, req.get('user-agent') ?? null);
   }
 
   @Get('mias')
