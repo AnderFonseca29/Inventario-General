@@ -114,6 +114,11 @@ import { formatearFechaHora } from '../../core/utils/fechas';
                     <button class="btn btn-ghost btn-sm" (click)="verDetalle(c)" title="Ver detalle">
                       <app-icon name="eye" />
                     </button>
+                    @if (c.estado === 'BORRADOR' && puedeCrear()) {
+                      <button class="btn btn-ghost btn-sm" (click)="editar(c)" title="Editar (aún en borrador)">
+                        <app-icon name="edit" />
+                      </button>
+                    }
                     @if (c.estado === 'BORRADOR' && puedeConfirmar()) {
                       <button class="btn btn-ghost btn-sm" (click)="confirmar(c)" title="Confirmar">
                         <app-icon name="check" />
@@ -137,11 +142,22 @@ import { formatearFechaHora } from '../../core/utils/fechas';
       <div class="modal-backdrop" (click)="cerrar()">
         <div class="modal modal-lg" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3>{{ detalle() ? detalle()!.consecutivo : 'Nuevo cargue' }}</h3>
+            <h3>{{ tituloModal() }}</h3>
             <button class="icon-btn" (click)="cerrar()"><app-icon name="close" /></button>
           </div>
 
-          @if (detalle(); as cargue) {
+          @if (cargandoModal()) {
+            <div class="modal-body">
+              <div class="skeleton" style="width:40%;margin-bottom:12px"></div>
+              <div class="skeleton" style="width:100%;margin-bottom:8px"></div>
+              <div class="skeleton" style="width:85%"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost" (click)="cerrar()">
+                <app-icon name="arrow-left" /> Volver
+              </button>
+            </div>
+          } @else if (detalle(); as cargue) {
             <div class="modal-body">
               <div class="detalle-grid">
                 <div>
@@ -202,19 +218,30 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               </table>
             </div>
             <div class="modal-footer">
-              @if (cargue.estado === 'BORRADOR' && puedeConfirmar()) {
-                <button class="btn btn-primary" (click)="confirmar(cargue, true)">Confirmar</button>
-              }
+              <button class="btn btn-ghost" (click)="cerrar()">
+                <app-icon name="arrow-left" /> Volver
+              </button>
               @if (cargue.estado !== 'ANULADO' && puedeAnular()) {
                 <button class="btn btn-danger" (click)="anular(cargue, true)">Anular</button>
               }
-              <button class="btn btn-ghost" (click)="cerrar()">Cerrar</button>
+              @if (cargue.estado === 'BORRADOR' && puedeCrear()) {
+                <button class="btn btn-ghost" (click)="editar(cargue)"><app-icon name="edit" /> Editar</button>
+              }
+              @if (cargue.estado === 'BORRADOR' && puedeConfirmar()) {
+                <button class="btn btn-primary" (click)="confirmar(cargue, true)"><app-icon name="check" /> Confirmar</button>
+              }
             </div>
           } @else {
             <form [formGroup]="form" (ngSubmit)="guardar()">
               <div class="modal-body">
                 @if (errorModal()) {
                   <div class="alert alert-error"><app-icon name="warning" /><span>{{ errorModal() }}</span></div>
+                }
+                @if (editandoId()) {
+                  <div class="alert alert-info">
+                    <app-icon name="info" />
+                    <span>Estás corrigiendo un cargue en borrador. El stock solo se descuenta al confirmarlo.</span>
+                  </div>
                 }
                 <div class="form-row">
                   <div class="form-group">
@@ -309,7 +336,7 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" (click)="cerrar()">Cancelar</button>
                 <button type="submit" class="btn btn-primary" [disabled]="guardando()">
-                  {{ guardando() ? 'Guardando…' : 'Crear cargue' }}
+                  {{ guardando() ? 'Guardando…' : editandoId() ? 'Guardar cambios' : 'Crear cargue' }}
                 </button>
               </div>
             </form>
@@ -345,6 +372,17 @@ export class CarguesComponent {
   readonly modalAbierto = signal(false);
   readonly detalle = signal<Cargue | null>(null);
   readonly errorModal = signal<string | null>(null);
+  /** Cargue en borrador que se está corrigiendo (null = nuevo). */
+  readonly editandoId = signal<string | null>(null);
+  private readonly editandoConsecutivo = signal('');
+  readonly cargandoModal = signal(false);
+
+  readonly tituloModal = computed(() => {
+    if (this.cargandoModal()) return 'Cargando…';
+    if (this.detalle()) return this.detalle()!.consecutivo;
+    if (this.editandoId()) return `Editar ${this.editandoConsecutivo()}`;
+    return 'Nuevo cargue';
+  });
 
   readonly form = this.fb.nonNullable.group({
     bodegaOrigenId: ['', [Validators.required]],
@@ -420,6 +458,8 @@ export class CarguesComponent {
 
   abrirNuevo(): void {
     this.detalle.set(null);
+    this.editandoId.set(null);
+    this.cargandoModal.set(false);
     this.errorModal.set(null);
     this.form.reset({ bodegaOrigenId: '', vendedorId: '', observaciones: '' });
     this.detalles.clear();
@@ -430,6 +470,49 @@ export class CarguesComponent {
   cerrar(): void {
     this.modalAbierto.set(false);
     this.detalle.set(null);
+    this.editandoId.set(null);
+    this.cargandoModal.set(false);
+  }
+
+  /** Abre el formulario con los datos del cargue en borrador para corregirlo. */
+  editar(cargue: CargueResumen): void {
+    this.errorModal.set(null);
+    this.detalle.set(null);
+    this.cargandoModal.set(true);
+    this.modalAbierto.set(true);
+    this.carguesSrv.obtener(cargue.id).subscribe({
+      next: (c) => {
+        if (c.estado !== 'BORRADOR') {
+          this.cerrar();
+          this.toast.error('Este cargue ya no está en borrador y no se puede editar.');
+          this.cargar();
+          return;
+        }
+        this.form.reset({
+          bodegaOrigenId: c.bodegaOrigenId ?? '',
+          vendedorId: c.vendedorId,
+          observaciones: c.observaciones ?? '',
+        });
+        this.detalles.clear();
+        for (const d of c.detalles) {
+          const linea = this.nuevaLinea(d.bodegaId === c.bodegaOrigenId ? '' : d.bodegaId);
+          linea.patchValue({
+            productoId: d.productoId,
+            cantidad: aNumero(d.cantidad) ?? 0,
+            costoUnitario: String(aNumero(d.costoUnitario) ?? ''),
+          });
+          this.detalles.push(linea);
+        }
+        if (this.detalles.length === 0) this.detalles.push(this.nuevaLinea());
+        this.editandoId.set(c.id);
+        this.editandoConsecutivo.set(c.consecutivo);
+        this.cargandoModal.set(false);
+      },
+      error: (err) => {
+        this.cerrar();
+        this.toast.error(this.mensaje(err));
+      },
+    });
   }
 
   agregarLinea(): void {
@@ -512,18 +595,23 @@ export class CarguesComponent {
 
     this.guardando.set(true);
     this.errorModal.set(null);
-    this.carguesSrv
-      .crear({
-        bodegaOrigenId: valor.bodegaOrigenId,
-        vendedorId: valor.vendedorId,
-        observaciones: valor.observaciones || undefined,
-        detalles: lineas,
-      })
+    const dto = {
+      bodegaOrigenId: valor.bodegaOrigenId,
+      vendedorId: valor.vendedorId,
+      observaciones: valor.observaciones || undefined,
+      detalles: lineas,
+    };
+    const id = this.editandoId();
+    (id ? this.carguesSrv.actualizar(id, dto) : this.carguesSrv.crear(dto))
       .subscribe({
         next: () => {
           this.guardando.set(false);
-          this.modalAbierto.set(false);
-          this.toast.exito('Cargue creado en borrador. Confírmalo para descontar el stock.');
+          this.cerrar();
+          this.toast.exito(
+            id
+              ? 'Cargue actualizado. Sigue en borrador hasta que lo confirmes.'
+              : 'Cargue creado en borrador. Confírmalo para descontar el stock.',
+          );
           this.cargar();
         },
         error: (err) => {
@@ -535,12 +623,17 @@ export class CarguesComponent {
 
   verDetalle(cargue: CargueResumen): void {
     this.detalle.set(null);
+    this.editandoId.set(null);
     this.errorModal.set(null);
+    this.cargandoModal.set(true);
     this.modalAbierto.set(true);
     this.carguesSrv.obtener(cargue.id).subscribe({
-      next: (c) => this.detalle.set(c),
+      next: (c) => {
+        this.detalle.set(c);
+        this.cargandoModal.set(false);
+      },
       error: (err) => {
-        this.modalAbierto.set(false);
+        this.cerrar();
         this.toast.error(this.mensaje(err));
       },
     });

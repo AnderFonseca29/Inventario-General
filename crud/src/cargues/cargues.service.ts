@@ -139,7 +139,12 @@ export class CarguesService {
     );
   }
 
-  async crear(empresaId: string, dto: CrearCargueDto, actorId: string) {
+  /**
+   * Valida y normaliza un cargue (al crearlo o editarlo): bodegas activas,
+   * vendedor y productos de la empresa, cantidades positivas y líneas
+   * repetidas sumadas. Devuelve las líneas listas para guardar y su total.
+   */
+  private async prepararCargue(empresaId: string, dto: CrearCargueDto) {
     for (const detalle of dto.detalles) {
       if (detalle.cantidad <= 0) {
         throw new BadRequestException('La cantidad debe ser mayor a cero');
@@ -199,28 +204,33 @@ export class CarguesService {
     }
     const mapaProductos = new Map(productos.map((p) => [p.id, p]));
 
+    let totalCosto = new Prisma.Decimal(0);
+    const detalles = [...agrupadas.values()].map((detalle) => {
+      const costoUnitario = new Prisma.Decimal(
+        detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
+      );
+      const cantidad = new Prisma.Decimal(detalle.cantidad);
+      const subtotal = costoUnitario.times(cantidad);
+      totalCosto = totalCosto.plus(subtotal);
+      return {
+        productoId: detalle.productoId,
+        bodegaId: detalle.bodegaId as string,
+        cantidad,
+        costoUnitario,
+        subtotal,
+        nombreSnapshot: mapaProductos.get(detalle.productoId)?.nombre,
+      };
+    });
+
+    return { detalles, totalCosto, bodegaIds };
+  }
+
+  async crear(empresaId: string, dto: CrearCargueDto, actorId: string) {
+    const { detalles, totalCosto, bodegaIds } = await this.prepararCargue(empresaId, dto);
+
     const cargue = await conReintentoConsecutivo(() =>
       this.prisma.$transaction(async (tx) => {
         const consecutivo = await this.generarConsecutivo(tx, empresaId);
-
-        let totalCosto = new Prisma.Decimal(0);
-        const detalles = [...agrupadas.values()].map((detalle) => {
-          const costoUnitario = new Prisma.Decimal(
-            detalle.costoUnitario ?? mapaProductos.get(detalle.productoId)?.costo ?? 0,
-          );
-          const cantidad = new Prisma.Decimal(detalle.cantidad);
-          const subtotal = costoUnitario.times(cantidad);
-          totalCosto = totalCosto.plus(subtotal);
-          return {
-            productoId: detalle.productoId,
-            bodegaId: detalle.bodegaId as string,
-            cantidad,
-            costoUnitario,
-            subtotal,
-            nombreSnapshot: mapaProductos.get(detalle.productoId)?.nombre,
-          };
-        });
-
         return tx.cargue.create({
           data: {
             empresaId,
@@ -248,6 +258,66 @@ export class CarguesService {
         vendedorId: cargue.vendedorId,
         totalCosto: cargue.totalCosto.toString(),
         bodegas: bodegaIds,
+      },
+    });
+    return cargue;
+  }
+
+  /**
+   * Corrige un cargue antes de confirmarlo: reemplaza vendedor, observaciones
+   * y líneas. Un borrador aún no mueve stock, así que basta con reescribirlo.
+   * Una vez confirmado o anulado ya no se puede editar.
+   */
+  async actualizar(empresaId: string, id: string, dto: CrearCargueDto, actorId: string) {
+    const previo = await this.prisma.cargue.findFirst({
+      where: { id, empresaId },
+      select: { estado: true, consecutivo: true, totalCosto: true, vendedorId: true },
+    });
+    if (!previo) throw new NotFoundException('Cargue no encontrado');
+    if (previo.estado !== 'BORRADOR') {
+      throw new BadRequestException(
+        'Solo se editan cargues en borrador; este ya fue confirmado o anulado',
+      );
+    }
+
+    const { detalles, totalCosto, bodegaIds } = await this.prepararCargue(empresaId, dto);
+
+    const cargue = await this.prisma.$transaction(async (tx) => {
+      // Solo si sigue en borrador: si alguien lo confirmó a la vez, no se toca.
+      const vigente = await tx.cargue.updateMany({
+        where: { id, empresaId, estado: 'BORRADOR' },
+        data: {
+          bodegaOrigenId: dto.bodegaOrigenId ?? bodegaIds[0],
+          vendedorId: dto.vendedorId,
+          observaciones: dto.observaciones ?? null,
+          totalCosto,
+        },
+      });
+      if (vigente.count === 0) {
+        throw new BadRequestException('El cargue ya no está en borrador');
+      }
+      await tx.cargueDetalle.deleteMany({ where: { cargueId: id } });
+      await tx.cargueDetalle.createMany({
+        data: detalles.map((d) => ({ ...d, cargueId: id })),
+      });
+      return tx.cargue.findUniqueOrThrow({ where: { id }, include: { detalles: true } });
+    });
+
+    await this.auditoria.registrar({
+      empresaId,
+      usuarioId: actorId,
+      accion: 'cargue.editado',
+      entidad: 'Cargue',
+      entidadId: id,
+      datosAnteriores: {
+        vendedorId: previo.vendedorId,
+        totalCosto: previo.totalCosto.toString(),
+      },
+      datosNuevos: {
+        consecutivo: cargue.consecutivo,
+        vendedorId: cargue.vendedorId,
+        totalCosto: cargue.totalCosto.toString(),
+        lineas: cargue.detalles.length,
       },
     });
     return cargue;

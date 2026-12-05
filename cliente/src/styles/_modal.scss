@@ -130,8 +130,9 @@
     flex-wrap: wrap;
   }
 
+  // En móvil los botones ocupan dos por fila: con 3 o 4 acciones no se aprietan.
   .modal-footer .btn {
-    flex: 1;
+    flex: 1 1 calc(50% - 5px);
   }
 }
 

@@ -39,6 +39,11 @@ export class CarguesService {
     return this.http.post<Cargue>(this.base, dto);
   }
 
+  /** Corrige un cargue en borrador antes de confirmarlo. */
+  actualizar(id: string, dto: CrearCargueRequest): Observable<Cargue> {
+    return this.http.patch<Cargue>(`${this.base}/${id}`, dto);
+  }
+
   confirmar(id: string): Observable<Cargue> {
     return this.http.post<Cargue>(`${this.base}/${id}/confirmar`, {});
   }

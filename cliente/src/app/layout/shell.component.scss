@@ -479,6 +479,20 @@
 
 .crumb-root {
   color: var(--color-text-muted);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 0.15s ease;
+}
+
+.crumb-root:hover,
+.crumb-root:focus-visible {
+  color: var(--brand-primary, var(--color-text));
+  text-decoration: underline;
+}
+
+// Botón "Volver": visible también en móvil, donde se oculta la ruta.
+.btn-volver {
+  flex: 0 0 auto;
 }
 
 .crumb-sep {

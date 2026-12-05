@@ -19,6 +19,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter, firstValueFrom } from 'rxjs';
+import { Location } from '@angular/common';
 import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
 import { SuscripcionesService } from '../core/services/suscripciones.service';
@@ -187,8 +188,13 @@ function leerPreferencia(): PreferenciaMenu {
           >
             <app-icon [name]="colapsado() ? 'chevron' : 'menu'" />
           </button>
+            @if (enSubpagina()) {
+              <button class="icon-btn btn-volver" (click)="volver()" title="Volver" aria-label="Volver a la página anterior">
+                <app-icon name="arrow-left" />
+              </button>
+            }
             <div class="breadcrumb">
-              <span class="crumb-root">Panel</span>
+              <a class="crumb-root" routerLink="/app/dashboard">Panel</a>
               <app-icon name="chevron" class="crumb-sep" />
               <span class="crumb-current">{{ tituloModulo() }}</span>
             </div>
@@ -427,6 +433,7 @@ function leerPreferencia(): PreferenciaMenu {
           </div>
 
           <div class="modal-footer">
+            <button class="btn btn-ghost" type="button" (click)="cerrarPremium()">Cerrar</button>
             <button
               class="btn btn-primary"
               type="button"
@@ -435,7 +442,6 @@ function leerPreferencia(): PreferenciaMenu {
             >
               {{ procesandoPago() ? 'Abriendo Wompi…' : 'Pagar con Wompi' }}
             </button>
-            <button class="btn btn-ghost" (click)="cerrarPremium()">Cerrar</button>
           </div>
         </div>
       </div>
@@ -507,6 +513,17 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   });
 
   private readonly url = signal(this.router.url);
+  private readonly location = inject(Location);
+  /** Navegaciones dentro del panel: si hay historial propio se vuelve atrás. */
+  private navegaciones = 0;
+
+  /** Cualquier página del panel distinta del inicio muestra "Volver". */
+  readonly enSubpagina = computed(() => !this.url().startsWith('/app/dashboard'));
+
+  volver(): void {
+    if (this.navegaciones > 1) this.location.back();
+    else void this.router.navigateByUrl('/app/dashboard');
+  }
   private readonly ahora = signal(new Date());
   private reloj?: ReturnType<typeof setInterval>;
 
@@ -600,6 +617,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(() => {
+        this.navegaciones += 1;
         this.url.set(this.router.url);
         this.datosRuta.set(this.datosRutaActiva());
         this.cerrarMenus();

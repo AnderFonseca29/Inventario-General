@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { CarguesService } from './cargues.service';
 import { CrearCargueDto, ListarCarguesDto } from './dto/cargues.dto';
@@ -41,6 +51,17 @@ export class CarguesController {
   @Permisos(PERMISOS.CARGUES_CREAR)
   crear(@CurrentUser() user: AuthenticatedUser, @Body() dto: CrearCargueDto) {
     return this.cargues.crear(exigirEmpresa(user), dto, user.id);
+  }
+
+  /** Corrige un cargue en borrador (vendedor, observaciones y líneas). */
+  @Patch(':id')
+  @Permisos(PERMISOS.CARGUES_CREAR)
+  actualizar(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: CrearCargueDto,
+  ) {
+    return this.cargues.actualizar(exigirEmpresa(user), id, dto, user.id);
   }
 
   @Post(':id/confirmar')

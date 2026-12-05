@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { IconComponent } from '../../shared/icons';
 
 /** Encabezado común de las páginas públicas de información legal. */
 @Component({
   selector: 'app-encabezado-publico',
-  imports: [RouterLink, BrandMarkComponent],
+  imports: [RouterLink, BrandMarkComponent, IconComponent],
   template: `
     <header class="pub-top">
       <div class="brand-container pub-top__inner">
@@ -14,6 +15,7 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
         </a>
 
         <nav class="pub-top__nav" aria-label="Información legal">
+          <a class="pub-top__volver" routerLink="/"><app-icon name="arrow-left" /> Inicio</a>
           <a routerLink="/legal">Centro legal</a>
           <a routerLink="/contacto">Contacto</a>
           <a routerLink="/derechos">Derechos y PQR</a>
@@ -23,6 +25,17 @@ import { BrandMarkComponent } from '../../shared/brand-mark.component';
     </header>
   `,
   styles: `
+    .pub-top__volver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pub-top__volver app-icon {
+      width: 16px;
+      height: 16px;
+    }
+
     .pub-top {
       border-bottom: 1px solid var(--brand-border);
       background: color-mix(in srgb, var(--brand-surface) 92%, transparent);

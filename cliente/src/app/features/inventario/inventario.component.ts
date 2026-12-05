@@ -249,13 +249,13 @@ import { formatearFechaHora } from '../../core/utils/fechas';
               </table>
             </div>
             <div class="modal-footer">
-              @if (doc.estado === 'BORRADOR' && puedeConfirmar()) {
-                <button class="btn btn-primary" (click)="confirmar(doc, true)">Confirmar</button>
-              }
+              <button class="btn btn-ghost" (click)="cerrarDoc()"><app-icon name="arrow-left" /> Volver</button>
               @if (doc.estado !== 'ANULADO' && puedeAnular()) {
                 <button class="btn btn-danger" (click)="anular(doc, true)">Anular</button>
               }
-              <button class="btn btn-ghost" (click)="cerrarDoc()">Cerrar</button>
+              @if (doc.estado === 'BORRADOR' && puedeConfirmar()) {
+                <button class="btn btn-primary" (click)="confirmar(doc, true)"><app-icon name="check" /> Confirmar</button>
+              }
             </div>
           } @else {
             <form [formGroup]="form" (ngSubmit)="guardar()">
