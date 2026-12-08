@@ -494,6 +494,19 @@ export class CarguesService {
       entidadId: cargue.id,
       datosNuevos: { consecutivo: cargue.consecutivo },
     });
+    await this.notificaciones.crear({
+      empresaId,
+      usuarioId: cargue.vendedorId,
+      categoria: 'INVENTARIO',
+      prioridad: 'ALTA',
+      titulo: `Cargue ${cargue.consecutivo} anulado`,
+      mensaje: [
+        `Se anuló tu cargue ${cargue.consecutivo}.`,
+        'La mercancía volvió a las bodegas de origen. Consulta al administrador si tienes dudas.',
+      ].join('\n'),
+      modulo: 'cargues',
+      entidadId: cargue.id,
+    });
     return cargue;
   }
 }

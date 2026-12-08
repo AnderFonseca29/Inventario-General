@@ -31,6 +31,8 @@ export interface Notificacion {
 export interface ContadorNotificaciones {
   noLeidas: number;
   criticasNoLeidas: number;
+  /** Sin leer por categoría (solo las categorías con pendientes). */
+  porCategoria?: Partial<Record<CategoriaNotificacion, number>>;
 }
 
 export interface PreferenciasNotificacion {
@@ -53,12 +55,36 @@ export interface UsoHerramienta {
   ok: boolean;
 }
 
+/** Acción que el asistente preparó y el usuario debe aprobar. */
+export interface PropuestaAccionIa {
+  token: string;
+  tipo: string;
+  titulo: string;
+  detalles: string[];
+  advertencia?: string;
+  expiraEn: string;
+}
+
+export interface ResultadoAccionIa {
+  ok: boolean;
+  mensaje: string;
+  ruta?: string;
+}
+
+/** Estado de una propuesta dentro del chat. */
+export interface AccionChatIa extends PropuestaAccionIa {
+  estado: 'pendiente' | 'ejecutando' | 'hecha' | 'cancelada' | 'error';
+  resultado?: string;
+  ruta?: string;
+}
+
 export interface RespuestaIa {
   conversacionId: string;
   respuesta: string;
   herramientas: UsoHerramienta[];
   proveedor: string;
   sugerencias?: string[];
+  acciones?: PropuestaAccionIa[];
   aviso: string | null;
 }
 
@@ -71,6 +97,7 @@ export interface MensajeChatIa {
   consultas?: string[];
   aviso?: string | null;
   sugerencias?: string[];
+  acciones?: AccionChatIa[];
 }
 
 // -------------------------------- Telegram ----------------------------------

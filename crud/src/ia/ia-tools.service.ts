@@ -4,6 +4,8 @@ import type { TipoMovimiento } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { puntoReorden } from '../common/utils/stock';
+import { NotificacionesService } from '../notificaciones/notificaciones.service';
+import { DEFINICIONES_CONSULTAS, IaConsultas, NOMBRES_CONSULTAS } from './ia-consultas';
 
 /** Convierte a texto solo valores primitivos; objetos o vacios usan el defecto. */
 function texto(valor: unknown, defecto = ''): string {
@@ -44,7 +46,9 @@ const SIN_PARAMETROS = {
 };
 
 /**
- * Herramientas del asistente de Gestock (SOLO LECTURA).
+ * Herramientas de consulta del asistente de Gestock (solo lectura). Las
+ * acciones que cambian datos viven en IaAccionesService y siempre requieren
+ * la confirmación explícita del usuario.
  *
  * No hay SQL libre ni acciones de escritura. Cada herramienta valida en el
  * backend el permiso del usuario y limita todas las consultas a su empresa.
@@ -56,10 +60,16 @@ export class IaToolsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
-  ) {}
+    notificaciones: NotificacionesService,
+  ) {
+    this.consultas = new IaConsultas(prisma, notificaciones, () => this.umbral());
+  }
+
+  private readonly consultas: IaConsultas;
 
   definiciones(): DefinicionHerramienta[] {
     return [
+      ...DEFINICIONES_CONSULTAS,
       {
         type: 'function',
         function: {
@@ -196,6 +206,9 @@ export class IaToolsService {
     ctx: ContextoIa,
   ): Promise<ResultadoHerramienta> {
     try {
+      if (NOMBRES_CONSULTAS.has(nombre)) {
+        return await this.consultas.ejecutar(nombre, argumentos, ctx);
+      }
       switch (nombre) {
         case 'resumen_inventario':
           return await this.resumenInventario(ctx);

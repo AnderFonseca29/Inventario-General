@@ -37,8 +37,8 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  width: min(380px, calc(100vw - 28px));
-  height: min(560px, calc(100vh - 40px));
+  width: min(420px, calc(100vw - 28px));
+  height: min(640px, calc(100vh - 40px));
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
@@ -449,6 +449,173 @@
 @media (prefers-reduced-motion: reduce) {
   .ia-panel,
   .ia-escribiendo span {
+    animation: none;
+  }
+}
+
+// ------------------------------------------------------------------
+// Acciones propuestas: el usuario las aprueba con «Confirmar».
+// ------------------------------------------------------------------
+.ia-accion {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 13px;
+  border: 1px solid var(--brand-emerald-200);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--brand-emerald-50), var(--color-surface) 70%);
+  box-shadow: var(--brand-shadow-xs);
+  animation: iaAccion 0.25s ease both;
+}
+
+@keyframes iaAccion {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ia-accion-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ia-accion-icono {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--brand-emerald-600);
+  color: #fff;
+}
+
+.ia-accion-icono app-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.ia-accion-detalles {
+  margin: 9px 0 0;
+  padding: 0 0 0 37px;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ia-accion-detalles li + li {
+  margin-top: 2px;
+}
+
+.ia-accion-aviso {
+  display: flex;
+  gap: 6px;
+  margin: 9px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-warn-bg);
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ia-accion-aviso app-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--color-warn);
+}
+
+.ia-accion-botones {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+  padding-left: 37px;
+}
+
+.ia-accion-estado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-left: 37px;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.ia-accion-estado.ok {
+  color: var(--brand-emerald-800);
+  font-weight: 600;
+}
+
+.ia-accion-estado.error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.ia-accion-estado a {
+  color: var(--brand-emerald-700);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ia-accion.estado-hecha {
+  border-color: var(--brand-emerald-300);
+}
+
+.ia-accion.estado-hecha .ia-accion-icono {
+  background: var(--brand-emerald-500);
+}
+
+.ia-accion.estado-error {
+  border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
+  background: var(--color-surface);
+}
+
+.ia-accion.estado-error .ia-accion-icono {
+  background: var(--color-danger);
+}
+
+.ia-accion.estado-cancelada {
+  border-color: var(--color-border);
+  background: var(--color-surface-2);
+  opacity: 0.75;
+}
+
+.ia-accion.estado-cancelada .ia-accion-icono {
+  background: var(--brand-neutral-400);
+}
+
+.ia-girando {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--brand-emerald-200);
+  border-top-color: var(--brand-emerald-600);
+  border-radius: 50%;
+  animation: iaGirar 0.8s linear infinite;
+}
+
+@keyframes iaGirar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-accion,
+  .ia-girando {
     animation: none;
   }
 }

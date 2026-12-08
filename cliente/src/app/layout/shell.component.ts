@@ -24,7 +24,7 @@ import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
 import { SuscripcionesService } from '../core/services/suscripciones.service';
 import { ToastService } from '../core/services/toast.service';
-import { NotificacionesService } from '../core/services/notificaciones.service';
+import { NotificacionesService, rutaNotificacion } from '../core/services/notificaciones.service';
 import { Modulo } from '../core/models/modulo.model';
 import { PlanPlataforma } from '../core/models/suscripcion.model';
 import { Notificacion } from '../core/models/integraciones.model';
@@ -252,12 +252,11 @@ function leerPreferencia(): PreferenciaMenu {
                     <div class="notif-head">
                       <span>Notificaciones</span>
                       <span
-                        class="notif-conexion"
-                        [class.activo]="conectadoNotif()"
-                        [title]="conectadoNotif() ? 'Tiempo real conectado' : 'Reconectando…'"
+                        class="notif-conexion activo"
+                        [title]="conectadoNotif() ? 'Conectado en vivo' : 'Se actualiza automáticamente'"
                       >
                         <span class="punto"></span>
-                        {{ conectadoNotif() ? 'En vivo' : 'Sin conexión' }}
+                        {{ contadorNotif().noLeidas > 0 ? contadorNotif().noLeidas + ' sin leer' : 'Al día' }}
                       </span>
                     </div>
 
@@ -272,14 +271,14 @@ function leerPreferencia(): PreferenciaMenu {
                           <a
                             class="notif-item"
                             [class.no-leida]="!n.leida"
-                            routerLink="/app/notificaciones"
+                            [routerLink]="rutaDe(n)"
                             (click)="abrirNotificacion(n)"
                           >
                             <span [class]="'notif-punto prioridad-' + n.prioridad.toLowerCase()"></span>
                             <span class="notif-cuerpo">
                               <span class="notif-titulo">{{ n.titulo }}</span>
                               <span class="notif-mensaje">{{ n.mensaje }}</span>
-                              <span class="notif-meta">{{ n.categoria }} · {{ hace(n.creadaEn) }}</span>
+                              <span class="notif-meta">{{ categoriaLegible(n.categoria) }} · {{ hace(n.creadaEn) }}</span>
                             </span>
                           </a>
                         }
@@ -737,6 +736,23 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     this.userAbierto.set(false);
     this.notifAbierto.set(false);
     this.premiumAbierto.set(false);
+  }
+
+  /** Abre el módulo relacionado; si no hay, el centro de notificaciones. */
+  rutaDe(notificacion: Notificacion): string {
+    return rutaNotificacion(notificacion) ?? '/app/notificaciones';
+  }
+
+  categoriaLegible(categoria: string): string {
+    const nombres: Record<string, string> = {
+      INVENTARIO: 'Inventario',
+      MANTENIMIENTO: 'Mantenimiento',
+      SEGURIDAD: 'Seguridad',
+      AUDITORIA: 'Auditoría',
+      IA: 'Asistente',
+      SISTEMA: 'Sistema',
+    };
+    return nombres[categoria] ?? categoria;
   }
 
   abrirNotificacion(notificacion: Notificacion): void {

@@ -17,7 +17,14 @@ function crearServicio(materiasActivas: number) {
     $transaction: jest.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
   };
   const auditoria = { registrar: jest.fn().mockResolvedValue(undefined) };
-  const servicio = new ProduccionService(prisma as never, auditoria as never);
+  const servicio = new ProduccionService(
+    prisma as never,
+    auditoria as never,
+    {
+      crear: jest.fn(),
+      evaluarStock: jest.fn(),
+    } as never,
+  );
   return { servicio, create, prisma };
 }
 

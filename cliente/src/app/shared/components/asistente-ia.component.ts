@@ -1,37 +1,29 @@
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { IaService } from '../../core/services/ia.service';
-import {
-  MensajeChatIa,
-  RespuestaIa,
-} from '../../core/models/integraciones.model';
+import { NotificacionesService } from '../../core/services/notificaciones.service';
+import { AccionChatIa, MensajeChatIa, RespuestaIa } from '../../core/models/integraciones.model';
 import { IconComponent } from '../../shared/icons';
 import { BloqueIa, interpretarRespuesta, NOMBRE_CONSULTA } from './formato-ia';
 
 const BIENVENIDA: MensajeChatIa = {
   rol: 'assistant',
   contenido:
-    'Hola. Soy el asistente de Gestock. Consulto datos reales de tu empresa y solo leo: no registro, no confirmo y no modifico operaciones.\n\nPregúntame qué reponer, qué no rota, cuánto vale tu inventario o cómo hacer una operación (por ejemplo, «¿cómo hago un cargue?»).',
+    'Hola. Soy el asistente de Gestock. Consulto los datos reales de tu empresa, resuelvo tus dudas y hago tareas por ti.\n\nPuedes pedirme, por ejemplo: «¿qué debo reponer?», «¿cuánto salió este mes?», «crea el producto Arroz 500 g con precio 3.500» o «registra una entrada de 20 Arroz 500 g en Principal». Antes de cambiar cualquier dato te muestro un resumen para que lo apruebes.',
 };
 
 const SUGERENCIAS = [
   '¿Cómo está el inventario hoy?',
-  '¿Qué productos están en stock bajo?',
   '¿Qué debo reponer?',
-  'Existencias por bodega',
-  '¿Cómo hago un cargue?',
+  '¿Cuánto salió este mes?',
+  '¿Qué puedes hacer?',
 ];
 
 @Component({
   selector: 'app-asistente-ia',
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, RouterLink],
   template: `
     <button
       class="ia-fab"
@@ -51,7 +43,7 @@ const SUGERENCIAS = [
             <span class="ia-orb"><app-icon name="spark" /></span>
             <div>
               <strong>Asistente Gestock</strong>
-              <small>Solo lectura · datos de tu empresa</small>
+              <small>Consulta y hace tareas · datos de tu empresa</small>
             </div>
           </div>
           <div class="ia-head-actions">
@@ -64,12 +56,7 @@ const SUGERENCIAS = [
             >
               <app-icon name="refresh" />
             </button>
-            <button
-              class="icon-btn"
-              type="button"
-              (click)="cerrar()"
-              title="Cerrar asistente"
-            >
+            <button class="icon-btn" type="button" (click)="cerrar()" title="Cerrar asistente">
               <app-icon name="close" />
             </button>
           </div>
@@ -94,13 +81,19 @@ const SUGERENCIAS = [
                       @case ('parrafo') {
                         <p>
                           @for (s of bloque.segmentos; track $index) {
-                            @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                            @if (s.fuerte) {
+                              <strong>{{ s.texto }}</strong>
+                            } @else {
+                              {{ s.texto }}
+                            }
                           }
                         </p>
                       }
                       @case ('nota') {
                         <p class="ia-nota">
-                          @for (s of bloque.segmentos; track $index) {{{ s.texto }}}
+                          @for (s of bloque.segmentos; track $index) {
+                            {{ s.texto }}
+                          }
                         </p>
                       }
                       @case ('lista') {
@@ -108,7 +101,11 @@ const SUGERENCIAS = [
                           @for (item of bloque.items; track $index) {
                             <li>
                               @for (s of item; track $index) {
-                                @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                                @if (s.fuerte) {
+                                  <strong>{{ s.texto }}</strong>
+                                } @else {
+                                  {{ s.texto }}
+                                }
                               }
                             </li>
                           }
@@ -119,7 +116,11 @@ const SUGERENCIAS = [
                           @for (item of bloque.items; track $index) {
                             <li>
                               @for (s of item; track $index) {
-                                @if (s.fuerte) { <strong>{{ s.texto }}</strong> } @else { {{ s.texto }} }
+                                @if (s.fuerte) {
+                                  <strong>{{ s.texto }}</strong>
+                                } @else {
+                                  {{ s.texto }}
+                                }
                               }
                             </li>
                           }
@@ -131,6 +132,71 @@ const SUGERENCIAS = [
                     <p class="ia-nota">{{ mensaje.aviso }}</p>
                   }
                 </div>
+                @for (accion of mensaje.acciones ?? []; track accion.token) {
+                  <div class="ia-accion" [class]="'ia-accion estado-' + accion.estado">
+                    <div class="ia-accion-head">
+                      <span class="ia-accion-icono">
+                        <app-icon
+                          [name]="
+                            accion.estado === 'hecha'
+                              ? 'check'
+                              : accion.estado === 'error'
+                                ? 'warning'
+                                : 'bolt'
+                          "
+                        />
+                      </span>
+                      <strong>{{ accion.titulo }}</strong>
+                    </div>
+                    <ul class="ia-accion-detalles">
+                      @for (d of accion.detalles; track $index) {
+                        <li>{{ d }}</li>
+                      }
+                    </ul>
+                    @if (accion.advertencia && accion.estado === 'pendiente') {
+                      <p class="ia-accion-aviso">
+                        <app-icon name="warning" /> {{ accion.advertencia }}
+                      </p>
+                    }
+                    @switch (accion.estado) {
+                      @case ('pendiente') {
+                        <div class="ia-accion-botones">
+                          <button
+                            class="btn btn-primary btn-sm"
+                            type="button"
+                            (click)="confirmarAccion(accion)"
+                          >
+                            <app-icon name="check" /> Confirmar
+                          </button>
+                          <button
+                            class="btn btn-ghost btn-sm"
+                            type="button"
+                            (click)="cancelarAccion(accion)"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      }
+                      @case ('ejecutando') {
+                        <p class="ia-accion-estado"><span class="ia-girando"></span> Ejecutando…</p>
+                      }
+                      @case ('hecha') {
+                        <p class="ia-accion-estado ok">
+                          {{ accion.resultado }}
+                          @if (accion.ruta) {
+                            <a [routerLink]="accion.ruta" (click)="cerrar()">Ver en Gestock</a>
+                          }
+                        </p>
+                      }
+                      @case ('cancelada') {
+                        <p class="ia-accion-estado">Cancelada. No se cambió nada.</p>
+                      }
+                      @case ('error') {
+                        <p class="ia-accion-estado error">{{ accion.resultado }}</p>
+                      }
+                    }
+                  </div>
+                }
                 @if (mensaje.consultas?.length) {
                   <div class="ia-consultas" aria-label="Datos consultados">
                     <app-icon name="check" />
@@ -145,9 +211,7 @@ const SUGERENCIAS = [
 
           @if (enviando()) {
             <div class="ia-mensaje">
-              <div class="ia-burbuja ia-escribiendo">
-                <span></span><span></span><span></span>
-              </div>
+              <div class="ia-burbuja ia-escribiendo"><span></span><span></span><span></span></div>
             </div>
           }
         </div>
@@ -185,8 +249,7 @@ const SUGERENCIAS = [
 
         <p class="ia-aviso">
           <app-icon name="lock" />
-          No ejecuta acciones físicas ni cambia datos. Las respuestas usan la
-          información permitida para tu rol.
+          Nada cambia sin tu confirmación. Solo uso la información que tu rol permite.
         </p>
       </section>
     }
@@ -197,6 +260,7 @@ export class AsistenteIaComponent {
   private readonly ia = inject(IaService);
   private readonly auth = inject(AuthService);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly notificaciones = inject(NotificacionesService);
 
   readonly abierto = signal(false);
   readonly enviando = signal(false);
@@ -206,7 +270,9 @@ export class AsistenteIaComponent {
     const lista = this.mensajes();
     const ultimo = lista[lista.length - 1];
     if (lista.length <= 1) return SUGERENCIAS;
-    return ultimo?.rol === 'assistant' && !ultimo.error ? (ultimo.sugerencias ?? []).slice(0, 3) : [];
+    return ultimo?.rol === 'assistant' && !ultimo.error
+      ? (ultimo.sugerencias ?? []).slice(0, 6)
+      : [];
   });
 
   private readonly cacheBloques = new Map<string, BloqueIa[]>();
@@ -253,10 +319,7 @@ export class AsistenteIaComponent {
     if (!pregunta || this.enviando()) return;
 
     this.texto = '';
-    this.mensajes.update((mensajes) => [
-      ...mensajes,
-      { rol: 'user', contenido: pregunta },
-    ]);
+    this.mensajes.update((mensajes) => [...mensajes, { rol: 'user', contenido: pregunta }]);
     this.enviando.set(true);
     this.scrollAbajo();
 
@@ -267,7 +330,11 @@ export class AsistenteIaComponent {
           ...new Set(
             respuesta.herramientas
               .filter((h) => h.ok)
-              .map((h) => NOMBRE_CONSULTA[h.nombre] ?? h.nombre),
+              .map(
+                (h) =>
+                  NOMBRE_CONSULTA[h.nombre] ??
+                  (h.nombre.startsWith('accion_') ? 'Acción preparada' : h.nombre),
+              ),
           ),
         ];
         this.mensajes.update((mensajes) => [
@@ -279,6 +346,10 @@ export class AsistenteIaComponent {
             aviso: respuesta.aviso,
             consultas,
             sugerencias: respuesta.sugerencias,
+            acciones: (respuesta.acciones ?? []).map((a) => ({
+              ...a,
+              estado: 'pendiente' as const,
+            })),
           },
         ]);
         this.enviando.set(false);
@@ -301,6 +372,55 @@ export class AsistenteIaComponent {
     });
   }
 
+  confirmarAccion(accion: AccionChatIa): void {
+    if (new Date(accion.expiraEn).getTime() < Date.now()) {
+      this.actualizarAccion(accion.token, {
+        estado: 'error',
+        resultado: 'Esta propuesta venció. Pídemela de nuevo y la preparo al instante.',
+      });
+      return;
+    }
+    this.actualizarAccion(accion.token, { estado: 'ejecutando' });
+    this.ia.ejecutarAccion(accion.token, this.conversacionId).subscribe({
+      next: (resultado) => {
+        this.actualizarAccion(accion.token, {
+          estado: 'hecha',
+          resultado: resultado.mensaje,
+          ruta: resultado.ruta,
+        });
+        // Las acciones pueden generar alertas (stock bajo, ajustes…).
+        this.notificaciones.refrescar();
+        this.scrollAbajo();
+      },
+      error: (error: { error?: { message?: string | string[] } }) => {
+        const mensaje = error?.error?.message;
+        this.actualizarAccion(accion.token, {
+          estado: 'error',
+          resultado:
+            (Array.isArray(mensaje) ? mensaje.join(' ') : mensaje) ??
+            'No se pudo completar la acción. Intenta de nuevo o hazla desde el módulo.',
+        });
+      },
+    });
+  }
+
+  cancelarAccion(accion: AccionChatIa): void {
+    this.actualizarAccion(accion.token, { estado: 'cancelada' });
+  }
+
+  private actualizarAccion(token: string, cambios: Partial<AccionChatIa>): void {
+    this.mensajes.update((mensajes) =>
+      mensajes.map((m) =>
+        m.acciones?.some((a) => a.token === token)
+          ? {
+              ...m,
+              acciones: m.acciones.map((a) => (a.token === token ? { ...a, ...cambios } : a)),
+            }
+          : m,
+      ),
+    );
+  }
+
   nuevaConversacion(): void {
     if (this.conversacionId) {
       this.ia.eliminarConversacion(this.conversacionId).subscribe({
@@ -315,9 +435,7 @@ export class AsistenteIaComponent {
 
   private scrollAbajo(): void {
     setTimeout(() => {
-      const lista = this.host.nativeElement.querySelector(
-        '.ia-mensajes',
-      ) as HTMLElement | null;
+      const lista = this.host.nativeElement.querySelector('.ia-mensajes') as HTMLElement | null;
       if (lista) lista.scrollTop = lista.scrollHeight;
     }, 30);
   }

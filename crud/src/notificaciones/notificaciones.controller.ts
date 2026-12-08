@@ -20,7 +20,11 @@ import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
 import { responderPaginado } from '../common/utils/responder-paginado';
 import { RealtimeService, type EventoSse } from '../realtime/realtime.service';
-import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
+import {
+  ActualizarPreferenciasDto,
+  ListarNotificacionesDto,
+  MarcarTodasDto,
+} from './dto/notificaciones.dto';
 import { NotificacionesService, type ContextoUsuario } from './notificaciones.service';
 
 @RequiereEmpresa()
@@ -67,6 +71,8 @@ export class NotificacionesController {
    * El navegador mantiene la cookie httpOnly, por lo que EventSource queda
    * autenticado sin exponer ningun token en JavaScript. Solo llegan eventos de
    * la empresa del usuario y, si el evento es personal, solo del usuario.
+   * En entornos sin conexiones largas (Vercel) el cliente complementa este
+   * canal con una consulta periódica liviana del contador.
    */
   @Sse('eventos')
   @Permisos(PERMISOS.NOTIFICACIONES_VER)
@@ -80,16 +86,26 @@ export class NotificacionesController {
     return this.notificaciones.marcarLeida(exigirEmpresa(user), this.contexto(user), id);
   }
 
-  @Post('leer-todas')
+  @Patch(':id/no-leida')
   @Permisos(PERMISOS.NOTIFICACIONES_VER)
-  marcarTodas(@CurrentUser() user: AuthenticatedUser) {
-    return this.notificaciones.marcarTodas(exigirEmpresa(user), this.contexto(user));
+  marcarNoLeida(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notificaciones.marcarNoLeida(exigirEmpresa(user), this.contexto(user), id);
   }
 
-  @Delete(':id')
+  @Post('leer-todas')
   @Permisos(PERMISOS.NOTIFICACIONES_VER)
-  archivar(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.notificaciones.archivar(exigirEmpresa(user), this.contexto(user), id);
+  marcarTodas(@CurrentUser() user: AuthenticatedUser, @Body() dto: MarcarTodasDto) {
+    return this.notificaciones.marcarTodas(
+      exigirEmpresa(user),
+      this.contexto(user),
+      dto?.categoria,
+    );
+  }
+
+  @Post('archivar-leidas')
+  @Permisos(PERMISOS.NOTIFICACIONES_VER)
+  archivarLeidas(@CurrentUser() user: AuthenticatedUser) {
+    return this.notificaciones.archivarLeidas(exigirEmpresa(user), this.contexto(user));
   }
 
   @Get('preferencias')
@@ -105,5 +121,17 @@ export class NotificacionesController {
     @Body() dto: ActualizarPreferenciasDto,
   ) {
     return this.notificaciones.actualizarPreferencias(user.id, dto);
+  }
+
+  @Patch(':id/restaurar')
+  @Permisos(PERMISOS.NOTIFICACIONES_VER)
+  restaurar(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notificaciones.restaurar(exigirEmpresa(user), this.contexto(user), id);
+  }
+
+  @Delete(':id')
+  @Permisos(PERMISOS.NOTIFICACIONES_VER)
+  archivar(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.notificaciones.archivar(exigirEmpresa(user), this.contexto(user), id);
   }
 }

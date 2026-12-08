@@ -8,7 +8,14 @@ describe('IaService · guía de uso', () => {
   const tools = {
     ejecutar: jest.fn().mockResolvedValue({ ok: true, datos: {} }),
   };
-  const servicio = new IaService({} as never, tools as never, {} as never, {} as never);
+  const acciones = { preparar: jest.fn() };
+  const servicio = new IaService(
+    {} as never,
+    tools as never,
+    acciones as never,
+    {} as never,
+    {} as never,
+  );
   const responder = (mensaje: string) =>
     (
       servicio as unknown as {

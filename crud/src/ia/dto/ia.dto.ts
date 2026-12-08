@@ -10,3 +10,14 @@ export class ChatIaDto {
   @IsUUID()
   conversacionId?: string;
 }
+
+export class EjecutarAccionIaDto {
+  @IsString()
+  @MinLength(20)
+  @MaxLength(8000)
+  token!: string;
+
+  @IsOptional()
+  @IsUUID()
+  conversacionId?: string;
+}

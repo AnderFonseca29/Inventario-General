@@ -41,6 +41,13 @@ export class ActualizarPreferenciasDto {
   categorias?: CategoriaNotificacion[];
 }
 
+export class MarcarTodasDto {
+  /** Si se indica, solo marca las de esa categoría. */
+  @IsOptional()
+  @IsEnum(CategoriaNotificacion)
+  categoria?: CategoriaNotificacion;
+}
+
 export class MarcarLeidaDto {
   @IsOptional()
   @Type(() => Boolean)

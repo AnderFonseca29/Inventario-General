@@ -7,6 +7,7 @@ import {
 import { EstadoOrdenProduccion, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditoriaService } from '../auditoria/auditoria.service';
+import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
 import { construirPaginado } from '../common/utils/paginacion';
 import { conReintentoConsecutivo, SERIES, siguienteCodigo } from '../common/utils/consecutivos';
@@ -30,6 +31,7 @@ export class ProduccionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditoria: AuditoriaService,
+    private readonly notificaciones: NotificacionesService,
   ) {}
 
   private async ejecutar<T>(fn: () => Promise<T>, mensaje: string): Promise<T> {
@@ -777,6 +779,18 @@ export class ProduccionService {
       consecutivo: orden.consecutivo,
       cantidadProducida: dto.cantidadProducida,
     });
+    await this.notificaciones.crear({
+      empresaId,
+      categoria: 'INVENTARIO',
+      prioridad: 'MEDIA',
+      titulo: `Orden ${orden.consecutivo} terminada`,
+      mensaje: [
+        `Se produjeron ${Number(dto.cantidadProducida).toLocaleString('es-CO')} unidades.`,
+        'El producto terminado ya está disponible en la bodega de destino.',
+      ].join('\n'),
+      modulo: 'produccion',
+      entidadId: orden.id,
+    });
     return orden;
   }
 
@@ -891,6 +905,19 @@ export class ProduccionService {
       { cantidad: dto.cantidad, motivo: dto.motivo },
       ip,
     );
+    await this.notificaciones.crear({
+      empresaId,
+      categoria: 'INVENTARIO',
+      prioridad: 'ALTA',
+      titulo: 'Merma pendiente de aprobación',
+      mensaje: [
+        `Cantidad: ${Number(dto.cantidad).toLocaleString('es-CO')}`,
+        `Motivo: ${dto.motivo}`,
+        'Revísala en Producción → Mermas para aprobarla o rechazarla.',
+      ].join('\n'),
+      modulo: 'produccion',
+      entidadId: merma.id,
+    });
     return merma;
   }
 

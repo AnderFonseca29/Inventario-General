@@ -559,12 +559,27 @@ export class InventarioService {
       datosNuevos: { consecutivo: documento.consecutivo },
     });
 
-    // Alertas reales de stock bajo/agotado. No se espera a Telegram ni a la
-    // notificacion: si falla, el movimiento ya quedo confirmado.
-    void this.notificaciones.evaluarStock(
+    // Alertas reales de stock bajo/agotado. evaluarStock nunca lanza: si
+    // falla, el movimiento ya quedó confirmado. Se espera para que en Vercel
+    // la alerta no se corte al responder.
+    await this.notificaciones.evaluarStock(
       empresaId,
       documento.detalles.map((detalle) => detalle.productoId),
     );
+    if (documento.tipo === 'AJUSTE') {
+      await this.notificaciones.crear({
+        empresaId,
+        categoria: 'INVENTARIO',
+        prioridad: 'MEDIA',
+        titulo: `Ajuste ${documento.consecutivo} confirmado`,
+        mensaje: [
+          `Se ajustaron ${documento.detalles.length} producto(s) del inventario.`,
+          documento.observaciones ? `Motivo: ${documento.observaciones}` : 'Sin motivo registrado.',
+        ].join('\n'),
+        modulo: 'inventario',
+        entidadId: documento.id,
+      });
+    }
 
     return documento;
   }
@@ -635,6 +650,22 @@ export class InventarioService {
       entidadId: documento.id,
       datosNuevos: { consecutivo: documento.consecutivo },
     });
+    await this.notificaciones.crear({
+      empresaId,
+      categoria: 'INVENTARIO',
+      prioridad: 'ALTA',
+      titulo: `Documento ${documento.consecutivo} anulado`,
+      mensaje: [
+        `Se anuló el documento ${documento.consecutivo} con ${documento.detalles.length} producto(s).`,
+        'Si estaba confirmado, el stock se revirtió en las bodegas afectadas.',
+      ].join('\n'),
+      modulo: 'inventario',
+      entidadId: documento.id,
+    });
+    await this.notificaciones.evaluarStock(
+      empresaId,
+      documento.detalles.map((detalle) => detalle.productoId),
+    );
     return documento;
   }
 }

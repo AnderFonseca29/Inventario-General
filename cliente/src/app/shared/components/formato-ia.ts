@@ -29,6 +29,13 @@ export const NOMBRE_CONSULTA: Record<string, string> = {
   incidencias_mantenimiento: 'Mantenimiento',
   usuarios_empresa: 'Usuarios',
   auditoria_reciente: 'Auditoría',
+  info_empresa: 'Empresa',
+  detalle_producto: 'Ficha de producto',
+  documentos_inventario: 'Documentos',
+  cargues_recientes: 'Cargues',
+  ordenes_produccion: 'Producción',
+  salidas_periodo: 'Salidas',
+  notificaciones_pendientes: 'Notificaciones',
 };
 
 /** Separa el texto en tramos normales y en negrita (**así**). */

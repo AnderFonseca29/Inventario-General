@@ -371,6 +371,7 @@ model Usuario {
 
   // Modulos inteligentes.
   notificaciones          Notificacion[]
+  estadosNotificacion     NotificacionEstado[]
   preferenciaNotificacion PreferenciaNotificacion?
   telegramVinculaciones   TelegramVinculacion[]
   telegramCuenta          TelegramCuenta?
@@ -1163,13 +1164,31 @@ model Notificacion {
   archivada Boolean               @default(false)
   creadaEn  DateTime              @default(now()) @db.Timestamptz(3)
 
-  empresa Empresa  @relation(fields: [empresaId], references: [id])
-  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+  empresa Empresa              @relation(fields: [empresaId], references: [id])
+  usuario Usuario?             @relation(fields: [usuarioId], references: [id])
+  // Lectura y archivo por usuario: una notificacion de empresa la lee cada
+  // persona por su cuenta. leida/archivada quedan solo por compatibilidad.
+  estados NotificacionEstado[]
 
   @@index([empresaId, creadaEn])
   @@index([empresaId, leida])
   @@index([usuarioId, leida])
   @@map("notificaciones")
+}
+
+/// Estado de una notificacion para un usuario concreto (leida, archivada).
+model NotificacionEstado {
+  notificacionId String    @db.Uuid
+  usuarioId      String    @db.Uuid
+  leidaEn        DateTime? @db.Timestamptz(3)
+  archivadaEn    DateTime? @db.Timestamptz(3)
+
+  notificacion Notificacion @relation(fields: [notificacionId], references: [id], onDelete: Cascade)
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@id([notificacionId, usuarioId])
+  @@index([usuarioId])
+  @@map("notificaciones_estado")
 }
 
 model PreferenciaNotificacion {

@@ -9,6 +9,7 @@ import { CorreoService } from '../correo/correo.service';
 import { PERMISOS } from '../common/constants/permisos';
 import { construirPaginado } from '../common/utils/paginacion';
 import { puntoReorden } from '../common/utils/stock';
+import { enSegundoPlano } from '../common/utils/segundo-plano';
 import { ActualizarPreferenciasDto, ListarNotificacionesDto } from './dto/notificaciones.dto';
 
 /** 1234.5 -> "1.234,5" (formato colombiano, sin ceros sobrantes). */
@@ -43,6 +44,23 @@ const ICONO_PRIORIDAD: Record<PrioridadNotificacion, string> = {
   MEDIA: '🔔',
   BAJA: 'ℹ️',
 };
+
+/** Módulos que existen en la app; el resto abre el centro de notificaciones. */
+const MODULOS_APP = new Set([
+  'inventario',
+  'cargues',
+  'produccion',
+  'mantenimiento',
+  'catalogos',
+  'usuarios',
+  'reportes',
+  'auditorias',
+]);
+
+/** Ruta del frontend que abre el detalle de una notificación. */
+export function rutaDeNotificacion(modulo: string | null | undefined): string {
+  return modulo && MODULOS_APP.has(modulo) ? `/app/${modulo}` : '/app/notificaciones';
+}
 
 export interface CrearNotificacion {
   empresaId: string;
@@ -101,13 +119,17 @@ export class NotificacionesService {
         usuarioId: dto.usuarioId ?? null,
       });
 
-      // Telegram se envia en segundo plano: el inventario no espera a Telegram.
-      void this.enviarTelegram(notificacion).catch((error) =>
-        this.logger.warn(`Fallo el envio por Telegram: ${(error as Error).message}`),
+      // Telegram y correo van en segundo plano: la operación no los espera,
+      // pero en Vercel la función sigue viva hasta que terminan.
+      enSegundoPlano(
+        this.enviarTelegram(notificacion).catch((error) =>
+          this.logger.warn(`Fallo el envio por Telegram: ${(error as Error).message}`),
+        ),
       );
-      // Correo tambien en segundo plano: nunca bloquea la operacion.
-      void this.enviarCorreos(notificacion).catch((error) =>
-        this.logger.warn(`Fallo el envio por correo: ${(error as Error).message}`),
+      enSegundoPlano(
+        this.enviarCorreos(notificacion).catch((error) =>
+          this.logger.warn(`Fallo el envio por correo: ${(error as Error).message}`),
+        ),
       );
 
       return notificacion;
@@ -191,16 +213,24 @@ export class NotificacionesService {
 
   async listar(empresaId: string, user: ContextoUsuario, filtros: ListarNotificacionesDto) {
     const where = this.whereVisible(empresaId, user, filtros.archivadas === 'true');
+    const condiciones: Prisma.NotificacionWhereInput[] = [];
     if (filtros.categoria) where.categoria = filtros.categoria;
     if (filtros.prioridad) where.prioridad = filtros.prioridad;
-    if (filtros.leida === 'true') where.leida = true;
-    if (filtros.leida === 'false') where.leida = false;
+    if (filtros.leida === 'true') condiciones.push(this.leidaPor(user.id));
+    if (filtros.leida === 'false') condiciones.push({ NOT: this.leidaPor(user.id) });
     if (filtros.buscar?.trim()) {
       const buscar = filtros.buscar.trim();
-      where.OR = [
-        { titulo: { contains: buscar, mode: 'insensitive' } },
-        { mensaje: { contains: buscar, mode: 'insensitive' } },
-      ];
+      // Va en AND: no puede pisar el filtro que oculta las notificaciones
+      // personales de otros usuarios.
+      condiciones.push({
+        OR: [
+          { titulo: { contains: buscar, mode: 'insensitive' } },
+          { mensaje: { contains: buscar, mode: 'insensitive' } },
+        ],
+      });
+    }
+    if (condiciones.length > 0) {
+      where.AND = [...(where.AND as Prisma.NotificacionWhereInput[]), ...condiciones];
     }
 
     const [items, total] = await Promise.all([
@@ -209,61 +239,193 @@ export class NotificacionesService {
         orderBy: [{ creadaEn: 'desc' }],
         skip: filtros.skip,
         take: filtros.take,
+        include: this.incluirEstado(user.id),
       }),
       this.prisma.notificacion.count({ where }),
     ]);
-    return construirPaginado(items, total, filtros.pagina, filtros.limite);
+    return construirPaginado(
+      items.map((n) => this.conEstado(n)),
+      total,
+      filtros.pagina,
+      filtros.limite,
+    );
   }
 
   async contador(empresaId: string, user: ContextoUsuario) {
     const where = this.whereVisible(empresaId, user, false);
-    where.leida = false;
-    const [total, criticas] = await Promise.all([
+    where.AND = [
+      ...(where.AND as Prisma.NotificacionWhereInput[]),
+      { NOT: this.leidaPor(user.id) },
+    ];
+    const [total, criticas, grupos] = await Promise.all([
       this.prisma.notificacion.count({ where }),
-      this.prisma.notificacion.count({
-        where: { ...where, prioridad: 'CRITICA' },
+      this.prisma.notificacion.count({ where: { ...where, prioridad: 'CRITICA' } }),
+      this.prisma.notificacion.groupBy({ by: ['categoria'], where, _count: { _all: true } }),
+    ]);
+    const porCategoria: Partial<Record<CategoriaNotificacion, number>> = {};
+    for (const grupo of grupos) porCategoria[grupo.categoria] = grupo._count._all;
+    return { noLeidas: total, criticasNoLeidas: criticas, porCategoria };
+  }
+
+  async marcarLeida(empresaId: string, user: ContextoUsuario, id: string) {
+    await this.exigirVisible(empresaId, user, id);
+    const ahora = new Date();
+    await this.prisma.notificacionEstado.upsert({
+      where: { notificacionId_usuarioId: { notificacionId: id, usuarioId: user.id } },
+      update: {},
+      create: { notificacionId: id, usuarioId: user.id, leidaEn: ahora },
+    });
+    // Si ya existia (por ejemplo, archivada y restaurada) solo se completa la fecha.
+    await this.prisma.notificacionEstado.updateMany({
+      where: { notificacionId: id, usuarioId: user.id, leidaEn: null },
+      data: { leidaEn: ahora },
+    });
+    return this.obtenerConEstado(id, user.id);
+  }
+
+  async marcarNoLeida(empresaId: string, user: ContextoUsuario, id: string) {
+    await this.exigirVisible(empresaId, user, id);
+    await this.prisma.notificacionEstado.updateMany({
+      where: { notificacionId: id, usuarioId: user.id },
+      data: { leidaEn: null },
+    });
+    return this.obtenerConEstado(id, user.id);
+  }
+
+  async marcarTodas(empresaId: string, user: ContextoUsuario, categoria?: CategoriaNotificacion) {
+    const where = this.whereVisible(empresaId, user, false);
+    if (categoria) where.categoria = categoria;
+    where.AND = [
+      ...(where.AND as Prisma.NotificacionWhereInput[]),
+      { NOT: this.leidaPor(user.id) },
+    ];
+    const pendientes = await this.prisma.notificacion.findMany({
+      where,
+      select: { id: true },
+      take: 2000,
+    });
+    if (pendientes.length === 0) return { actualizadas: 0 };
+
+    const ids = pendientes.map((n) => n.id);
+    const ahora = new Date();
+    await this.prisma.$transaction([
+      this.prisma.notificacionEstado.createMany({
+        data: ids.map((notificacionId) => ({ notificacionId, usuarioId: user.id, leidaEn: ahora })),
+        skipDuplicates: true,
+      }),
+      this.prisma.notificacionEstado.updateMany({
+        where: { usuarioId: user.id, notificacionId: { in: ids }, leidaEn: null },
+        data: { leidaEn: ahora },
       }),
     ]);
-    return { noLeidas: total, criticasNoLeidas: criticas };
-  }
-
-  async marcarLeida(empresaId: string, user: ContextoUsuario, id: string): Promise<Notificacion> {
-    const notificacion = await this.prisma.notificacion.findFirst({
-      where: this.whereVisible(empresaId, user, false, id),
-    });
-    if (!notificacion) {
-      throw new NotFoundException('Notificacion no encontrada');
-    }
-    if (notificacion.leida) return notificacion;
-    return this.prisma.notificacion.update({
-      where: { id: notificacion.id },
-      data: { leida: true, leidaEn: new Date() },
-    });
-  }
-
-  async marcarTodas(empresaId: string, user: ContextoUsuario) {
-    const where = this.whereVisible(empresaId, user, false);
-    where.leida = false;
-    const resultado = await this.prisma.notificacion.updateMany({
-      where,
-      data: { leida: true, leidaEn: new Date() },
-    });
-    return { actualizadas: resultado.count };
+    return { actualizadas: ids.length };
   }
 
   async archivar(empresaId: string, user: ContextoUsuario, id: string) {
-    const notificacion = await this.prisma.notificacion.findFirst({
-      where: this.whereVisible(empresaId, user, false, id),
-      select: { id: true },
+    await this.exigirVisible(empresaId, user, id);
+    const ahora = new Date();
+    const actual = await this.prisma.notificacionEstado.findUnique({
+      where: { notificacionId_usuarioId: { notificacionId: id, usuarioId: user.id } },
     });
-    if (!notificacion) {
-      throw new NotFoundException('Notificacion no encontrada');
-    }
-    await this.prisma.notificacion.update({
-      where: { id: notificacion.id },
-      data: { archivada: true, leida: true, leidaEn: new Date() },
+    await this.prisma.notificacionEstado.upsert({
+      where: { notificacionId_usuarioId: { notificacionId: id, usuarioId: user.id } },
+      update: { archivadaEn: ahora, leidaEn: actual?.leidaEn ?? ahora },
+      create: { notificacionId: id, usuarioId: user.id, archivadaEn: ahora, leidaEn: ahora },
     });
     return { archivada: true };
+  }
+
+  async restaurar(empresaId: string, user: ContextoUsuario, id: string) {
+    const visible = await this.prisma.notificacion.findFirst({
+      where: this.whereVisible(empresaId, user, true, id),
+      select: { id: true },
+    });
+    if (!visible) throw new NotFoundException('Notificación no encontrada');
+    await this.prisma.notificacionEstado.updateMany({
+      where: { notificacionId: id, usuarioId: user.id },
+      data: { archivadaEn: null },
+    });
+    return { restaurada: true };
+  }
+
+  /** Archiva de una vez todas las notificaciones ya leídas del usuario. */
+  async archivarLeidas(empresaId: string, user: ContextoUsuario) {
+    const where = this.whereVisible(empresaId, user, false);
+    where.AND = [...(where.AND as Prisma.NotificacionWhereInput[]), this.leidaPor(user.id)];
+    const leidas = await this.prisma.notificacion.findMany({
+      where,
+      select: { id: true },
+      take: 2000,
+    });
+    if (leidas.length === 0) return { archivadas: 0 };
+    await this.prisma.notificacionEstado.updateMany({
+      where: { usuarioId: user.id, notificacionId: { in: leidas.map((n) => n.id) } },
+      data: { archivadaEn: new Date() },
+    });
+    return { archivadas: leidas.length };
+  }
+
+  /** Últimas notificaciones sin leer del usuario (lo usa el asistente). */
+  async pendientes(empresaId: string, user: ContextoUsuario, limite = 10) {
+    const where = this.whereVisible(empresaId, user, false);
+    where.AND = [
+      ...(where.AND as Prisma.NotificacionWhereInput[]),
+      { NOT: this.leidaPor(user.id) },
+    ];
+    const [items, total] = await Promise.all([
+      this.prisma.notificacion.findMany({
+        where,
+        orderBy: [{ creadaEn: 'desc' }],
+        take: limite,
+        select: { titulo: true, prioridad: true, categoria: true, creadaEn: true },
+      }),
+      this.prisma.notificacion.count({ where }),
+    ]);
+    return { total, items };
+  }
+
+  private async exigirVisible(empresaId: string, user: ContextoUsuario, id: string) {
+    const visible = await this.prisma.notificacion.findFirst({
+      where: { ...this.whereVisible(empresaId, user, false, id) },
+      select: { id: true },
+    });
+    if (!visible) throw new NotFoundException('Notificación no encontrada');
+  }
+
+  private async obtenerConEstado(id: string, usuarioId: string) {
+    const notificacion = await this.prisma.notificacion.findUniqueOrThrow({
+      where: { id },
+      include: this.incluirEstado(usuarioId),
+    });
+    return this.conEstado(notificacion);
+  }
+
+  private incluirEstado(usuarioId: string) {
+    return {
+      estados: {
+        where: { usuarioId },
+        select: { leidaEn: true, archivadaEn: true },
+        take: 1,
+      },
+    } satisfies Prisma.NotificacionInclude;
+  }
+
+  /** Expone leida/archivada calculadas para el usuario que consulta. */
+  private conEstado(
+    n: Notificacion & { estados: { leidaEn: Date | null; archivadaEn: Date | null }[] },
+  ) {
+    const { estados, ...resto } = n;
+    const estado = estados[0];
+    return {
+      ...resto,
+      leida: !!estado?.leidaEn,
+      leidaEn: estado?.leidaEn ?? null,
+      archivada: !!estado?.archivadaEn,
+    };
+  }
+
+  private leidaPor(usuarioId: string): Prisma.NotificacionWhereInput {
+    return { estados: { some: { usuarioId, leidaEn: { not: null } } } };
   }
 
   // --------------------------- Preferencias ---------------------------
@@ -362,7 +524,10 @@ export class NotificacionesService {
           asunto: `${etiqueta ? `[${etiqueta}] ` : ''}${notificacion.titulo}`,
           titulo: notificacion.titulo,
           parrafos: notificacion.mensaje.split('\n').filter((linea) => linea.trim()),
-          boton: { texto: 'Ver en Gestock', url: `${appUrl}/notificaciones` },
+          boton: {
+            texto: 'Ver en Gestock',
+            url: `${appUrl}${rutaDeNotificacion(notificacion.modulo)}`,
+          },
           nota: 'Recibes este correo porque tienes activas las notificaciones por correo. Puedes cambiarlo en Notificaciones → Preferencias.',
         }),
       ),
@@ -456,12 +621,17 @@ export class NotificacionesService {
     archivadas: boolean,
     id?: string,
   ): Prisma.NotificacionWhereInput {
+    const archivadaPorUsuario: Prisma.NotificacionWhereInput = {
+      estados: { some: { usuarioId: user.id, archivadaEn: { not: null } } },
+    };
     return {
       ...(id ? { id } : {}),
       empresaId,
-      archivada: archivadas,
       categoria: { in: this.categoriasVisibles(user.permisos) },
-      OR: [{ usuarioId: null }, { usuarioId: user.id }],
+      AND: [
+        { OR: [{ usuarioId: null }, { usuarioId: user.id }] },
+        archivadas ? archivadaPorUsuario : { NOT: archivadaPorUsuario },
+      ],
     };
   }
 

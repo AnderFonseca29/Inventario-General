@@ -5,7 +5,7 @@ import { Permisos, RequiereEmpresa } from '../common/decorators/permisos.decorat
 import { PERMISOS } from '../common/constants/permisos';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { ChatIaDto } from './dto/ia.dto';
+import { ChatIaDto, EjecutarAccionIaDto } from './dto/ia.dto';
 import { IaService } from './ia.service';
 
 @RequiereEmpresa()
@@ -18,6 +18,19 @@ export class IaController {
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   chat(@CurrentUser() user: AuthenticatedUser, @Body() dto: ChatIaDto) {
     return this.ia.chat(exigirEmpresa(user), user, dto);
+  }
+
+  /**
+   * Ejecuta una acción que el asistente preparó y el usuario aprobó con el
+   * botón «Confirmar». El token va firmado: no se puede alterar ni reutilizar,
+   * y los permisos se validan de nuevo en este momento.
+   */
+  @Post('acciones')
+  @Permisos(PERMISOS.IA_USAR)
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  ejecutarAccion(@CurrentUser() user: AuthenticatedUser, @Body() dto: EjecutarAccionIaDto) {
+    exigirEmpresa(user);
+    return this.ia.ejecutarAccion(user, dto.token, dto.conversacionId);
   }
 
   /** Indicadores y recomendaciones para el panel del asistente en Inventario. */

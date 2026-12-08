@@ -633,17 +633,6 @@
   animation: pulseDot 2.6s ease-in-out infinite;
 }
 
-.notif {
-  width: 280px;
-}
-
-.notif-head {
-  font-weight: 700;
-  font-size: 13px;
-  padding: 9px 11px 6px;
-  color: var(--color-text);
-}
-
 .empty-notif {
   display: flex;
   flex-direction: column;
