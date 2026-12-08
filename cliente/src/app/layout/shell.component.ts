@@ -395,10 +395,18 @@ function leerPreferencia(): PreferenciaMenu {
           </div>
 
           <div class="modal-body premium-body">
-            <p class="premium-intro">
-              La suscripción de tu empresa desbloquea módulos y límites de uso.
-              Elige un plan y continua al cobro seguro de Wompi.
-            </p>
+            @if (esSuperAdmin()) {
+              <p class="premium-intro">
+                Estos son los planes que ven y pagan tus clientes. Tu cuenta de
+                plataforma no paga ni se bloquea; para regalar días a una empresa
+                usa <strong>Empresas → Días de cortesía</strong>.
+              </p>
+            } @else {
+              <p class="premium-intro">
+                La suscripción de tu empresa desbloquea módulos y límites de uso.
+                Elige un plan y continúa al cobro seguro de Wompi.
+              </p>
+            }
 
             @if (cargandoPlanes()) {
               <p class="premium-estado">Cargando planes disponibles…</p>
@@ -456,14 +464,20 @@ function leerPreferencia(): PreferenciaMenu {
 
           <div class="modal-footer">
             <button class="btn btn-ghost" type="button" (click)="cerrarPremium()">Cerrar</button>
-            <button
-              class="btn btn-primary"
-              type="button"
-              [disabled]="!planSeleccionado() || procesandoPago()"
-              (click)="pagar()"
-            >
-              {{ procesandoPago() ? 'Abriendo Wompi…' : 'Pagar con Wompi' }}
-            </button>
+            @if (esSuperAdmin()) {
+              <button class="btn btn-primary" type="button" (click)="irAEmpresas()">
+                Dar acceso a una empresa
+              </button>
+            } @else {
+              <button
+                class="btn btn-primary"
+                type="button"
+                [disabled]="!planSeleccionado() || procesandoPago()"
+                (click)="pagar()"
+              >
+                {{ procesandoPago() ? 'Abriendo Wompi…' : 'Pagar con Wompi' }}
+              </button>
+            }
           </div>
         </div>
       </div>
@@ -866,6 +880,11 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     } catch {
       return `${plan.precioMensual.toLocaleString('es-CO')} ${plan.moneda}`;
     }
+  }
+
+  irAEmpresas(): void {
+    this.cerrarPremium();
+    void this.router.navigate(['/app/empresas']);
   }
 
   private async cargarPlanes(): Promise<void> {

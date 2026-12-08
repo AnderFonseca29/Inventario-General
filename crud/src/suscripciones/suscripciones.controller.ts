@@ -52,6 +52,8 @@ export class SuscripcionesController {
     return this.compra.confirmar(transactionId);
   }
 
+  // También para el superadministrador (sin empresa): consulta el catálogo.
+  @RequiereEmpresa(false)
   @Get('planes')
   listarPlanes() {
     return this.pagos.listarPlanes();
