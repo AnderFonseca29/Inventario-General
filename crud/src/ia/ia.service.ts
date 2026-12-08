@@ -984,7 +984,7 @@ export class IaService {
       '**Recomendación**',
       'Programa reposicion de los productos criticos y confirma las entradas en Inventario.',
       '',
-      '**Proximo paso**',
+      '**Próximo paso**',
       'Abre Inventario → Existencias o el centro de notificaciones.',
     );
     return lineas.join('\n');
@@ -1007,7 +1007,7 @@ export class IaService {
           )}${p.activo ? '' : ' · INACTIVO'}`,
       ),
       '',
-      '**Proximo paso**',
+      '**Próximo paso**',
       'Consulta movimientos del producto en Inventario para ver su historial.',
     ];
     return lineas.join('\n');
@@ -1109,7 +1109,7 @@ export class IaService {
         lineas.push(`  - ${x.producto}: ${numero(x.cantidad)}`);
       }
     }
-    lineas.push('', '**Analisis**', `Valor total a costo: $\u00a0${numero(total)}.`);
+    lineas.push('', '**Análisis**', `Valor total a costo: $\u00a0${numero(total)}.`);
     return lineas.join('\n');
   }
 
@@ -1135,12 +1135,12 @@ export class IaService {
       capitalInmovilizado: number;
     };
     if (d.productosAnalizados === 0) {
-      return 'Aun no hay productos con control de inventario para analizar.';
+      return 'Aún no hay productos con control de inventario para analizar.';
     }
-    const lineas = [`**Analisis de rotacion (ultimos ${d.periodoDias} dias)**`, ''];
+    const lineas = [`**Análisis de rotación (últimos ${d.periodoDias} días)**`, ''];
     lineas.push('**Reponer pronto**');
     if (d.reponer.length === 0) {
-      lineas.push('- Ningun producto baja de 15 dias de cobertura.');
+      lineas.push('- Ningún producto baja de 15 días de cobertura.');
     } else {
       for (const x of d.reponer) {
         lineas.push(
@@ -1148,7 +1148,7 @@ export class IaService {
         );
       }
     }
-    lineas.push('', '**Mas rotacion**');
+    lineas.push('', '**Más rotación**');
     if (d.masRotacion.length === 0) {
       lineas.push('- No hay salidas registradas en el periodo.');
     } else {
@@ -1191,7 +1191,7 @@ export class IaService {
       '',
       ...d.porEstado.map((x) => `- ${x.estado}: ${x.cantidad}`),
       '',
-      '**Mas recientes**',
+      '**Más recientes**',
       ...d.recientes.map(
         (x) =>
           `- ${x.titulo} · ${x.estado} · prioridad ${x.prioridad}${x.responsable ? ` · ${x.responsable}` : ''}`,
