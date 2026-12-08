@@ -11,8 +11,8 @@
   padding: clamp(28px, 4vw, 52px);
   overflow: hidden;
   // Panel grafito con brillo esmeralda, igual que el menú del panel.
-  --brand-text: #eef2f0;
-  --brand-text-muted: #a1aba6;
+  --brand-text: #eef1f8;
+  --brand-text-muted: #9aa3b8;
   --brand-border: rgba(255, 255, 255, 0.08);
   --brand-primary: var(--brand-cobalt-300);
   --brand-primary-dark: var(--brand-cobalt-300);
@@ -20,10 +20,7 @@
   --brand-olive: var(--brand-cobalt-400);
   border-right: 1px solid rgba(255, 255, 255, 0.04);
   color: var(--brand-text);
-  background:
-    radial-gradient(620px 540px at 112% 108%, rgba(58, 99, 230, 0.28), transparent 64%),
-    radial-gradient(520px 420px at -10% -10%, rgba(99, 102, 241, 0.2), transparent 60%),
-    linear-gradient(160deg, #151a18 0%, #0c0f0e 100%);
+  background: #0f1424;
 }
 
 .auth__leaf {
@@ -33,7 +30,7 @@
   width: 430px;
   height: 430px;
   color: var(--brand-cobalt-400);
-  opacity: 0.12;
+  opacity: 0.06;
   pointer-events: none;
 }
 

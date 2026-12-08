@@ -32,8 +32,8 @@
 
 .sidebar {
   // Menú grafito: se redefinen los tonos de texto y borde solo aquí dentro.
-  --brand-text: #eef2f0;
-  --brand-text-muted: #a1aba6;
+  --brand-text: #eef1f8;
+  --brand-text-muted: #9aa3b8;
   --brand-border: rgba(255, 255, 255, 0.07);
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
   --brand-primary: var(--brand-cobalt-400);
@@ -41,10 +41,7 @@
 
   width: 256px;
   flex-shrink: 0;
-  background:
-    radial-gradient(120% 40% at 0% 0%, rgba(58, 99, 230, 0.16) 0%, transparent 60%),
-    radial-gradient(90% 30% at 100% 100%, rgba(99, 102, 241, 0.12) 0%, transparent 70%),
-    linear-gradient(180deg, #151a18 0%, #0c0f0e 100%);
+  background: #0f1424;
   color: var(--brand-text);
   border-right: 1px solid rgba(255, 255, 255, 0.04);
   display: flex;
@@ -134,13 +131,12 @@
 }
 
 .nav-item:hover:not(.active):not(.disabled) {
-  transform: translateX(2px);
+  transform: none;
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(58, 99, 230, 0.24) 0%, rgba(58, 99, 230, 0.06) 100%);
+  background: rgba(255, 255, 255, 0.07);
   color: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.2);
 }
 
 .nav-item.active app-icon {
@@ -152,7 +148,7 @@
 }
 
 .nav-item:hover:not(.disabled) app-icon {
-  transform: scale(1.1);
+  transform: none;
 }
 
 .nav-item.active::before {
@@ -165,7 +161,6 @@
   height: 22px;
   border-radius: 0 3px 3px 0;
   background: var(--gradient-accent);
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.6);
   animation: indicadorEntra 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

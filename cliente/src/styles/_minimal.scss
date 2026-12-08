@@ -1,0 +1,94 @@
+// =============================================================================
+// Capa minimalista (se carga al final)
+// Superficies planas, un solo color de marca, sin adornos animados ni fondos
+// decorativos. Los colores de estado (rojo, ámbar, verde) quedan solo donde
+// comunican algo.
+// =============================================================================
+
+// Fondo liso, sin retícula ni halos.
+body {
+  background-image: none !important;
+}
+
+// ---- Cabecera del panel: tarjeta blanca, sin degradado ni cubo animado ----
+.hero {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  padding: 24px 28px;
+}
+
+.hero::before,
+.hero::after {
+  display: none;
+}
+
+.hero h1 {
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.hero p {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.hero-tags .badge {
+  background: var(--brand-neutral-100);
+  color: var(--color-text-muted);
+  backdrop-filter: none;
+}
+
+// ---- Indicadores: icono neutro y pequeño, sin saltos al pasar el mouse ----
+.stat-card,
+.stat-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-neutral-100) !important;
+}
+
+.stat-card:hover .stat-icon {
+  transform: none;
+}
+
+.stat-icon app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+// Tarjetas y botones: sin elevaciones al pasar el mouse.
+.card:hover,
+.btn:hover,
+.btn-primary:hover {
+  transform: none;
+}
+
+.btn-primary,
+.btn-primary:hover {
+  box-shadow: none;
+}
+
+// Tablas anchas dentro de tarjetas: se desplazan, no se salen.
+.card .table-wrap,
+.card-body > .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-up,
+  .stagger > * {
+    animation-duration: 0.25s;
+  }
+}
