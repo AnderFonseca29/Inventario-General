@@ -664,7 +664,13 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
         if (item.ruta && actual.startsWith(item.ruta)) return item.label;
       }
     }
-    return 'Inicio';
+    // Pantallas que no están en el menú lateral.
+    const fuera: [string, string][] = [
+      ['/app/notificaciones', 'Notificaciones'],
+      ['/app/membresia', 'Membresía'],
+      ['/app/perfil', 'Mi perfil'],
+    ];
+    return fuera.find(([ruta]) => actual.startsWith(ruta))?.[1] ?? 'Inicio';
   });
 
   constructor() {

@@ -209,12 +209,28 @@ import { ConsentimientoService } from '../core/services/consentimiento.service';
           max-height: calc(100dvh - 1.2rem);
           padding: 0.9rem;
         }
+        .cookie-texto strong {
+          font-size: 0.95rem;
+        }
+        .cookie-texto p {
+          font-size: 0.8rem;
+          line-height: 1.45;
+        }
+        .cookie-texto a {
+          min-height: 32px;
+        }
+        /* Las tres opciones en una sola fila y del mismo tamaño. */
         .cookie-acciones {
           width: 100%;
-          flex-direction: column;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.4rem;
         }
         .cookie-acciones button {
           width: 100%;
+          min-height: 40px;
+          padding: 0 0.4rem;
+          font-size: 0.8rem;
         }
       }
       @media (prefers-reduced-motion: reduce) {

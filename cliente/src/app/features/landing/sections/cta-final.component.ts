@@ -2,16 +2,12 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
-import { DecorLeavesComponent } from './decor-leaves.component';
 
 @Component({
   selector: 'app-cta-final',
-  imports: [RouterLink, BrandIconComponent, RevealDirective, DecorLeavesComponent],
+  imports: [RouterLink, BrandIconComponent, RevealDirective],
   template: `
     <section class="cta" aria-labelledby="cta-title">
-      <div class="cta__leaves" aria-hidden="true">
-        <app-decor-leaves variante="espuma" />
-      </div>
 
       <div class="brand-container cta__inner" appReveal>
         <span class="cta__eyebrow">Empieza por ordenar lo que ya tienes</span>

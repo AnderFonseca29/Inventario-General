@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
-import { DecorLeavesComponent } from './decor-leaves.component';
 import { ContadorDirective } from '../../../shared/directives/contador.directive';
 import { BrandMarkComponent } from '../../../shared/brand-mark.component';
 
@@ -12,16 +11,11 @@ import { BrandMarkComponent } from '../../../shared/brand-mark.component';
     RouterLink,
     BrandIconComponent,
     RevealDirective,
-    DecorLeavesComponent,
     ContadorDirective,
     BrandMarkComponent,
   ],
   template: `
     <section class="landing-hero" aria-labelledby="hero-title">
-      <div class="hero__aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="hero__leaves" aria-hidden="true">
-        <app-decor-leaves />
-      </div>
 
       <div class="brand-container hero__grid">
         <div class="hero__copy">

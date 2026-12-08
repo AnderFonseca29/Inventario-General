@@ -79,7 +79,7 @@
   gap: 12px;
 }
 
-.cta__pagar {
+.cta a.cta__pagar.brand-btn {
   border-color: color-mix(in srgb, var(--brand-on-dark) 45%, transparent);
   color: var(--brand-on-dark);
 

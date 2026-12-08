@@ -2,18 +2,7 @@
   position: relative;
   overflow: hidden;
   padding-block: calc(var(--brand-nav-h) + clamp(44px, 7vw, 82px)) clamp(48px, 7vw, 76px);
-  background:
-    radial-gradient(
-      880px 620px at 105% -18%,
-      color-mix(in srgb, var(--brand-ochre) 10%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      620px 520px at -10% 45%,
-      color-mix(in srgb, var(--brand-peach) 9%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(180deg, var(--brand-bg) 0%, var(--brand-surface-warm) 142%);
+  background: var(--brand-bg);
 }
 
 .hero__leaves {
@@ -61,12 +50,7 @@
 }
 
 .hero__title span {
-  background: linear-gradient(100deg, var(--brand-cobalt-700), var(--brand-teal-600) 45%, var(--brand-cobalt-700) 90%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: hero-brillo 6s ease-in-out infinite;
+  color: var(--brand-primary);
 }
 
 @keyframes hero-brillo {
