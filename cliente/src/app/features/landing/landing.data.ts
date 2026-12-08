@@ -214,7 +214,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Cómo empiezo: pago o prueba gratis?',
     respuesta:
-      'Como prefieras. Puedes probar 3 días gratis con todas las funciones, o pagar tu plan desde esta página y crear tu empresa con el plan activo por 30 días. El pago se hace en Wompi y no hay renovación automática.',
+      'Como prefieras. Puedes probar 3 días gratis con todas las funciones, o pagar tu plan desde esta página y crear tu empresa con el plan activo por 30 días. El pago se hace en Wompi y, si quieres, puedes activar el cobro automático mensual con tu tarjeta.',
   },
   {
     pregunta: '¿Qué pasa cuando termina la prueba?',

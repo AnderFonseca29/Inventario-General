@@ -23,7 +23,7 @@ export interface DocumentoLegalPublico {
   aceptacion?: 'TERMINOS' | 'PRIVACIDAD' | 'USO_ACEPTABLE';
 }
 
-export const VERSION_LEGAL = '1.1';
+export const VERSION_LEGAL = '1.2';
 export const FECHA_LEGAL = '2026-12-08';
 /** Fecha legible en español, para mostrar en pantalla. */
 export const FECHA_LEGAL_TEXTO = '8 de diciembre de 2026';

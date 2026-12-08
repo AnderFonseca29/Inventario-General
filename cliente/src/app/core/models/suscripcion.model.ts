@@ -47,3 +47,38 @@ export interface CompraPublica {
   usada: boolean;
   plan: { codigo: string; nombre: string; precioMensual: number };
 }
+
+/** Cobro automático mensual con tarjeta guardada en Wompi. */
+export interface EstadoRenovacion {
+  activo: boolean;
+  tarjeta: { marca: string; ultimos4: string; expMes: string; expAnio: string; titular: string } | null;
+  plan: { codigo: string; nombre: string; precioMensual: number } | null;
+  proximoCobro: string | null;
+  fallosSeguidos: number;
+  ultimoError: string | null;
+}
+
+export interface FormularioRenovacion {
+  llavePublica: string;
+  apiBase: string;
+  enlaceReglamento: string;
+  enlaceDatosPersonales: string;
+}
+
+export interface ResultadoCobro {
+  estado: 'aprobado' | 'pendiente' | 'rechazado';
+  mensaje: string;
+  referencia: string;
+}
+
+export interface ActivarRenovacion {
+  tokenTarjeta: string;
+  marca: string;
+  ultimos4: string;
+  expMes: string;
+  expAnio: string;
+  titular: string;
+  planCodigo: string;
+  autorizaCobro: boolean;
+  aceptaWompi: boolean;
+}

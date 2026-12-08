@@ -1,6 +1,6 @@
 # Términos y Condiciones de Uso de Gestock
 
-> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.2 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 ## 1. Identificación del prestador
 
@@ -55,16 +55,23 @@
 
 ## 6. Pagos
 
-1. El pago se realiza por periodos mensuales mediante la pasarela habilitada (**Wompi**).
+1. El pago se realiza por periodos mensuales mediante la pasarela habilitada (**Wompi**), de forma manual o con cobro automático si el Cliente lo activa.
 2. Gestock no almacena datos completos de tarjetas; los procesa la pasarela.
-3. No hay renovación automática ni cobros recurrentes: cada periodo se paga de forma expresa. Si el Cliente paga antes de que venza su periodo, los nuevos 30 días se suman al final del periodo vigente.
-4. Cuando vence un periodo **pagado**, el plan conserva **15 días de gracia** con acceso completo; si al terminar la gracia no hay pago, los módulos operativos se bloquean hasta que se renueve. La prueba gratuita no tiene días de gracia.
-5. Los pagos realizados no son reembolsables por periodos ya consumidos, salvo los derechos que la ley reconozca al consumidor.
-6. Los pagos se procesan a través de Wompi. El acceso se activa cuando la pasarela aprueba la transacción; un pago rechazado no genera ningún cobro.
+3. Por defecto cada periodo se paga de forma expresa. Si el Cliente paga antes de que venza su periodo, los nuevos 30 días se suman al final del periodo vigente.
+4. **Cobro automático (opcional).** El propietario de la cuenta puede guardar una tarjeta débito o crédito y autorizar de forma expresa el cobro automático del plan elegido. En ese caso:
+   - Los datos de la tarjeta se envían directamente a Wompi, que la guarda como fuente de pago; Gestock solo conserva la marca, los últimos 4 dígitos, la fecha de vencimiento y el nombre del titular.
+   - El valor del plan se cobra el día en que vence el periodo vigente (o la prueba gratuita) y luego cada 30 días, mientras el cobro automático siga activo.
+   - Si un cobro es rechazado, se reintenta una vez al día. Después de **3 intentos fallidos seguidos** el cobro automático se desactiva y se aplican las reglas de gracia y bloqueo de estos términos.
+   - Cada cobro, aprobado o rechazado, se informa por correo y en las notificaciones de la plataforma.
+   - El Cliente puede desactivar el cobro automático o cambiar la tarjeta en cualquier momento desde «Gestock Premium»; la desactivación aplica a los cobros futuros y no afecta el periodo ya pagado.
+   - Un cambio de precio se informa con al menos 15 días de antelación antes del siguiente cobro automático.
+5. Cuando vence un periodo **pagado**, el plan conserva **15 días de gracia** con acceso completo; si al terminar la gracia no hay pago, los módulos operativos se bloquean hasta que se renueve. La prueba gratuita no tiene días de gracia.
+6. Los pagos realizados no son reembolsables por periodos ya consumidos, salvo los derechos que la ley reconozca al consumidor.
+7. Los pagos se procesan a través de Wompi. El acceso se activa cuando la pasarela aprueba la transacción; un pago rechazado no genera ningún cobro.
 
 ## 7. Cancelación, retracto y reversión
 
-1. El Cliente puede cancelar en cualquier momento simplemente no renovando, o por escrito. La cancelación produce efectos al final del periodo pagado.
+1. El Cliente puede cancelar en cualquier momento no renovando (y desactivando el cobro automático, si lo tiene activo), o por escrito. La cancelación produce efectos al final del periodo pagado.
 2. **Retracto (ventas a distancia):** el consumidor puede ejercerlo dentro de los **5 días hábiles** siguientes a la celebración del contrato, salvo las excepciones legales. Gestock informará el derecho, el término y el procedimiento antes de la compra.
 3. **Devolución del dinero:** cuando proceda, se realizará dentro de los **15 días calendario** siguientes a la solicitud, por el mismo medio de pago, salvo acuerdo distinto.
 4. **Reversión del pago:** el consumidor puede solicitarla en los **5 días hábiles** siguientes a la transacción, en los casos del artículo 51 de la Ley 1480 de 2011 y el Decreto 587 de 2016.

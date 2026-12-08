@@ -1,6 +1,6 @@
 # Política de Privacidad
 
-> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.2 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Esta política explica, en lenguaje claro, cómo Gestock trata los datos personales de quienes visitan el sitio, crean una cuenta o usan la plataforma.
 
@@ -28,7 +28,7 @@ Para peticiones, quejas y reclamos: {{prestador.CORREO_PQR}}.
 
 - Nombre, correo, teléfono, cargo, empresa y rol.
 - Credenciales de acceso (contraseña cifrada).
-- Datos de facturación (razón social, NIT, dirección, correo, teléfono, historial de pagos).
+- Datos de facturación (razón social, NIT, dirección, correo, teléfono, historial de pagos). Si se activa el cobro automático: marca, últimos 4 dígitos, vencimiento y titular de la tarjeta, e identificador de la fuente de pago en Wompi. El número completo y el CVC los recibe y custodia Wompi; Gestock nunca los conoce.
 - Datos de soporte y PQR.
 - Registros de seguridad (IP, fecha/hora, eventos de acceso).
 

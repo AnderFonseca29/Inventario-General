@@ -1,7 +1,7 @@
 # Política de Tratamiento de Datos Personales
 
 > Documento original de Gestock. No sustituye la revisión de un abogado con licencia en Colombia.
-> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.2 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 ## 1. Identificación del Responsable
 
@@ -66,7 +66,7 @@ Gestock aplica los principios de legalidad, finalidad, libertad, veracidad o cal
 | Identificación y contacto | Nombre, correo, teléfono, cargo, empresa, rol | Crear y administrar la cuenta; autenticación; soporte |
 | Credenciales | Correo y contraseña cifrada; tokens de sesión | Acceso seguro; recuperación de contraseña |
 | Seguridad y auditoría | IP, fecha y hora, identificador de usuario, eventos de acceso | Prevención de fraude; trazabilidad; investigación de incidentes |
-| Facturación | Razón social, NIT, dirección, correo, teléfono, historial de pagos | Emitir comprobantes; cobro; obligaciones contables y tributarias |
+| Facturación | Razón social, NIT, dirección, correo, teléfono, historial de pagos; con cobro automático: marca, últimos 4 dígitos, vencimiento y titular de la tarjeta e identificador de la fuente de pago en Wompi | Emitir comprobantes; cobro (incluido el cobro automático autorizado); obligaciones contables y tributarias |
 | Soporte y PQR | Datos de contacto y contenido de la solicitud | Atender consultas, reclamos y solicitudes |
 | Comunicaciones comerciales | Correo y preferencias | Enviar información o promociones **solo** con autorización previa y opt-out |
 

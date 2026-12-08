@@ -20,6 +20,13 @@ describe('contenido legal publicado', () => {
     expect(terminos).not.toContain('7 días calendario');
   });
 
+  it('describe el cobro automático opcional, sus reintentos y cómo desactivarlo', () => {
+    const terminos = leer('terminos-y-condiciones.md');
+    expect(terminos).toContain('**Cobro automático (opcional).**');
+    expect(terminos).toContain('**3 intentos fallidos seguidos**');
+    expect(terminos).toContain('puede desactivar el cobro automático');
+  });
+
   it('no anuncia un formulario de contacto que no existe', () => {
     for (const documento of DOCUMENTOS_LEGALES) {
       expect(leer(documento.archivo)).not.toContain('formulario de contacto');

@@ -1,6 +1,6 @@
 # Aviso de Privacidad
 
-> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.2 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Este aviso se muestra antes de recolectar datos personales en formularios, registros, solicitudes de contacto y canales equivalentes.
 

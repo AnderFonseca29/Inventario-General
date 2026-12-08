@@ -176,9 +176,10 @@ model Plan {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  funcionalidades PlanFuncionalidad[]
-  suscripciones   Suscripcion[]
-  ordenes         OrdenPlan[]
+  funcionalidades   PlanFuncionalidad[]
+  suscripciones     Suscripcion[]
+  ordenes           OrdenPlan[]
+  cobrosAutomaticos MetodoPagoAutomatico[]
 
   @@map("planes")
 }
@@ -236,6 +237,7 @@ model Empresa {
   solicitudes          Solicitud[]
   suscripciones        Suscripcion[]
   conteos              Conteo[]
+  metodoPagoAutomatico MetodoPagoAutomatico?
   pagos                Pago[]
   historialSuscripcion HistorialSuscripcion[]
   auditorias           Auditoria[]
@@ -288,6 +290,36 @@ model Suscripcion {
 
   @@index([empresaId, estado])
   @@map("suscripciones")
+}
+
+/// Tarjeta guardada en Wompi (fuente de pago) para cobrar el plan cada periodo.
+/// Gestock no guarda el número de la tarjeta: solo el id de la fuente en Wompi
+/// y datos para mostrar (marca y últimos 4).
+model MetodoPagoAutomatico {
+  id              String    @id @default(uuid()) @db.Uuid
+  empresaId       String    @unique @db.Uuid
+  planId          String    @db.Uuid
+  wompiFuenteId   Int
+  marca           String
+  ultimos4        String    @db.VarChar(4)
+  expMes          String    @db.VarChar(2)
+  expAnio         String    @db.VarChar(4)
+  titular         String
+  email           String
+  activo          Boolean   @default(true)
+  fallosSeguidos  Int       @default(0)
+  ultimoIntento   DateTime? @db.Timestamptz(3)
+  ultimoError     String?
+  autorizadoPorId String    @db.Uuid
+  autorizadoEn    DateTime  @default(now()) @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  empresa Empresa @relation(fields: [empresaId], references: [id])
+  plan    Plan    @relation(fields: [planId], references: [id])
+
+  @@index([activo])
+  @@map("metodos_pago_automatico")
 }
 
 model HistorialSuscripcion {

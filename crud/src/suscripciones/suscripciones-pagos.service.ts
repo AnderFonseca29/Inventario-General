@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { Moneda, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { WompiService, WompiTransaction } from './wompi.service';
 import { AccesoService } from './acceso.service';
@@ -105,6 +106,31 @@ export class SuscripcionesPagosService {
     const firma = this.wompi.firmar(referencia, montoCentavos);
     const checkoutUrl = this.wompi.urlCheckout(referencia, montoCentavos, firma);
 
+    const { suscripcion, pago } = await this.crearOrden(
+      empresaId,
+      plan,
+      usuarioId,
+      referencia,
+      'WOMPI',
+    );
+
+    return {
+      checkoutUrl,
+      referencia,
+      suscripcionId: suscripcion.id,
+      pagoId: pago.id,
+      montoCentavos,
+    };
+  }
+
+  /** Suscripción PENDIENTE + pago PENDIENTE que el webhook o el cobro completan. */
+  async crearOrden(
+    empresaId: string,
+    plan: { id: string; diasGracia: number; precioMensual: Prisma.Decimal; moneda: Moneda },
+    usuarioId: string | null,
+    referencia: string,
+    metodo: string,
+  ) {
     const [suscripcion, pago] = await this.prisma.$transaction(
       async (tx) => {
         const suscripcionCreada = await tx.suscripcion.create({
@@ -122,7 +148,7 @@ export class SuscripcionesPagosService {
             suscripcionId: suscripcionCreada.id,
             monto: plan.precioMensual,
             moneda: plan.moneda,
-            metodo: 'WOMPI',
+            metodo,
             referencia,
             estado: 'PENDIENTE',
             registradoPorId: usuarioId,
@@ -133,21 +159,21 @@ export class SuscripcionesPagosService {
       },
       { maxWait: 10_000, timeout: 15_000 },
     );
-
-    return {
-      checkoutUrl,
-      referencia,
-      suscripcionId: suscripcion.id,
-      pagoId: pago.id,
-      montoCentavos,
-    };
+    return { suscripcion, pago };
   }
 
   /** Valida el evento, confirma la transacción con Wompi y actualiza la BD. */
   async procesarEvento(
     evento: Record<string, unknown>,
     cabeceraChecksum?: string,
-  ): Promise<{ procesado: boolean; referencia?: string }> {
+  ): Promise<{
+    procesado: boolean;
+    referencia?: string;
+    /** El pago pasó de PENDIENTE a un estado final con este evento. */
+    cambio?: boolean;
+    empresaId?: string;
+    transaccion?: WompiTransaction;
+  }> {
     this.wompi.validarEvento(evento, cabeceraChecksum);
 
     if (evento.event !== 'transaction.updated') {
@@ -166,8 +192,18 @@ export class SuscripcionesPagosService {
       await this.compra.aplicar(transaccion);
       return { procesado: true, referencia: transaccion.reference };
     }
+    const antes = await this.prisma.pago.findUnique({
+      where: { referencia: transaccion.reference },
+      select: { estado: true, empresaId: true },
+    });
     await this.aplicarTransaccion(transaccion);
-    return { procesado: true, referencia: transaccion.reference };
+    return {
+      procesado: true,
+      referencia: transaccion.reference,
+      cambio: antes?.estado === 'PENDIENTE' && transaccion.status !== 'PENDING',
+      empresaId: antes?.empresaId,
+      transaccion,
+    };
   }
 
   async resultado(empresaId: string, transactionId: string): Promise<ResultadoPago> {
@@ -205,7 +241,8 @@ export class SuscripcionesPagosService {
     };
   }
 
-  private async aplicarTransaccion(transaccion: WompiTransaction) {
+  /** Aplica una transacción ya confirmada con Wompi (webhook, redirect o cobro automático). */
+  async aplicarTransaccion(transaccion: WompiTransaction) {
     if (transaccion.currency !== 'COP') {
       throw new BadRequestException('Moneda de transacción no esperada');
     }
@@ -320,7 +357,7 @@ export class SuscripcionesPagosService {
       .finally(() => this.acceso.invalidar(pago.empresaId));
   }
 
-  private aCentavos(valor: { toString(): string }): number {
+  aCentavos(valor: { toString(): string }): number {
     const centavos = Math.round(Number(valor.toString()) * 100);
     if (!Number.isSafeInteger(centavos) || centavos <= 0) {
       throw new ServiceUnavailableException('El precio del plan no es válido para Wompi');

@@ -3,7 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
+  ActivarRenovacion,
   CheckoutCreado,
+  EstadoRenovacion,
+  FormularioRenovacion,
+  ResultadoCobro,
   CompraPublica,
   EstadoAcceso,
   PlanPlataforma,
@@ -56,5 +60,32 @@ export class SuscripcionesService {
     return this.http.get<CompraPublica>(`${this.base}/publico/resultado`, {
       params: { id: transactionId },
     });
+  }
+
+  // ---------------- Cobro automático (tarjeta guardada) ----------------
+
+  renovacion(): Observable<EstadoRenovacion> {
+    return this.http.get<EstadoRenovacion>(`${this.base}/renovacion`);
+  }
+
+  formularioRenovacion(): Observable<FormularioRenovacion> {
+    return this.http.get<FormularioRenovacion>(`${this.base}/renovacion/formulario`);
+  }
+
+  activarRenovacion(
+    datos: ActivarRenovacion,
+  ): Observable<{ estado: EstadoRenovacion; cobro: ResultadoCobro | null }> {
+    return this.http.post<{ estado: EstadoRenovacion; cobro: ResultadoCobro | null }>(
+      `${this.base}/renovacion`,
+      datos,
+    );
+  }
+
+  desactivarRenovacion(): Observable<EstadoRenovacion> {
+    return this.http.delete<EstadoRenovacion>(`${this.base}/renovacion`);
+  }
+
+  cobrarAhora(): Observable<ResultadoCobro> {
+    return this.http.post<ResultadoCobro>(`${this.base}/renovacion/cobrar`, {});
   }
 }

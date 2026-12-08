@@ -22,6 +22,7 @@ import { filter, firstValueFrom } from 'rxjs';
 import { Location } from '@angular/common';
 import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
+import { CobroAutomaticoComponent } from '../shared/components/cobro-automatico.component';
 import { SuscripcionesService } from '../core/services/suscripciones.service';
 import { PlanEstadoService } from '../core/services/plan-estado.service';
 import { ToastService } from '../core/services/toast.service';
@@ -107,6 +108,7 @@ function leerPreferencia(): PreferenciaMenu {
     AsistenteIaComponent,
     CambiarContrasenaComponent,
     AceptacionLegalComponent,
+    CobroAutomaticoComponent,
   ],
   template: `
     <div
@@ -460,6 +462,14 @@ function leerPreferencia(): PreferenciaMenu {
               Precios reales de tu cuenta, cobrados en pesos colombianos. El pago
               se procesa en Wompi; Gestock nunca ve los datos de tu tarjeta.
             </p>
+
+            @if (!esSuperAdmin()) {
+              <app-cobro-automatico
+                [plan]="planElegido()"
+                [propietario]="auth.esPropietario()"
+                (cambio)="plan.cargar()"
+              />
+            }
           </div>
 
           <div class="modal-footer">
@@ -492,7 +502,7 @@ function leerPreferencia(): PreferenciaMenu {
   styleUrl: './shell.component.scss',
 })
 export class ShellComponent implements OnDestroy, AfterViewInit {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly modulosState = inject(ModulosStateService);
   private readonly suscripciones = inject(SuscripcionesService);
@@ -524,6 +534,13 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   // no de una copia en el frontend.
   readonly planes = signal<PlanPlataforma[]>([]);
   readonly planSeleccionado = signal<string | null>(null);
+  /** Plan marcado en el panel; si no hay, el destacado. Lo usa el cobro automático. */
+  readonly planElegido = computed(
+    () =>
+      this.planes().find((p) => p.id === this.planSeleccionado()) ??
+      this.planes().find((p) => p.destacado) ??
+      null,
+  );
   readonly cargandoPlanes = signal(false);
   readonly errorPlanes = signal<string | null>(null);
   readonly procesandoPago = signal(false);

@@ -1,5 +1,6 @@
 import {
   BadGatewayException,
+  BadRequestException,
   Injectable,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -16,6 +17,11 @@ export interface WompiTransaction {
   customer_email?: string;
   payment_method_type?: string;
   status_message?: string;
+}
+
+export interface TokensAceptacionWompi {
+  aceptacion: { token: string; enlace: string };
+  datosPersonales: { token: string; enlace: string };
 }
 
 export interface EstadoWompi {
@@ -223,6 +229,132 @@ export class WompiService {
       throw new BadGatewayException('Wompi no devolvió la transacción');
     }
     return cuerpo.data;
+  }
+
+  /** Datos públicos que el navegador necesita para tokenizar la tarjeta en Wompi. */
+  datosTokenizacion(): { llavePublica: string; apiBase: string } {
+    const cfg = this.configuracion('checkout');
+    return { llavePublica: cfg.llavePublica, apiBase: cfg.apiBase };
+  }
+
+  /**
+   * Tokens que prueban que el usuario aceptó el reglamento de Wompi y la
+   * autorización de tratamiento de datos (obligatorios para fuentes de pago y
+   * transacciones por API en Colombia).
+   */
+  async tokensAceptacion(): Promise<TokensAceptacionWompi> {
+    const cfg = this.configuracion('checkout');
+    const respuesta = await fetch(`${cfg.apiBase}/merchants/info`, {
+      headers: { Accept: 'application/json', 'x-merchant-public-key': cfg.llavePublica },
+      signal: AbortSignal.timeout(15_000),
+    });
+    const cuerpo = (await respuesta.json().catch(() => null)) as {
+      data?: {
+        presigned_acceptance?: { acceptance_token?: string; permalink?: string };
+        presigned_personal_data_auth?: { acceptance_token?: string; permalink?: string };
+      };
+    } | null;
+    const a = cuerpo?.data?.presigned_acceptance;
+    const d = cuerpo?.data?.presigned_personal_data_auth;
+    if (!respuesta.ok || !a?.acceptance_token || !d?.acceptance_token) {
+      throw new BadGatewayException('Wompi no entregó los documentos de aceptación');
+    }
+    return {
+      aceptacion: { token: a.acceptance_token, enlace: a.permalink ?? '' },
+      datosPersonales: { token: d.acceptance_token, enlace: d.permalink ?? '' },
+    };
+  }
+
+  /** Convierte el token de una tarjeta en una fuente de pago reutilizable. */
+  async crearFuentePago(datos: {
+    tokenTarjeta: string;
+    email: string;
+    tokens: TokensAceptacionWompi;
+  }): Promise<{ id: number; estado: string }> {
+    const cfg = this.configuracion('consulta');
+    const cuerpo = await this.llamarPrivado<{ id?: number; status?: string }>(
+      cfg,
+      'POST',
+      '/payment_sources',
+      {
+        type: 'CARD',
+        token: datos.tokenTarjeta,
+        customer_email: datos.email,
+        acceptance_token: datos.tokens.aceptacion.token,
+        accept_personal_auth: datos.tokens.datosPersonales.token,
+      },
+    );
+    if (typeof cuerpo.id !== 'number') {
+      throw new BadGatewayException('Wompi no devolvió la fuente de pago');
+    }
+    return { id: cuerpo.id, estado: cuerpo.status ?? 'DESCONOCIDO' };
+  }
+
+  /** Anula la fuente de pago en Wompi (mejor esfuerzo: no falla si ya no existe). */
+  async anularFuentePago(id: number): Promise<void> {
+    try {
+      const cfg = this.configuracion('consulta');
+      await this.llamarPrivado(cfg, 'PUT', `/payment_sources/${id}/void`);
+    } catch {
+      // La fuente queda inactiva en Gestock aunque Wompi no responda.
+    }
+  }
+
+  /** Cobra una fuente de pago guardada (cobro recurrente, una cuota). */
+  async cobrarFuentePago(datos: {
+    fuenteId: number;
+    montoCentavos: number;
+    referencia: string;
+    email: string;
+    tokens: TokensAceptacionWompi;
+  }): Promise<WompiTransaction> {
+    const cfg = this.configuracion('completa');
+    const transaccion = await this.llamarPrivado<WompiTransaction>(cfg, 'POST', '/transactions', {
+      amount_in_cents: datos.montoCentavos,
+      currency: 'COP',
+      signature: this.firmar(datos.referencia, datos.montoCentavos),
+      customer_email: datos.email,
+      payment_method: { installments: 1 },
+      reference: datos.referencia,
+      payment_source_id: datos.fuenteId,
+      recurrent: true,
+      acceptance_token: datos.tokens.aceptacion.token,
+      accept_personal_auth: datos.tokens.datosPersonales.token,
+    });
+    if (!transaccion.id) throw new BadGatewayException('Wompi no devolvió la transacción');
+    return transaccion;
+  }
+
+  private async llamarPrivado<T>(
+    cfg: ConfiguracionWompi,
+    metodo: 'POST' | 'PUT',
+    ruta: string,
+    cuerpo?: unknown,
+  ): Promise<T> {
+    const respuesta = await fetch(`${cfg.apiBase}${ruta}`, {
+      method: metodo,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${cfg.llavePrivada}`,
+      },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const json = (await respuesta.json().catch(() => null)) as {
+      data?: T;
+      error?: { type?: string; reason?: string; messages?: Record<string, string[]> };
+    } | null;
+    if (!respuesta.ok || !json?.data) {
+      const e = json?.error;
+      const detalle = e?.messages
+        ? Object.entries(e.messages)
+            .map(([campo, m]) => `${campo}: ${m.join(', ')}`)
+            .join('; ')
+        : (e?.reason ?? e?.type);
+      throw new BadRequestException(`Wompi rechazó la operación${detalle ? `: ${detalle}` : ''}`);
+    }
+    return json.data;
   }
 
   /**
