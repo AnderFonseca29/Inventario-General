@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Post, Query } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NoCsrf } from '../common/decorators/no-csrf.decorator';
 import { RequiereEmpresa } from '../common/decorators/permisos.decorator';
@@ -6,13 +7,50 @@ import { Public } from '../common/decorators/public.decorator';
 import { SoloPropietario } from '../common/decorators/propietario.decorator';
 import { exigirEmpresa } from '../common/guards/tenant.guard';
 import type { AuthenticatedUser } from '../common/types/authenticated-user';
-import { CrearCheckoutDto } from './dto/crear-checkout.dto';
+import { CrearCheckoutDto, CrearCompraPublicaDto } from './dto/crear-checkout.dto';
 import { SuscripcionesPagosService } from './suscripciones-pagos.service';
+import { AccesoService } from './acceso.service';
+import { CompraPublicaService } from './compra-publica.service';
 
 @RequiereEmpresa()
 @Controller('suscripciones')
 export class SuscripcionesController {
-  constructor(private readonly pagos: SuscripcionesPagosService) {}
+  constructor(
+    private readonly pagos: SuscripcionesPagosService,
+    private readonly compra: CompraPublicaService,
+    private readonly acceso: AccesoService,
+  ) {}
+
+  /** Estado del plan de la empresa: prueba, pagado, cortesía o vencido. */
+  @Get('estado')
+  estado(@CurrentUser() user: AuthenticatedUser) {
+    return this.acceso.estado(exigirEmpresa(user));
+  }
+
+  // ------------------- Compra pública (antes de registrarse) -------------------
+
+  @Public()
+  @RequiereEmpresa(false)
+  @Get('publico/planes')
+  planesPublicos() {
+    return this.pagos.listarPlanes();
+  }
+
+  @Public()
+  @RequiereEmpresa(false)
+  @Throttle({ default: { limit: 8, ttl: 60_000 } })
+  @Post('publico/checkout')
+  comprar(@Body() dto: CrearCompraPublicaDto) {
+    return this.compra.crearOrden(dto.planCodigo, dto.email, dto.nombre);
+  }
+
+  @Public()
+  @RequiereEmpresa(false)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Get('publico/resultado')
+  resultadoCompra(@Query('id') transactionId: string) {
+    return this.compra.confirmar(transactionId);
+  }
 
   @Get('planes')
   listarPlanes() {

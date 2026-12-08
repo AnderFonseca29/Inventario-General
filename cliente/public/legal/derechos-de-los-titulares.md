@@ -1,6 +1,6 @@
 # Derechos de los Titulares de Datos Personales
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Este documento explica cómo ejercer los derechos previstos en la Ley 1581 de 2012 y en el Capítulo 25 del Decreto 1074 de 2015.
 

@@ -1,4 +1,15 @@
-import { IsEmail, IsEnum, IsOptional, IsString, MinLength, ValidateNested } from 'class-validator';
+import {
+  IsEmail,
+  IsEnum,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { EstadoEmpresa } from '@prisma/client';
 
@@ -123,4 +134,17 @@ export class UpdateEmpresaDto {
 export class UpdateEstadoEmpresaDto {
   @IsEnum(EstadoEmpresa)
   estado!: EstadoEmpresa;
+}
+
+/** Acceso de cortesía que otorga el superadministrador (sin cobro). */
+export class OtorgarAccesoDto {
+  @Type(() => Number)
+  @IsInt({ message: 'Los días deben ser un número entero' })
+  @Min(1, { message: 'Otorga al menos 1 día' })
+  @Max(3650, { message: 'Máximo 3650 días' })
+  dias!: number;
+
+  @IsOptional()
+  @IsIn(['basico', 'pro', 'empresa'], { message: 'El plan no existe' })
+  planCodigo?: string;
 }

@@ -78,6 +78,7 @@ function crearServicio(opciones: { segundoFactor?: boolean; usuarioExiste?: bool
     {} as never,
     codigos as never,
     correo as never,
+    { validarParaRegistro: jest.fn() } as never,
   );
   const interno = servicio as unknown as {
     loadAuthenticatedUser: () => Promise<unknown>;

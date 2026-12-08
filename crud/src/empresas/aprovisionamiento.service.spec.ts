@@ -124,7 +124,7 @@ describe('AprovisionamientoService', () => {
     });
   });
 
-  it('crea la suscripción de prueba de 7 días con el plan pro', async () => {
+  it('crea la suscripción de prueba de 3 días con el plan pro', async () => {
     const tx = crearTx();
     const servicio = new AprovisionamientoService();
 
@@ -157,7 +157,7 @@ describe('AprovisionamientoService', () => {
       planNuevoId: 'plan-1',
       usuarioId: 'usr-1',
     });
-    expect(String(historial.motivo)).toContain('7 días');
+    expect(String(historial.motivo)).toContain('3 días');
   });
 
   it('falla si el plan de prueba no está configurado', async () => {

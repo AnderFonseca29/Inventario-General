@@ -1,6 +1,6 @@
 # Política de Privacidad
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Esta política explica, en lenguaje claro, cómo Gestock trata los datos personales de quienes visitan el sitio, crean una cuenta o usan la plataforma.
 

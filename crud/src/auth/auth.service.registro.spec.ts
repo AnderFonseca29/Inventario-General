@@ -104,6 +104,7 @@ function crearServicio(
     captcha as never,
     codigos as never,
     correo as never,
+    { validarParaRegistro: jest.fn() } as never,
   );
 
   const interno = servicio as unknown as ServicioInterno;
@@ -182,6 +183,7 @@ describe('AuthService.registro', () => {
         email: 'ana@empresa.com',
         nombre: 'Ana Pérez',
       }),
+      undefined,
     );
   });
 
@@ -231,7 +233,7 @@ describe('AuthService.registro', () => {
       accion: 'empresa.registro_publico',
     });
     expect(datosNuevos.plan).toBe('pro');
-    expect(datosNuevos.diasPrueba).toBe(7);
+    expect(datosNuevos.diasPrueba).toBe(3);
   });
 
   it('rechaza un correo ya registrado sin abrir transacción', async () => {

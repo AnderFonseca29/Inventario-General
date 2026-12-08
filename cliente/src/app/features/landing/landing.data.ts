@@ -141,9 +141,10 @@ export const CARACTERISTICAS: Caracteristica[] = [
 export const MODULOS: Modulo[] = [
   { icono: 'catalog', nombre: 'Catálogo', texto: 'Productos, categorías, unidades y presentaciones.' },
   { icono: 'box', nombre: 'Inventario', texto: 'Existencias por bodega, movimientos y documentos.' },
+  { icono: 'check', nombre: 'Conteo físico', texto: 'Toma física por bodega, exactitud y ajuste automático.' },
   { icono: 'truck', nombre: 'Cargues', texto: 'Salidas a vendedores y rutas desde una o varias bodegas.' },
   { icono: 'factory', nombre: 'Producción', texto: 'Materias primas, recepciones y órdenes de producción.' },
-  { icono: 'spark', nombre: 'Asistente IA', texto: 'Indicadores, rotación y sugerencias de reposición.' },
+  { icono: 'spark', nombre: 'Asistente IA', texto: 'Responde con tus datos y hace tareas con tu confirmación.' },
   { icono: 'users', nombre: 'Membresía', texto: 'Clientes, planes, vigencias y renovaciones.' },
   { icono: 'report', nombre: 'Reportes', texto: 'Indicadores operativos para revisar el negocio.' },
   { icono: 'audit', nombre: 'Auditoría', texto: 'Consulta de eventos y cambios registrados.' },
@@ -211,6 +212,16 @@ export const SEGURIDAD: LimiteSeguridad[] = [
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: '¿Cómo empiezo: pago o prueba gratis?',
+    respuesta:
+      'Como prefieras. Puedes probar 3 días gratis con todas las funciones, o pagar tu plan desde esta página y crear tu empresa con el plan activo por 30 días. El pago se hace en Wompi y no hay renovación automática.',
+  },
+  {
+    pregunta: '¿Qué pasa cuando termina la prueba?',
+    respuesta:
+      'Si no has pagado, los módulos operativos se bloquean hasta que actives un plan. Tus datos no se borran: pagas desde «Gestock Premium» y sigues donde ibas.',
+  },
+  {
     pregunta: '¿Necesito instalar algo para usar Gestock?',
     respuesta:
       'No. Gestock se usa desde el navegador. Si tu navegador lo permite, puedes agregar el acceso a la pantalla de inicio, pero no necesitas descargar una aplicación.',
@@ -233,7 +244,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: '¿Qué hace el asistente de IA?',
     respuesta:
-      'Consulta los datos de tu empresa en modo lectura: stock bajo, productos sin movimiento, valor del inventario, existencias por bodega y sugerencias de reposición. También explica cómo hacer cada operación. Nunca modifica tu información.',
+      'Responde con los datos reales de tu empresa (stock bajo, ventas del mes, documentos pendientes, producción) y hace tareas que le pidas: crear productos, registrar entradas y salidas, ajustar stock o reportar incidencias. Antes de cambiar algo te muestra un resumen y solo lo ejecuta cuando pulsas «Confirmar».',
   },
   {
     pregunta: '¿Cómo protegen el acceso a mi cuenta?',

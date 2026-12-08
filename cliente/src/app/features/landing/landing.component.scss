@@ -10,27 +10,9 @@
   outline: none;
 }
 
-.defer-anchor {
-  scroll-margin-top: calc(var(--brand-nav-h) + 16px);
-}
-
-.defer-slot {
-  min-height: 320px;
-  background: var(--brand-bg);
-}
-
-.defer-slot--cta {
-  min-height: 280px;
-  background: var(--brand-espresso);
-}
-
-.defer-slot--footer {
-  min-height: 360px;
-  background: var(--brand-espresso);
-}
-
-@media (max-width: 640px) {
-  .defer-slot {
-    min-height: 240px;
-  }
+// Las secciones se renderizan de inmediato: los enlaces del menú (#planes,
+// #preguntas…) caen siempre en su sitio y el contenido es indexable.
+.landing > [id] {
+  display: block;
+  scroll-margin-top: calc(var(--brand-nav-h) + 12px);
 }

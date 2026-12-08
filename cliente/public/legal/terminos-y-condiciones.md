@@ -1,6 +1,6 @@
 # Términos y Condiciones de Uso de Gestock
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 ## 1. Identificación del prestador
 
@@ -32,13 +32,13 @@
 4. Gestock puede suspender la cuenta ante indicios de fraude, abuso, uso ilícito o riesgo de seguridad.
 5. El Cliente es responsable de las acciones de sus usuarios y de asignar permisos adecuados.
 
-## 4. Prueba gratuita
+## 4. Formas de empezar: prueba gratuita o pago directo
 
-1. Al completar el registro público se crea la cuenta de inmediato, sin aprobación manual, con una prueba gratuita de **7 días calendario** en el plan **Medio**.
-2. Durante la prueba, el servicio puede tener limitaciones funcionales o de capacidad.
-3. Al finalizar la prueba, si no hay pago, se aplican los **15 días de gracia** del plan antes de suspender el acceso. Los datos se conservan por el plazo de retención aplicable.
-4. La prueba es por empresa y no es acumulable con otras promociones, salvo indicación expresa.
-5. El Cliente puede contratar un plan pagado en cualquier momento durante la prueba; el cobro inicia en la fecha de contratación.
+1. El Cliente puede empezar de dos formas: **(a)** con una prueba gratuita de **3 días calendario** en el plan **Medio**, con todas las funciones habilitadas, o **(b)** pagando su plan desde la página de inicio antes de registrarse; en ese caso la empresa se crea con el plan activo por **30 días** desde el registro.
+2. El registro público crea la cuenta de inmediato, sin aprobación manual. Para usar un pago previo, el registro debe hacerse con el mismo correo con el que se pagó; cada pago activa una sola empresa.
+3. Al terminar la prueba sin pago, el acceso a los módulos operativos (catálogo, inventario, conteo físico, cargues, producción, reportes, mantenimiento y asistente) se **bloquea de inmediato**, sin días de gracia. La sesión, los usuarios, las notificaciones, la información legal y la opción de pagar siguen disponibles, y los datos se conservan por el plazo de retención aplicable.
+4. La prueba es una sola por empresa y no es acumulable con otras promociones, salvo indicación expresa de Gestock.
+5. El Cliente puede pagar en cualquier momento durante la prueba; el periodo pagado inicia en la fecha del pago.
 
 ## 5. Planes y precios
 
@@ -55,16 +55,16 @@
 
 ## 6. Pagos
 
-1. El pago se realiza por periodo (mensual o anual) mediante la pasarela habilitada (**Wompi** u otra).
+1. El pago se realiza por periodos mensuales mediante la pasarela habilitada (**Wompi**).
 2. Gestock no almacena datos completos de tarjetas; los procesa la pasarela.
-3. El Cliente autoriza el cobro del periodo contratado y, si aplica, la renovación automática, que puede desactivar antes del siguiente ciclo.
-4. Si el pago no se realiza, Gestock puede aplicar los **15 días de gracia** del plan y luego suspender el servicio.
+3. No hay renovación automática ni cobros recurrentes: cada periodo se paga de forma expresa. Si el Cliente paga antes de que venza su periodo, los nuevos 30 días se suman al final del periodo vigente.
+4. Cuando vence un periodo **pagado**, el plan conserva **15 días de gracia** con acceso completo; si al terminar la gracia no hay pago, los módulos operativos se bloquean hasta que se renueve. La prueba gratuita no tiene días de gracia.
 5. Los pagos realizados no son reembolsables por periodos ya consumidos, salvo los derechos que la ley reconozca al consumidor.
-6. Los pagos se procesan a través de Wompi. Si la pasarela no está habilitada, no se realizan cobros y la cuenta permanece en su periodo de prueba.
+6. Los pagos se procesan a través de Wompi. El acceso se activa cuando la pasarela aprueba la transacción; un pago rechazado no genera ningún cobro.
 
 ## 7. Cancelación, retracto y reversión
 
-1. El Cliente puede cancelar en cualquier momento desde la plataforma o por escrito. La cancelación produce efectos al final del periodo pagado.
+1. El Cliente puede cancelar en cualquier momento simplemente no renovando, o por escrito. La cancelación produce efectos al final del periodo pagado.
 2. **Retracto (ventas a distancia):** el consumidor puede ejercerlo dentro de los **5 días hábiles** siguientes a la celebración del contrato, salvo las excepciones legales. Gestock informará el derecho, el término y el procedimiento antes de la compra.
 3. **Devolución del dinero:** cuando proceda, se realizará dentro de los **15 días calendario** siguientes a la solicitud, por el mismo medio de pago, salvo acuerdo distinto.
 4. **Reversión del pago:** el consumidor puede solicitarla en los **5 días hábiles** siguientes a la transacción, en los casos del artículo 51 de la Ley 1480 de 2011 y el Decreto 587 de 2016.

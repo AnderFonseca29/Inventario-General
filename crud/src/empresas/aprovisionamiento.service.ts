@@ -1,5 +1,5 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { ConflictException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Moneda, Prisma } from '@prisma/client';
 import {
   CATALOGO_PERMISOS,
   PERMISOS_POR_ROL_SISTEMA,
@@ -7,9 +7,23 @@ import {
 } from '../common/constants/permisos';
 import { MODULOS_SISTEMA } from '../common/constants/modulos';
 
-/** Plan y duración de la prueba gratuita acordada (7 días, plan Medio). */
+/** Plan y duración de la prueba gratuita (3 días con el plan Medio, sin gracia). */
 export const PLAN_PRUEBA = 'pro';
-export const DIAS_PRUEBA = 7;
+export const DIAS_PRUEBA = 3;
+/** Días que cubre un pago mensual. */
+export const DIAS_PERIODO = 30;
+
+/** Plan pagado antes del registro (orden de la página pública ya aprobada). */
+export interface CompraPrevia {
+  ordenId: string;
+  planId: string;
+  referencia: string;
+  monto: Prisma.Decimal;
+  moneda: Moneda;
+  metodo: string | null;
+  wompiTransaccionId: string | null;
+  fechaPago: Date | null;
+}
 
 export interface DatosEmpresaNueva {
   nombre: string;
@@ -54,6 +68,7 @@ export class AprovisionamientoService {
     tx: Prisma.TransactionClient,
     empresa: DatosEmpresaNueva,
     administrador: DatosAdministradorNuevo,
+    compra?: CompraPrevia,
   ): Promise<ResultadoAprovisionamiento> {
     const nueva = await tx.empresa.create({
       data: {
@@ -115,7 +130,7 @@ export class AprovisionamientoService {
     }
 
     const plan = await tx.plan.findUnique({
-      where: { codigo: PLAN_PRUEBA },
+      where: compra ? { id: compra.planId } : { codigo: PLAN_PRUEBA },
       select: {
         id: true,
         codigo: true,
@@ -131,7 +146,7 @@ export class AprovisionamientoService {
 
     const inicio = new Date();
     const fin = new Date(inicio);
-    fin.setDate(fin.getDate() + DIAS_PRUEBA);
+    fin.setDate(fin.getDate() + (compra ? DIAS_PERIODO : DIAS_PRUEBA));
 
     const suscripcion = await tx.suscripcion.create({
       data: {
@@ -140,10 +155,36 @@ export class AprovisionamientoService {
         estado: 'ACTIVA',
         fechaInicio: inicio,
         fechaFin: fin,
-        diasGracia: plan.diasGracia,
+        // La prueba no tiene días de gracia: al vencer se bloquea.
+        diasGracia: compra ? plan.diasGracia : 0,
       },
       select: { id: true, fechaFin: true },
     });
+
+    if (compra) {
+      // La orden se consume una sola vez aunque dos registros lleguen a la vez.
+      const consumida = await tx.ordenPlan.updateMany({
+        where: { id: compra.ordenId, estado: 'PAGADO', usadaEn: null },
+        data: { usadaEn: inicio, empresaId: nueva.id },
+      });
+      if (consumida.count === 0) {
+        throw new ConflictException('Este pago ya se usó para crear otra empresa.');
+      }
+      await tx.pago.create({
+        data: {
+          empresaId: nueva.id,
+          suscripcionId: suscripcion.id,
+          monto: compra.monto,
+          moneda: compra.moneda,
+          metodo: compra.metodo ?? 'WOMPI',
+          referencia: compra.referencia,
+          wompiTransaccionId: compra.wompiTransaccionId,
+          estado: 'PAGADO',
+          fechaPago: compra.fechaPago ?? inicio,
+          registradoPorId: admin.id,
+        },
+      });
+    }
 
     await tx.historialSuscripcion.create({
       data: {
@@ -151,7 +192,9 @@ export class AprovisionamientoService {
         suscripcionId: suscripcion.id,
         estadoNuevo: 'ACTIVA',
         planNuevoId: plan.id,
-        motivo: `Prueba gratuita de ${DIAS_PRUEBA} días`,
+        motivo: compra
+          ? `Plan ${plan.nombre} pagado antes del registro (${compra.referencia})`
+          : `Prueba gratuita de ${DIAS_PRUEBA} días`,
         usuarioId: admin.id,
       },
     });

@@ -61,7 +61,7 @@
 }
 
 .hero__title span {
-  background: linear-gradient(100deg, var(--brand-emerald-700), var(--brand-indigo-600) 45%, var(--brand-emerald-700) 90%);
+  background: linear-gradient(100deg, var(--brand-cobalt-700), var(--brand-teal-600) 45%, var(--brand-cobalt-700) 90%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -608,27 +608,6 @@
   background: none;
 }
 
-.app-side__mark .mark-tile {
-  fill: var(--brand-primary);
-}
-
-.app-side__mark .mark-cara {
-  stroke: var(--brand-primary);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.app-side__mark .mark-cara--sup {
-  fill: var(--brand-primary-contrast);
-}
-
-.app-side__mark .mark-cara--izq {
-  fill: var(--brand-emerald-100);
-}
-
-.app-side__mark .mark-cara--der {
-  fill: var(--brand-emerald-300);
-}
 
 @media (max-width: 900px) {
   .hero__flotante--alerta {
@@ -683,13 +662,13 @@
 .hero__aurora i:nth-child(1) {
   top: -18%;
   right: -8%;
-  background: var(--brand-emerald-300);
+  background: var(--brand-cobalt-300);
 }
 
 .hero__aurora i:nth-child(2) {
   bottom: -30%;
   left: -12%;
-  background: var(--brand-emerald-200);
+  background: var(--brand-cobalt-200);
   animation-duration: 22s;
   animation-delay: -6s;
 }
@@ -746,8 +725,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--brand-emerald-500);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-emerald-500) 60%, transparent);
+  background: var(--brand-cobalt-500);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-cobalt-500) 60%, transparent);
   animation: hero-pulso 1.8s ease-out infinite;
 }
 
@@ -794,7 +773,7 @@
 
 .app-row:hover {
   transform: translateX(3px);
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
 }
 
 @keyframes hero-entra {
@@ -816,4 +795,16 @@
 
 .app-window__live + .app-window__demo {
   margin-left: 0;
+}
+
+.hero__nota {
+  margin: 14px 0 0;
+  color: var(--brand-text-muted);
+  font-size: 0.875rem;
+
+  a {
+    color: var(--brand-primary);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
 }

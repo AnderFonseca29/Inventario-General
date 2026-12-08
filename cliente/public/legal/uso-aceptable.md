@@ -1,6 +1,6 @@
 # Política de Uso Aceptable
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Esta política complementa los Términos y Condiciones y aplica a todos los usuarios de Gestock.
 

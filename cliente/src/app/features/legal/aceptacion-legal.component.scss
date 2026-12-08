@@ -23,7 +23,7 @@
 
 .al-kicker {
   margin: 0 0 6px;
-  color: var(--color-primary, #059669);
+  color: var(--color-primary, var(--brand-cobalt-600));
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -62,7 +62,7 @@
 }
 
 .al-documentos a {
-  color: #059669;
+  color: var(--brand-cobalt-600);
   font-size: 14px;
   font-weight: 700;
   text-decoration: underline;
@@ -94,7 +94,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  accent-color: var(--color-primary, #059669);
+  accent-color: var(--color-primary, var(--brand-cobalt-600));
 }
 
 .al-error {

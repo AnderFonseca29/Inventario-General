@@ -11,11 +11,11 @@
 
 :root {
   // Marca
-  --color-primary: var(--brand-emerald-700);
-  --color-primary-dark: var(--brand-emerald-800);
+  --color-primary: var(--brand-cobalt-700);
+  --color-primary-dark: var(--brand-cobalt-800);
   --color-primary-light: var(--brand-primary-soft);
-  --color-accent: var(--brand-indigo-600);
-  --color-accent-light: var(--brand-indigo-50);
+  --color-accent: var(--brand-teal-600);
+  --color-accent-light: var(--brand-teal-50);
 
   // Superficies
   --color-bg: var(--brand-bg);
@@ -28,7 +28,7 @@
 
   // Sidebar: el mismo fondo del menú público, con esmeralda en el activo.
   --color-sidebar: var(--brand-bg);
-  --color-sidebar-soft: var(--brand-emerald-100);
+  --color-sidebar-soft: var(--brand-cobalt-100);
   --color-sidebar-hover: var(--brand-surface-warm);
 
   // Estados
@@ -44,27 +44,27 @@
   // Gradientes
   --gradient-primary: linear-gradient(
     135deg,
-    var(--brand-emerald-600) 0%,
-    var(--brand-emerald-700) 55%,
-    var(--brand-emerald-800) 100%
+    var(--brand-cobalt-600) 0%,
+    var(--brand-cobalt-700) 55%,
+    var(--brand-cobalt-800) 100%
   );
   --gradient-dark: linear-gradient(
     160deg,
     var(--brand-neutral-950) 0%,
     var(--brand-neutral-900) 55%,
-    var(--brand-emerald-950) 100%
+    var(--brand-cobalt-950) 100%
   );
   --gradient-hero: linear-gradient(
     125deg,
-    var(--brand-emerald-600) 0%,
-    var(--brand-emerald-800) 45%,
+    var(--brand-cobalt-600) 0%,
+    var(--brand-cobalt-800) 45%,
     var(--brand-neutral-950) 100%
   );
   // Acento índigo para detalles decorativos (bordes activos, gráficos).
   --gradient-accent: linear-gradient(
     90deg,
-    var(--brand-emerald-500) 0%,
-    var(--brand-indigo-500) 100%
+    var(--brand-cobalt-500) 0%,
+    var(--brand-teal-500) 100%
   );
 
   // Radios
@@ -73,14 +73,14 @@
   --radius-sm: var(--brand-radius-sm);
 
   // Sombras grafito
-  --shadow-xs: 0 1px 2px rgba(12, 15, 14, 0.06);
-  --shadow-sm: 0 1px 2px rgba(12, 15, 14, 0.06), 0 1px 3px rgba(12, 15, 14, 0.05);
-  --shadow-md: 0 8px 24px -8px rgba(12, 15, 14, 0.18), 0 2px 6px -2px rgba(12, 15, 14, 0.06);
-  --shadow-lg: 0 28px 60px -16px rgba(12, 15, 14, 0.28);
-  --shadow-primary: 0 8px 20px -6px rgba(5, 150, 105, 0.45);
+  --shadow-xs: 0 1px 2px rgba(11, 16, 32, 0.06);
+  --shadow-sm: 0 1px 2px rgba(11, 16, 32, 0.06), 0 1px 3px rgba(11, 16, 32, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(11, 16, 32, 0.18), 0 2px 6px -2px rgba(11, 16, 32, 0.06);
+  --shadow-lg: 0 28px 60px -16px rgba(11, 16, 32, 0.28);
+  --shadow-primary: 0 8px 20px -6px rgba(42, 76, 208, 0.45);
 
   // Foco accesible
-  --ring: 0 0 0 4px rgba(5, 150, 105, 0.18);
+  --ring: 0 0 0 4px rgba(42, 76, 208, 0.18);
 
   // Tipografía
   --font: var(--brand-font-sans);

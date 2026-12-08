@@ -28,8 +28,8 @@
   gap: 6px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--brand-emerald-50);
-  color: var(--brand-emerald-800);
+  background: var(--brand-cobalt-50);
+  color: var(--brand-cobalt-800);
   font-size: 11px;
   font-weight: 650;
 }
@@ -38,7 +38,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--brand-emerald-500);
+  background: var(--brand-cobalt-500);
 }
 
 .notif-lista {
@@ -70,11 +70,11 @@
 }
 
 .notif-item.no-leida {
-  background: color-mix(in srgb, var(--brand-emerald-50) 75%, transparent);
+  background: color-mix(in srgb, var(--brand-cobalt-50) 75%, transparent);
 }
 
 .notif-item.no-leida:hover {
-  background: var(--brand-emerald-50);
+  background: var(--brand-cobalt-50);
 }
 
 .notif-punto {
@@ -87,7 +87,7 @@
 }
 
 .notif-punto.prioridad-media {
-  background: var(--brand-emerald-500);
+  background: var(--brand-cobalt-500);
 }
 
 .notif-punto.prioridad-alta {
@@ -151,7 +151,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--brand-emerald-700);
+  color: var(--brand-cobalt-700);
   font: inherit;
   font-size: 12.5px;
   font-weight: 650;
@@ -161,7 +161,7 @@
 
 .notif-accion:hover:not(:disabled),
 .notif-ver:hover {
-  background: var(--brand-emerald-50);
+  background: var(--brand-cobalt-50);
 }
 
 .notif-accion:disabled {

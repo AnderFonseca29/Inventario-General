@@ -23,6 +23,7 @@ import { Location } from '@angular/common';
 import { AuthService } from '../core/services/auth.service';
 import { ModulosStateService } from '../core/services/modulos-state.service';
 import { SuscripcionesService } from '../core/services/suscripciones.service';
+import { PlanEstadoService } from '../core/services/plan-estado.service';
 import { ToastService } from '../core/services/toast.service';
 import { NotificacionesService, rutaNotificacion } from '../core/services/notificaciones.service';
 import { Modulo } from '../core/models/modulo.model';
@@ -58,13 +59,6 @@ const NAV: NavSeccion[] = [
     items: [
       { label: 'Usuarios', icono: 'users', ruta: '/app/usuarios', permiso: 'usuarios.ver' },
       { label: 'Roles y permisos', icono: 'shield', ruta: '/app/roles', permiso: 'roles.ver' },
-      {
-        label: 'Módulos',
-        icono: 'settings',
-        ruta: '/app/modulos',
-        permiso: 'modulos.ver',
-        paraSuperAdmin: true,
-      },
       { label: 'Mi empresa', icono: 'building', ruta: '/app/mi-empresa', permiso: 'empresa.configurar' },
       { label: 'Empresas', icono: 'building', ruta: '/app/empresas', soloSuperAdmin: true },
       { label: 'Derechos y PQR', icono: 'mail', ruta: '/app/derechos', soloSuperAdmin: true },
@@ -80,6 +74,7 @@ const SECCION_OPERACION = 'Operación';
 const PERMISO_POR_CLAVE: Record<string, string | string[]> = {
   catalogo: 'catalogos.ver',
   inventario: 'inventario.ver',
+  conteos: 'inventario.ver',
   cargues: ['cargues.ver.propios', 'cargues.ver.todos'],
   produccion: 'produccion.ver',
   reportes: 'reportes.ver',
@@ -156,6 +151,7 @@ function leerPreferencia(): PreferenciaMenu {
 
         <button
           class="premium-card"
+          [class.premium-card--urgente]="plan.urgente()"
           type="button"
           (click)="abrirPremium()"
           [attr.aria-expanded]="premiumAbierto()"
@@ -164,7 +160,7 @@ function leerPreferencia(): PreferenciaMenu {
           <span class="premium-icon"><app-icon name="spark" /></span>
           <span class="premium-copy">
             <span class="premium-label">Gestock Premium</span>
-            <span class="premium-sub">Planes y beneficios</span>
+            <span class="premium-sub">{{ plan.etiqueta() }}</span>
           </span>
           <app-icon name="chevron" class="premium-chevron" />
         </button>
@@ -344,7 +340,34 @@ function leerPreferencia(): PreferenciaMenu {
         </header>
 
         <main class="content" #contenido>
-          <router-outlet />
+          @if (plan.bloqueado() && plan.requierePlan(url())) {
+            <section class="paywall" aria-labelledby="paywall-title">
+              <span class="paywall-icono"><app-icon name="lock" /></span>
+              <h1 id="paywall-title">
+                {{ plan.estado()?.tipo === 'prueba' ? 'Tu prueba gratuita terminó' : 'Tu plan venció' }}
+              </h1>
+              <p>
+                Tus datos están guardados y seguros. Para seguir registrando
+                inventario, cargues y producción, activa un plan.
+              </p>
+              @if (auth.esPropietario()) {
+                <button class="btn btn-primary btn-lg" type="button" (click)="abrirPremium()">
+                  <app-icon name="spark" /> Ver planes y pagar
+                </button>
+                <p class="paywall-nota">
+                  Pago seguro con Wompi. El acceso se reactiva apenas se aprueba el pago.
+                </p>
+              } @else {
+                <p class="paywall-nota">
+                  Pídele al propietario de la empresa que active el plan desde
+                  «Gestock Premium». Mientras tanto puedes consultar tus
+                  notificaciones y tu perfil.
+                </p>
+              }
+            </section>
+          } @else {
+            <router-outlet />
+          }
         </main>
       </div>
 
@@ -459,6 +482,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   private readonly router = inject(Router);
   private readonly modulosState = inject(ModulosStateService);
   private readonly suscripciones = inject(SuscripcionesService);
+  readonly plan = inject(PlanEstadoService);
   private readonly toast = inject(ToastService);
   private readonly notificacionesSvc = inject(NotificacionesService);
 
@@ -468,7 +492,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   readonly puedeConfigEmpresa = () => this.auth.hasPermiso('empresa.configurar');
   readonly puedeVerNotificaciones = () =>
     this.auth.hasPermiso('notificaciones.ver');
-  readonly puedeUsarIa = () => this.auth.hasPermiso('ia.usar');
+  readonly puedeUsarIa = () => this.auth.hasPermiso('ia.usar') && !this.plan.bloqueado();
 
   // Estado compartido con el centro de notificaciones: misma fuente en tiempo real.
   readonly notificaciones = this.notificacionesSvc.items;
@@ -494,13 +518,13 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
   // de operación. Para el resto se filtra cada módulo por su permiso.
   // Los módulos sin destino (no implementados o sin ruta) NO se muestran: en
   // producción el menú no debe tener entradas que no llevan a ninguna parte.
-  // El administrador los sigue viendo en la pantalla de Módulos.
   readonly modulosOperacion = computed<NavItem[]>(() => {
     if (this.esOperativo()) return [];
     return this.modulosState
       .menu()
       .filter((modulo) => {
-        if (modulo.tipo !== 'SISTEMA') return true;
+        // Solo módulos del sistema con pantalla real.
+        if (modulo.tipo !== 'SISTEMA') return false;
         const permiso = PERMISO_POR_CLAVE[modulo.clave];
         if (!permiso) return false;
         return Array.isArray(permiso)
@@ -511,7 +535,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
       .filter((item) => !item.pronto);
   });
 
-  private readonly url = signal(this.router.url);
+  readonly url = signal(this.router.url);
   private readonly location = inject(Location);
   /** Navegaciones dentro del panel: si hay historial propio se vuelve atrás. */
   private navegaciones = 0;
@@ -626,6 +650,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
     this.reloj = setInterval(() => this.ahora.set(new Date()), 1000);
 
     this.modulosState.cargar();
+    this.plan.cargar();
 
     // Canal SSE unico para toda la sesion. Solo si el rol puede ver
     // notificaciones: el backend rechaza el stream sin el permiso.
@@ -887,6 +912,7 @@ export class ShellComponent implements OnDestroy, AfterViewInit {
 const ICONO_POR_RUTA: Record<string, string> = {
   '/catalogos': 'tag',
   '/inventario': 'warehouse',
+  '/conteos': 'clipboard',
   '/mantenimiento': 'wrench',
 };
 

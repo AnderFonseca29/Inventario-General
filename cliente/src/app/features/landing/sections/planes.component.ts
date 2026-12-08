@@ -14,8 +14,8 @@ import { NOTA_PRECIOS, PLANES } from '../landing.data';
           <span class="brand-eyebrow">Planes</span>
           <h2 id="planes-title" class="brand-h2">Un precio para cada tamaño de operación</h2>
           <p class="brand-lead">
-            Los límites salen de la configuración de los planes de Gestock. Elige
-            el que corresponda a tu equipo y a tus bodegas.
+            Paga tu plan hoy y crea tu empresa con todo activo, o pruébalo 3 días
+            gratis. Pago mensual en Wompi, sin permanencia ni renovación automática.
           </p>
         </div>
 
@@ -57,10 +57,12 @@ import { NOTA_PRECIOS, PLANES } from '../landing.data';
                 class="brand-btn brand-btn--block"
                 [class.brand-btn--primary]="plan.destacado"
                 [class.brand-btn--secondary]="!plan.destacado"
-                routerLink="/registro"
+                routerLink="/pagar"
+                [queryParams]="{ plan: plan.codigo }"
               >
-                Elegir {{ plan.nombre }}
+                Pagar {{ plan.nombre }}
               </a>
+              <a class="planes__prueba" routerLink="/registro">o pruébalo 3 días gratis</a>
             </article>
           }
         </div>

@@ -1,0 +1,52 @@
+// Pantalla «Activa tu plan» y aviso de prueba en el menú (shell).
+
+// Plan vencido: reemplaza el contenido de los módulos que exigen plan.
+.paywall {
+  max-width: 560px;
+  margin: 8vh auto 0;
+  padding: 36px 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+
+  h1 {
+    margin: 16px 0 8px;
+    color: var(--color-text);
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0 auto 20px;
+    max-width: 440px;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+}
+
+.paywall-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--brand-ochre-soft);
+  color: var(--brand-ochre-deep);
+
+  app-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.paywall .paywall-nota {
+  margin: 14px auto 0;
+  font-size: 0.8125rem;
+}
+
+.premium-card--urgente {
+  border-color: var(--brand-ochre) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-ochre) 22%, transparent);
+}

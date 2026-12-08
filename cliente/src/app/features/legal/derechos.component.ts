@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/icons';
+import { BrandMarkComponent } from '../../shared/brand-mark.component';
 import {
   ConsultaDerechos,
   DerechosService,
@@ -21,7 +22,7 @@ type CampoFormulario =
 
 @Component({
   selector: 'app-derechos',
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, DatePipe, BrandMarkComponent],
   templateUrl: './derechos.component.html',
   styleUrl: './derechos.component.scss',
 })

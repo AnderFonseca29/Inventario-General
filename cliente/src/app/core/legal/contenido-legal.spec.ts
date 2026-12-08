@@ -11,12 +11,13 @@ function leer(archivo: string): string {
 }
 
 describe('contenido legal publicado', () => {
-  it('la prueba gratuita anunciada es de 7 días con el plan Medio', () => {
+  it('anuncia la prueba de 3 días (plan Medio, sin gracia) y el pago directo', () => {
     const terminos = leer('terminos-y-condiciones.md');
-    expect(terminos).toContain('7 días calendario');
+    expect(terminos).toContain('3 días calendario');
     expect(terminos).toContain('plan **Medio**');
-    expect(terminos).not.toContain('3 días calendario');
-    expect(terminos).not.toContain('1 día de gracia');
+    expect(terminos).toContain('pagando su plan desde la página de inicio');
+    expect(terminos).toContain('La prueba gratuita no tiene días de gracia');
+    expect(terminos).not.toContain('7 días calendario');
   });
 
   it('no anuncia un formulario de contacto que no existe', () => {

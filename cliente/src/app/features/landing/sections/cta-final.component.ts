@@ -17,13 +17,16 @@ import { DecorLeavesComponent } from './decor-leaves.component';
         <span class="cta__eyebrow">Empieza por ordenar lo que ya tienes</span>
         <h2 id="cta-title">Tu próxima operación puede empezar con los datos en su lugar.</h2>
         <p>
-          Crea tu cuenta y revisa cómo Gestock organiza inventario, cargues,
-          producción y membresías para tu empresa.
+          Pruébalo 3 días gratis o activa tu plan hoy y empieza con inventario,
+          conteos, cargues y producción en orden.
         </p>
-        <a class="brand-btn brand-btn--inverse brand-btn--lg" routerLink="/registro">
-          Crear cuenta
-          <app-brand-icon name="arrow" class="brand-icon" />
-        </a>
+        <div class="cta__acciones">
+          <a class="brand-btn brand-btn--inverse brand-btn--lg" routerLink="/registro">
+            Probar 3 días gratis
+            <app-brand-icon name="arrow" class="brand-icon" />
+          </a>
+          <a class="brand-btn brand-btn--ghost brand-btn--lg cta__pagar" routerLink="/pagar">Pagar mi plan</a>
+        </div>
       </div>
     </section>
   `,

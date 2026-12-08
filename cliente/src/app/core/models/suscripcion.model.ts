@@ -27,3 +27,23 @@ export interface ResultadoPago {
   monto: number;
   moneda: string;
 }
+
+/** Estado del plan de la empresa (prueba, pagado, cortesía o vencido). */
+export interface EstadoAcceso {
+  tipo: 'prueba' | 'pagado' | 'cortesia' | 'sin_plan';
+  plan: { codigo: string; nombre: string } | null;
+  venceEl: string | null;
+  bloqueaEl: string | null;
+  diasRestantes: number | null;
+  enGracia: boolean;
+  bloqueado: boolean;
+}
+
+/** Compra del plan desde la página pública (antes de crear la empresa). */
+export interface CompraPublica {
+  estado: 'aprobado' | 'pendiente' | 'fallido';
+  referencia: string;
+  email: string;
+  usada: boolean;
+  plan: { codigo: string; nombre: string; precioMensual: number };
+}

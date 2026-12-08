@@ -60,4 +60,6 @@ export interface RegistroRequest {
   aceptaTerminos: boolean;
   versionLegal?: string;
   captchaToken?: string;
+  /** Referencia de un plan pagado desde la página pública. */
+  ordenPago?: string;
 }

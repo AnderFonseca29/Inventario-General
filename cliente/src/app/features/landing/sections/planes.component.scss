@@ -142,3 +142,18 @@
     min-height: 0;
   }
 }
+
+.planes__prueba {
+  display: block;
+  margin-top: 10px;
+  color: var(--brand-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--brand-primary);
+    text-decoration: underline;
+  }
+}

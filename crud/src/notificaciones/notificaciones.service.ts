@@ -48,6 +48,7 @@ const ICONO_PRIORIDAD: Record<PrioridadNotificacion, string> = {
 /** Módulos que existen en la app; el resto abre el centro de notificaciones. */
 const MODULOS_APP = new Set([
   'inventario',
+  'conteos',
   'cargues',
   'produccion',
   'mantenimiento',

@@ -67,6 +67,7 @@ function crearServicio(
     {} as never,
     {} as never,
     {} as never,
+    { validarParaRegistro: jest.fn() } as never,
   );
 
   const interno = servicio as unknown as ServicioInterno;

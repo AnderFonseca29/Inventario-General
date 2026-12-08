@@ -20,23 +20,23 @@
 }
 
 .estado-canal.activo {
-  color: var(--brand-emerald-800);
-  border-color: var(--brand-emerald-200);
-  background: var(--brand-emerald-50);
+  color: var(--brand-cobalt-800);
+  border-color: var(--brand-cobalt-200);
+  background: var(--brand-cobalt-50);
 }
 
 .estado-canal.activo .punto {
-  background: var(--brand-emerald-500);
+  background: var(--brand-cobalt-500);
   animation: nf-latido 2.4s ease-in-out infinite;
 }
 
 @keyframes nf-latido {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 0 0 rgba(58, 99, 230, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+    box-shadow: 0 0 0 5px rgba(58, 99, 230, 0);
   }
 }
 
@@ -115,7 +115,7 @@
 
 .nf-tabs button.activa {
   background: var(--color-surface);
-  color: var(--brand-emerald-800);
+  color: var(--brand-cobalt-800);
   box-shadow: var(--brand-shadow-xs);
 }
 
@@ -123,7 +123,7 @@
   min-width: 20px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--brand-emerald-600);
+  background: var(--brand-cobalt-600);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -183,18 +183,18 @@
 }
 
 .nf-filtro:hover {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
   color: var(--color-text);
 }
 
 .nf-filtro.activo {
-  border-color: var(--brand-emerald-600);
-  background: var(--brand-emerald-50);
-  color: var(--brand-emerald-800);
+  border-color: var(--brand-cobalt-600);
+  background: var(--brand-cobalt-50);
+  color: var(--brand-cobalt-800);
 }
 
 .nf-filtro.activo span {
-  background: var(--brand-emerald-600);
+  background: var(--brand-cobalt-600);
   color: #fff;
 }
 
@@ -264,11 +264,11 @@
 }
 
 .nf-item.no-leida {
-  background: color-mix(in srgb, var(--brand-emerald-50) 70%, transparent);
+  background: color-mix(in srgb, var(--brand-cobalt-50) 70%, transparent);
 }
 
 .nf-item.no-leida:hover {
-  background: var(--brand-emerald-50);
+  background: var(--brand-cobalt-50);
 }
 
 @keyframes nf-entrar {
@@ -299,8 +299,8 @@
 }
 
 .nf-item.no-leida .nf-icono {
-  background: var(--brand-emerald-100);
-  color: var(--brand-emerald-700);
+  background: var(--brand-cobalt-100);
+  color: var(--brand-cobalt-700);
 }
 
 .nf-item.prioridad-critica .nf-icono {
@@ -330,7 +330,7 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--brand-emerald-500);
+  background: var(--brand-cobalt-500);
 }
 
 .nf-linea h3 {
@@ -469,9 +469,9 @@
   align-items: flex-start;
   gap: 9px;
   padding: 11px 12px;
-  border: 1px solid var(--brand-emerald-200);
+  border: 1px solid var(--brand-cobalt-200);
   border-radius: var(--radius-sm);
-  background: var(--brand-emerald-50);
+  background: var(--brand-cobalt-50);
   margin-bottom: 12px;
 }
 
@@ -487,7 +487,7 @@
 .tg-estado strong {
   display: block;
   font-size: 12.5px;
-  color: var(--brand-emerald-800);
+  color: var(--brand-cobalt-800);
 }
 
 .tg-estado span {

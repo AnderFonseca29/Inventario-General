@@ -13,8 +13,8 @@ import { PREGUNTAS } from '../landing.data';
           <span class="brand-eyebrow">Preguntas</span>
           <h2 id="faq-title" class="brand-h2">Lo que conviene saber antes de empezar</h2>
           <p class="brand-lead">
-            Respuestas directas sobre el alcance actual de Gestock. Si una
-            respuesta depende de una decisión pendiente, no la inventamos.
+            Respuestas directas sobre lo que Gestock hace hoy, cómo se paga y
+            qué pasa con tus datos. Si te queda una duda, escríbenos desde Contacto.
           </p>
         </div>
 

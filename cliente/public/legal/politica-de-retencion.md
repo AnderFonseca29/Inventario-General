@@ -1,6 +1,6 @@
 # Política de Retención y Eliminación de Datos Personales
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Esta política define cuánto tiempo conserva Gestock los datos personales, cómo los elimina o anonimiza y qué evidencia queda de cada purga. Aplica a Gestock como **Responsable** de los datos de sus usuarios y como **Encargada** de los datos que las empresas-cliente cargan en la plataforma.
 

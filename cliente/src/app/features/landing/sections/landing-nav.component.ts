@@ -35,7 +35,7 @@ import { ENLACES_NAVEGACION } from '../landing.data';
 
         <div class="nav__actions">
           <a class="brand-btn brand-btn--ghost" routerLink="/login">Iniciar sesión</a>
-          <a class="brand-btn brand-btn--primary" routerLink="/registro">Comenzar</a>
+          <a class="brand-btn brand-btn--primary" routerLink="/registro">Probar gratis</a>
         </div>
 
         <button
@@ -87,7 +87,7 @@ import { ENLACES_NAVEGACION } from '../landing.data';
             Iniciar sesión
           </a>
           <a class="brand-btn brand-btn--primary brand-btn--block" routerLink="/registro" (click)="cerrar()">
-            Comenzar
+            Probar 3 días gratis
           </a>
         </div>
 

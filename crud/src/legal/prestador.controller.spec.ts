@@ -41,4 +41,12 @@ describe('PrestadorController', () => {
     expect(r.completo).toBe(false);
     expect(r.faltantes).toContain('NIT');
   });
+
+  it('si el responsable de datos es un teléfono, lo usa como teléfono y la empresa responde', () => {
+    const r = crear({
+      LEGAL: { ...obligatorios, LEGAL_RESPONSABLE_DATOS: '3223656923' },
+    }).datos();
+    expect(r.datos.TELEFONO).toBe('3223656923');
+    expect(r.datos.RESPONSABLE_DATOS).toBe('Gestock S.A.S.');
+  });
 });

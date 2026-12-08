@@ -7,6 +7,8 @@ import {
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { WompiService, WompiTransaction } from './wompi.service';
+import { AccesoService } from './acceso.service';
+import { CompraPublicaService, PREFIJO_COMPRA } from './compra-publica.service';
 
 export interface PlanPlataforma {
   id: string;
@@ -43,6 +45,8 @@ export class SuscripcionesPagosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly wompi: WompiService,
+    private readonly compra: CompraPublicaService,
+    private readonly acceso: AccesoService,
   ) {}
 
   /** Planes reales de la base de datos: la interfaz no repite precios quemados. */
@@ -158,6 +162,10 @@ export class SuscripcionesPagosService {
     // La firma del evento no cubre la referencia: se confirma contra la API
     // antes de cambiar el estado de una suscripción.
     const transaccion = await this.wompi.consultarTransaccion(datos.transaction.id);
+    if (transaccion.reference.startsWith(PREFIJO_COMPRA)) {
+      await this.compra.aplicar(transaccion);
+      return { procesado: true, referencia: transaccion.reference };
+    }
     await this.aplicarTransaccion(transaccion);
     return { procesado: true, referencia: transaccion.reference };
   }
@@ -230,68 +238,86 @@ export class SuscripcionesPagosService {
       transaccion.status_message ? `: ${transaccion.status_message}` : ''
     }`;
 
-    return this.prisma.$transaction(
-      async (tx) => {
-        // Reclamo atómico: si dos webhooks (o el redirect y el webhook) llegan
-        // a la vez, solo uno pasa de PENDIENTE a final. Así no se duplica el
-        // historial ni se reactiva dos veces la suscripción.
-        const reclamado = await tx.pago.updateMany({
-          where: { id: pago.id, estado: 'PENDIENTE' },
-          data: {
-            estado: estadoPago,
-            wompiTransaccionId: transaccion.id,
-            fechaPago: aprobado ? ahora : undefined,
-            metodo: transaccion.payment_method_type ?? 'WOMPI',
-          },
-        });
-
-        const actual = await tx.pago.findUniqueOrThrow({ where: { id: pago.id } });
-        if (reclamado.count === 0) {
-          if (actual.wompiTransaccionId && actual.wompiTransaccionId !== transaccion.id) {
-            throw new BadRequestException('La transacción no coincide con la orden');
-          }
-          return actual;
-        }
-
-        if (aprobado) {
-          await tx.suscripcion.updateMany({
-            where: {
-              empresaId: pago.empresaId,
-              id: { not: pago.suscripcionId! },
-              estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+    return this.prisma
+      .$transaction(
+        async (tx) => {
+          // Reclamo atómico: si dos webhooks (o el redirect y el webhook) llegan
+          // a la vez, solo uno pasa de PENDIENTE a final. Así no se duplica el
+          // historial ni se reactiva dos veces la suscripción.
+          const reclamado = await tx.pago.updateMany({
+            where: { id: pago.id, estado: 'PENDIENTE' },
+            data: {
+              estado: estadoPago,
+              wompiTransaccionId: transaccion.id,
+              fechaPago: aprobado ? ahora : undefined,
+              metodo: transaccion.payment_method_type ?? 'WOMPI',
             },
-            data: { estado: 'CANCELADA', fechaFin: ahora },
           });
-        }
 
-        const suscripcionAnterior = await tx.suscripcion.findUniqueOrThrow({
-          where: { id: pago.suscripcionId! },
-          select: { estado: true },
-        });
+          const actual = await tx.pago.findUniqueOrThrow({ where: { id: pago.id } });
+          if (reclamado.count === 0) {
+            if (actual.wompiTransaccionId && actual.wompiTransaccionId !== transaccion.id) {
+              throw new BadRequestException('La transacción no coincide con la orden');
+            }
+            return actual;
+          }
 
-        const suscripcion = await tx.suscripcion.update({
-          where: { id: pago.suscripcionId! },
-          data: {
-            estado: estadoSuscripcion,
-            fechaInicio: aprobado ? ahora : undefined,
-            fechaFin: aprobado ? new Date(ahora.getTime() + 30 * 24 * 60 * 60 * 1000) : ahora,
-          },
-        });
+          // Renovar no hace perder días: el nuevo periodo empieza cuando
+          // termina el vigente (si aún no ha vencido).
+          let inicioPeriodo = ahora;
+          if (aprobado) {
+            const vigente = await tx.suscripcion.findFirst({
+              where: {
+                empresaId: pago.empresaId,
+                id: { not: pago.suscripcionId! },
+                estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+                fechaFin: { gt: ahora },
+              },
+              orderBy: { fechaFin: 'desc' },
+              select: { fechaFin: true },
+            });
+            if (vigente?.fechaFin) inicioPeriodo = vigente.fechaFin;
+            await tx.suscripcion.updateMany({
+              where: {
+                empresaId: pago.empresaId,
+                id: { not: pago.suscripcionId! },
+                estado: { in: ['ACTIVA', 'EN_GRACIA'] },
+              },
+              data: { estado: 'CANCELADA', fechaFin: ahora },
+            });
+          }
 
-        await tx.historialSuscripcion.create({
-          data: {
-            empresaId: pago.empresaId,
-            suscripcionId: suscripcion.id,
-            estadoAnterior: suscripcionAnterior.estado,
-            estadoNuevo: estadoSuscripcion,
-            motivo,
-          },
-        });
+          const suscripcionAnterior = await tx.suscripcion.findUniqueOrThrow({
+            where: { id: pago.suscripcionId! },
+            select: { estado: true },
+          });
 
-        return actual;
-      },
-      { maxWait: 10_000, timeout: 15_000 },
-    );
+          const suscripcion = await tx.suscripcion.update({
+            where: { id: pago.suscripcionId! },
+            data: {
+              estado: estadoSuscripcion,
+              fechaInicio: aprobado ? ahora : undefined,
+              fechaFin: aprobado
+                ? new Date(inicioPeriodo.getTime() + 30 * 24 * 60 * 60 * 1000)
+                : ahora,
+            },
+          });
+
+          await tx.historialSuscripcion.create({
+            data: {
+              empresaId: pago.empresaId,
+              suscripcionId: suscripcion.id,
+              estadoAnterior: suscripcionAnterior.estado,
+              estadoNuevo: estadoSuscripcion,
+              motivo,
+            },
+          });
+
+          return actual;
+        },
+        { maxWait: 10_000, timeout: 15_000 },
+      )
+      .finally(() => this.acceso.invalidar(pago.empresaId));
   }
 
   private aCentavos(valor: { toString(): string }): number {

@@ -2,8 +2,8 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(60% 50% at 85% 10%, color-mix(in srgb, var(--brand-emerald-300) 18%, transparent), transparent 70%),
-    radial-gradient(50% 45% at 5% 95%, color-mix(in srgb, var(--brand-emerald-400) 12%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 85% 10%, color-mix(in srgb, var(--brand-cobalt-300) 18%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 5% 95%, color-mix(in srgb, var(--brand-cobalt-400) 12%, transparent), transparent 70%),
     var(--brand-bg);
 }
 
@@ -51,7 +51,7 @@
 }
 
 .vista__tab:hover {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
   transform: translateX(4px);
 }
 
@@ -73,8 +73,8 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--brand-emerald-50);
-  color: var(--brand-emerald-700);
+  background: var(--brand-cobalt-50);
+  color: var(--brand-cobalt-700);
   font-weight: 750;
   transition:
     background 0.25s,

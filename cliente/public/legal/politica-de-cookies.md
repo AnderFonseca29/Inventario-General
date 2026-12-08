@@ -1,6 +1,6 @@
 # Política de Cookies y Tecnologías Similares
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 >
 > Control de cambios: 1 de noviembre de 2026 — se alinean los nombres reales de las claves y se documenta el registro del consentimiento en el servidor.
 

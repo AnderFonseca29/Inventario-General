@@ -18,6 +18,7 @@ import { AuditoriaService } from '../auditoria/auditoria.service';
 import { PermisosCacheService } from '../common/cache/permisos-cache.service';
 import { AuthenticatedUser } from '../common/types/authenticated-user';
 import { DIAS_PRUEBA, AprovisionamientoService } from '../empresas/aprovisionamiento.service';
+import { CompraPublicaService } from '../suscripciones/compra-publica.service';
 import {
   DOCUMENTOS_LEGALES_VIGENTES,
   VERSION_DOCUMENTOS_LEGALES,
@@ -65,6 +66,7 @@ export class AuthService {
     private readonly captcha: CaptchaService,
     private readonly codigos: CodigosService,
     private readonly correo: CorreoService,
+    private readonly compraPublica: CompraPublicaService,
   ) {}
 
   private readonly logger = new Logger(AuthService.name);
@@ -648,6 +650,11 @@ export class AuthService {
       }
     }
 
+    // Plan pagado antes de registrarse: se valida antes de gastar el código.
+    const compra = dto.ordenPago
+      ? await this.compraPublica.validarParaRegistro(dto.ordenPago, email)
+      : undefined;
+
     // El correo se comprueba con el codigo enviado en el paso 1. Se canjea al
     // final de las validaciones para no gastarlo si otro dato falla.
     await this.codigos.canjear(email, 'REGISTRO', dto.codigoVerificacion);
@@ -679,6 +686,7 @@ export class AuthService {
             passwordHash,
             emailVerificado: true,
           },
+          compra,
         );
 
         // La versión y el hash los fija el servidor: el navegador solo envía
@@ -717,7 +725,8 @@ export class AuthService {
         nombre: alta.empresa.nombre,
         nit: alta.empresa.nit,
         plan: alta.plan.codigo,
-        diasPrueba: DIAS_PRUEBA,
+        diasPrueba: compra ? 0 : DIAS_PRUEBA,
+        ordenPago: compra?.referencia ?? null,
       },
       ip,
     });
@@ -727,7 +736,9 @@ export class AuthService {
       asunto: 'Bienvenido a Gestock',
       titulo: `¡Bienvenido a Gestock, ${dto.nombreAdmin.split(' ')[0]}!`,
       parrafos: [
-        `La cuenta de ${alta.empresa.nombre} quedó creada. Tienes ${DIAS_PRUEBA} días de prueba con todas las funciones.`,
+        compra
+          ? `La cuenta de ${alta.empresa.nombre} quedó creada con el plan ${alta.plan.nombre} activo por 30 días. ¡Gracias por tu pago!`
+          : `La cuenta de ${alta.empresa.nombre} quedó creada. Tienes ${DIAS_PRUEBA} días de prueba con todas las funciones; después necesitarás un plan para seguir usando el inventario.`,
         'Para empezar: crea tus categorías y productos en Catálogos, registra tus bodegas y carga el stock inicial con un documento de entrada.',
         'El asistente de Gestock dentro del inventario te guía paso a paso y analiza tus datos.',
       ],

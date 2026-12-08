@@ -41,84 +41,26 @@ import { PLANES } from './landing.data';
         <app-landing-hero />
         <app-cinta-capacidades />
 
-      <div id="para-quien" class="defer-anchor" aria-hidden="false">
-        @defer (on viewport; prefetch on idle) {
-          <app-para-quien />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-para-quien id="para-quien" />
 
-      <div id="caracteristicas" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-caracteristicas />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-caracteristicas id="caracteristicas" />
 
-      <div id="modulos" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-modulos />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-modulos id="modulos" />
 
-      <div id="vista-previa" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-vista-previa />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-vista-previa id="vista-previa" />
 
-      <div id="como-funciona" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-como-funciona />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-como-funciona id="como-funciona" />
 
-      <div id="seguridad" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-seguridad />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-seguridad id="seguridad" />
 
-      <div id="planes" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-planes />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-planes id="planes" />
 
-      <div id="preguntas" class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-faq />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot" aria-hidden="true"></div>
-        }
-      </div>
+      <app-faq id="preguntas" />
 
-      <div class="defer-anchor">
-        @defer (on viewport; prefetch on idle) {
-          <app-cta-final />
-        } @placeholder (minimum 100ms) {
-          <div class="defer-slot defer-slot--cta" aria-hidden="true"></div>
-        }
-      </div>
+      <app-cta-final />
     </main>
 
-    @defer (on viewport; prefetch on idle) {
-      <app-site-footer />
-    } @placeholder (minimum 100ms) {
-      <div class="defer-slot defer-slot--footer" aria-hidden="true"></div>
-    }
+    <app-site-footer />
     </div>
   `,
   styleUrl: './landing.component.scss',

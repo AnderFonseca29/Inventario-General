@@ -18,6 +18,7 @@ import { RolesModule } from './roles/roles.module';
 import { ModulosModule } from './modulos/modulos.module';
 import { CatalogosModule } from './catalogos/catalogos.module';
 import { InventarioModule } from './inventario/inventario.module';
+import { ConteosModule } from './conteos/conteos.module';
 import { CarguesModule } from './cargues/cargues.module';
 import { ProduccionModule } from './produccion/produccion.module';
 import { MembresiaModule } from './membresia/membresia.module';
@@ -25,6 +26,7 @@ import { ReportesModule } from './reportes/reportes.module';
 import { ResumenModule } from './resumen/resumen.module';
 import { PermisosModule } from './permisos/permisos.module';
 import { SuscripcionesModule } from './suscripciones/suscripciones.module';
+import { AccesoPlanGuard } from './common/guards/acceso-plan.guard';
 import { DerechosModule } from './derechos/derechos.module';
 import { LegalModule } from './legal/legal.module';
 import { CookiesModule } from './cookies/cookies.module';
@@ -58,6 +60,7 @@ import { TenantGuard } from './common/guards/tenant.guard';
     ModulosModule,
     CatalogosModule,
     InventarioModule,
+    ConteosModule,
     CarguesModule,
     ProduccionModule,
     MembresiaModule,
@@ -85,6 +88,7 @@ import { TenantGuard } from './common/guards/tenant.guard';
     { provide: APP_GUARD, useClass: TenantGuard },
     { provide: APP_GUARD, useClass: SuperAdminGuard },
     { provide: APP_GUARD, useClass: PropietarioGuard },
+    { provide: APP_GUARD, useClass: AccesoPlanGuard },
   ],
 })
 export class AppModule {}

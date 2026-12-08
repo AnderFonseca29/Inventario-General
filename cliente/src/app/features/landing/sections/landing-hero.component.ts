@@ -4,10 +4,18 @@ import { BrandIconComponent } from '../../../shared/brand-icon.component';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 import { DecorLeavesComponent } from './decor-leaves.component';
 import { ContadorDirective } from '../../../shared/directives/contador.directive';
+import { BrandMarkComponent } from '../../../shared/brand-mark.component';
 
 @Component({
   selector: 'app-landing-hero',
-  imports: [RouterLink, BrandIconComponent, RevealDirective, DecorLeavesComponent, ContadorDirective],
+  imports: [
+    RouterLink,
+    BrandIconComponent,
+    RevealDirective,
+    DecorLeavesComponent,
+    ContadorDirective,
+    BrandMarkComponent,
+  ],
   template: `
     <section class="landing-hero" aria-labelledby="hero-title">
       <div class="hero__aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -34,13 +42,17 @@ import { ContadorDirective } from '../../../shared/directives/contador.directive
 
           <div class="hero__actions">
             <a class="brand-btn brand-btn--primary brand-btn--lg" routerLink="/registro">
-              Crear cuenta
+              Probar 3 días gratis
               <app-brand-icon name="arrow" class="brand-icon" />
             </a>
-            <a class="brand-btn brand-btn--secondary brand-btn--lg" href="#como-funciona">
-              Ver cómo funciona
+            <a class="brand-btn brand-btn--secondary brand-btn--lg" routerLink="/pagar">
+              Pagar mi plan
             </a>
           </div>
+          <p class="hero__nota">
+            Sin tarjeta para la prueba · Planes desde $60.000/mes ·
+            <a href="#planes">Comparar planes</a>
+          </p>
 
           <ul class="hero__checks" aria-label="Características de la plataforma">
             <li><app-brand-icon name="check" class="brand-icon" /> Asistente de IA incluido</li>
@@ -66,12 +78,7 @@ import { ContadorDirective } from '../../../shared/directives/contador.directive
 
             <div class="app-window__body">
               <aside class="app-side" aria-hidden="true">
-                <svg class="app-side__mark" viewBox="0 0 64 64" aria-hidden="true">
-                  <rect class="mark-tile" width="64" height="64" rx="16" />
-                  <path class="mark-cara mark-cara--izq" d="M16.4 24 32 33v18l-15.6-9z" />
-                  <path class="mark-cara mark-cara--der" d="M32 33l15.6-9v18L32 51z" />
-                  <path class="mark-cara mark-cara--sup" d="M32 15l15.6 9L32 33l-15.6-9z" />
-                </svg>
+                <app-brand-mark class="app-side__mark" [conTexto]="false" [tamano]="'sm'" />
                 <span class="app-side__item app-side__item--active"><app-brand-icon name="chart" class="brand-icon" /> Resumen</span>
                 <span class="app-side__item"><app-brand-icon name="box" class="brand-icon" /> Inventario</span>
                 <span class="app-side__item"><app-brand-icon name="truck" class="brand-icon" /> Cargues</span>

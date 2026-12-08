@@ -3,7 +3,6 @@ import {
   authGuard,
   permisoAlgunoGuard,
   permisoGuard,
-  permisoOSuperAdminGuard,
   superAdminGuard,
 } from './core/guards/auth.guards';
 
@@ -25,6 +24,18 @@ export const routes: Routes = [
     path: 'recuperar',
     loadComponent: () =>
       import('./features/auth/recuperar.component').then((m) => m.RecuperarComponent),
+  },
+  {
+    path: 'pagar',
+    loadComponent: () =>
+      import('./features/compra/pagar-plan.component').then((m) => m.PagarPlanComponent),
+  },
+  {
+    path: 'registro/pago',
+    loadComponent: () =>
+      import('./features/compra/resultado-compra.component').then(
+        (m) => m.ResultadoCompraComponent,
+      ),
   },
   {
     path: 'registro',
@@ -62,13 +73,15 @@ export const routes: Routes = [
         canActivate: [permisoGuard('roles.ver')],
       },
       {
-        path: 'modulos',
+        path: 'conteos',
         loadComponent: () =>
-          import('./features/modulos/modulos.component').then(
-            (m) => m.ModulosComponent,
+          import('./features/conteos/conteos.component').then(
+            (m) => m.ConteosComponent,
           ),
-        canActivate: [permisoOSuperAdminGuard('modulos.ver')],
+        canActivate: [permisoGuard('inventario.ver')],
       },
+      // La antigua administración de módulos se retiró: el menú es fijo.
+      { path: 'modulos', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'catalogos',
         loadComponent: () =>

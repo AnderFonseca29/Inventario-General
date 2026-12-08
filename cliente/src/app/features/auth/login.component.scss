@@ -14,14 +14,14 @@
   --brand-text: #eef2f0;
   --brand-text-muted: #a1aba6;
   --brand-border: rgba(255, 255, 255, 0.08);
-  --brand-primary: var(--brand-emerald-300);
-  --brand-primary-dark: var(--brand-emerald-300);
-  --brand-ochre-deep: var(--brand-indigo-400);
-  --brand-olive: var(--brand-emerald-400);
+  --brand-primary: var(--brand-cobalt-300);
+  --brand-primary-dark: var(--brand-cobalt-300);
+  --brand-ochre-deep: var(--brand-teal-400);
+  --brand-olive: var(--brand-cobalt-400);
   border-right: 1px solid rgba(255, 255, 255, 0.04);
   color: var(--brand-text);
   background:
-    radial-gradient(620px 540px at 112% 108%, rgba(16, 185, 129, 0.28), transparent 64%),
+    radial-gradient(620px 540px at 112% 108%, rgba(58, 99, 230, 0.28), transparent 64%),
     radial-gradient(520px 420px at -10% -10%, rgba(99, 102, 241, 0.2), transparent 60%),
     linear-gradient(160deg, #151a18 0%, #0c0f0e 100%);
 }
@@ -32,7 +32,7 @@
   bottom: -92px;
   width: 430px;
   height: 430px;
-  color: var(--brand-emerald-400);
+  color: var(--brand-cobalt-400);
   opacity: 0.12;
   pointer-events: none;
 }
@@ -568,11 +568,46 @@
 }
 
 .auth__pasos li.hecho {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
   color: var(--brand-text);
 }
 
 // El logo conserva su esmeralda original sobre el panel oscuro.
 .auth__aside app-brand-mark {
-  --brand-primary: var(--brand-emerald-600);
+  --brand-primary: var(--brand-cobalt-600);
+}
+
+// Registro con plan pagado (o invitación a pagar desde el inicio).
+.auth__compra {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--brand-cobalt-200);
+  border-radius: 12px;
+  background: var(--brand-cobalt-50);
+  color: var(--brand-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  .brand-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--color-success);
+  }
+
+  a {
+    color: var(--brand-primary);
+    font-weight: 600;
+  }
+}
+
+.auth__compra--neutra {
+  display: block;
+  border-color: var(--brand-border);
+  background: var(--brand-surface);
+  color: var(--brand-text-muted);
 }

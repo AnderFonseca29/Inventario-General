@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { contrasenaSeguraValidator } from '../../core/validators/contrasena.validator';
@@ -30,8 +30,12 @@ import { mensajeDeError } from './auth-utils';
             Empieza con una operación ordenada desde el primer movimiento.
           </p>
           <p class="auth__aside-text">
-            Registra los datos de tu empresa y la persona administradora. La cuenta queda activa
-            con 7 días de prueba.
+            Registra los datos de tu empresa y la persona administradora.
+            @if (compra()) {
+              Tu plan {{ compra()!.plan }} ya está pagado: la cuenta nace activa por 30 días.
+            } @else {
+              La cuenta queda activa con 3 días de prueba con todas las funciones.
+            }
           </p>
 
           <ul class="auth__points">
@@ -71,8 +75,29 @@ import { mensajeDeError } from './auth-utils';
           <div class="auth__header">
             <span class="auth__kicker">Registro de empresa</span>
             <h1>Crear cuenta</h1>
-            <p>Completa los datos de tu empresa y empieza la prueba de 7 días.</p>
+            <p>
+              @if (compra()) {
+                Completa los datos de tu empresa para activar el plan que pagaste.
+              } @else {
+                Completa los datos de tu empresa y empieza la prueba de 3 días.
+              }
+            </p>
           </div>
+
+          @if (compra(); as c) {
+            <div class="auth__compra" role="status">
+              <app-brand-icon name="check" class="brand-icon" />
+              <span>
+                <strong>Plan {{ c.plan }} pagado.</strong> Regístrate con
+                <strong>{{ c.email }}</strong>, el mismo correo del pago.
+              </span>
+            </div>
+          } @else {
+            <p class="auth__compra auth__compra--neutra">
+              ¿Prefieres activar tu plan de una vez?
+              <a routerLink="/pagar">Paga ahora y empieza sin límite de días</a>.
+            </p>
+          }
 
           <ol class="auth__pasos" aria-label="Progreso del registro">
             <li [class.activo]="!verificando()" [class.hecho]="verificando()">1. Datos de la empresa</li>
@@ -501,7 +526,7 @@ import { mensajeDeError } from './auth-utils';
                       }}</span>
                       <span>{{ requisito.texto }}</span>
                       <span class="brand-sr-only">{{
-                        requisito.cumple ? 'cumplido' : 'pendiente'
+                        requisito.cumple ? 'cumplido' : 'por cumplir'
                       }}</span>
                     </li>
                   }
@@ -663,11 +688,24 @@ export class RegistroComponent {
     this.seo.setPagina({
       titulo: 'Crear cuenta | Gestock',
       descripcion:
-        'Crea la cuenta de tu empresa en Gestock: 7 días de prueba para ordenar inventario, producción y membresías.',
+        'Crea la cuenta de tu empresa en Gestock: 3 días de prueba o activa tu plan de inmediato para ordenar inventario, producción y cargues.',
       ruta: '/registro',
     });
     inject(DestroyRef).onDestroy(() => this.detenerEspera());
+
+    // Vuelta de una compra aprobada: /registro?orden=GSK-…&email=…&plan=Medio
+    const q = inject(ActivatedRoute).snapshot.queryParamMap;
+    const orden = q.get('orden');
+    const email = q.get('email');
+    if (orden && email) {
+      this.compra.set({ orden, email, plan: q.get('plan') ?? '' });
+      this.form.controls.email.setValue(email);
+      this.form.controls.email.disable();
+    }
   }
+
+  /** Plan pagado antes de registrarse (la empresa nace con el plan activo). */
+  readonly compra = signal<{ orden: string; email: string; plan: string } | null>(null);
 
   /** Paso 1: valida el formulario y envía el código al correo del administrador. */
   enviar(): void {
@@ -738,6 +776,7 @@ export class RegistroComponent {
         password: v.password,
         codigoVerificacion: this.codigo(),
         aceptaTerminos: v.aceptaTerminos,
+        ordenPago: this.compra()?.orden,
       })
       .subscribe({
         next: () => {

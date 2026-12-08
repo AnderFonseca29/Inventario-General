@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { EstadoAcceso } from '../models/suscripcion.model';
 import { environment } from '../../../environments/environment';
 import {
   ActualizarEmpresaRequest,
@@ -33,6 +34,16 @@ export class EmpresasService {
 
   cambiarEstado(id: string, estado: EstadoEmpresa): Observable<Empresa> {
     return this.http.patch<Empresa>(`${this.base}/${id}/estado`, { estado });
+  }
+
+  /** Estado del plan de una empresa (superadministrador). */
+  acceso(id: string): Observable<EstadoAcceso> {
+    return this.http.get<EstadoAcceso>(`${this.base}/${id}/acceso`);
+  }
+
+  /** Acceso de cortesía: suma días sin cobro (superadministrador). */
+  otorgarAcceso(id: string, dias: number, planCodigo?: string): Observable<EstadoAcceso> {
+    return this.http.post<EstadoAcceso>(`${this.base}/${id}/acceso`, { dias, planCodigo });
   }
 
   miEmpresa(): Observable<Empresa> {

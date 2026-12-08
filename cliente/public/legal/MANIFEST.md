@@ -6,15 +6,15 @@ Cualquier cambio en un documento exige: (1) nueva versión, (2) nueva fecha, (3)
 
 | Documento | Versión | Fecha | SHA-256 | Estado | Rama |
 |---|---|---|---|---|---|
-| `aviso-de-privacidad.md` | 1.0 | 2026-12-04 | `a113edc5eaddeca24c17b5ff195fff484f6c780a65f842ec38ff5dfe87f0df02` | Vigente | `main` |
-| `contrato-de-encargo.md` | 1.0 | 2026-12-04 | `e520a1f8515ed2056d8145cf362979793175c703dd0e279ee91412f8d39bd3e0` | Vigente | `main` |
-| `derechos-de-los-titulares.md` | 1.0 | 2026-12-04 | `c63d097a523ca61307a5c642f3f3dde1c81f38f1b48dc8ef4e3cbaec1852087e` | Vigente | `main` |
-| `politica-de-cookies.md` | 1.0 | 2026-12-04 | `21d535e769a501fa724df8d83ef5606e8a403c870437668c260475a22f01e269` | Vigente | `main` |
-| `politica-de-privacidad.md` | 1.0 | 2026-12-04 | `89678d681255a0e188ac2348e3aa1400a81a748734406e926811ef0f3717c8c8` | Vigente | `main` |
-| `politica-de-retencion.md` | 1.0 | 2026-12-04 | `d3ffbbe17b57f083f49da1425e5ff7abe0b9a19915abe4e294ae8dbbf4c8341f` | Vigente | `main` |
-| `politica-de-tratamiento-de-datos.md` | 1.0 | 2026-12-04 | `306d02aacbae4f939d14b2153ef12350bbe0fc986008ae9998dc68d2fe960628` | Vigente | `main` |
-| `terminos-y-condiciones.md` | 1.0 | 2026-12-04 | `94d593f46435d44e326d21002a70879ca1253e6aeb29d484d65d94b4de42bbed` | Vigente | `main` |
-| `uso-aceptable.md` | 1.0 | 2026-12-04 | `9fe8d23a83ee332d08b7cc7154462f6822b32932620807226c50b70975769247` | Vigente | `main` |
+| `aviso-de-privacidad.md` | 1.1 | 2026-12-08 | `eb63e3538fb26d23f7a56c214c19146f773c7dae7503df104e0d712b4ac71356` | Vigente | `main` |
+| `contrato-de-encargo.md` | 1.1 | 2026-12-08 | `096b329b6905f44a0f668dd61e065730dbfc31735dfa16e3babce44f38b0667e` | Vigente | `main` |
+| `derechos-de-los-titulares.md` | 1.1 | 2026-12-08 | `83f0de18fdd7bba8a2f67b7f6d59efac3b5c893a1ceb668e29703489ff6141d8` | Vigente | `main` |
+| `politica-de-cookies.md` | 1.1 | 2026-12-08 | `b9586092f2174522759acfad89cb8bce9735a37a775dcfb84b2119fdbf6c4ba0` | Vigente | `main` |
+| `politica-de-privacidad.md` | 1.1 | 2026-12-08 | `0a14ca6f7d78b3472b576a317f7b9ca2ba87285368ee915e95053b7ce0d77b44` | Vigente | `main` |
+| `politica-de-retencion.md` | 1.1 | 2026-12-08 | `bcd5d7b98ee0a50ff11eb26deac6bc0e2fc4c5d061b9fee12a509d5ad05cfeb8` | Vigente | `main` |
+| `politica-de-tratamiento-de-datos.md` | 1.1 | 2026-12-08 | `e9b421a24c5e07ce84f4f2ad972b8f80cedef7d3e399b8a19c799dee250d8cbe` | Vigente | `main` |
+| `terminos-y-condiciones.md` | 1.1 | 2026-12-08 | `8fb23333306a5c8d2d2504dcb74a593f468daae2d099a7bb1630c8a84adb6d72` | Vigente | `main` |
+| `uso-aceptable.md` | 1.1 | 2026-12-08 | `77c602195d9dcab6a7d0f1d129072a1b204fb2f043358893b622a74e5a58edcf` | Vigente | `main` |
 
 ## Datos del prestador
 

@@ -1,6 +1,6 @@
 # Contrato de Encargo de Tratamiento de Datos Personales (DPA)
 
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 Este contrato regula el tratamiento de datos personales que el **Cliente** (Responsable) entrega a **Gestock** (Encargado) para usar la plataforma. No reemplaza la relación contractual principal entre las partes.
 

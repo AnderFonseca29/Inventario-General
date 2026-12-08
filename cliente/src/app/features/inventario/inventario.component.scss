@@ -142,7 +142,7 @@
 }
 
 .tipo-doc:hover {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
   transform: translateY(-2px);
 }
 
@@ -192,8 +192,8 @@
 }
 
 .tipo-doc__icono--neutro {
-  background: var(--brand-emerald-50);
-  color: var(--brand-emerald-700);
+  background: var(--brand-cobalt-50);
+  color: var(--brand-cobalt-700);
 }
 
 .tipo-doc__texto {
@@ -248,7 +248,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--color-primary-light);
-  color: var(--brand-emerald-700);
+  color: var(--brand-cobalt-700);
   font-size: 12px;
 }
 
@@ -271,7 +271,7 @@
 }
 
 .linea:hover {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
 }
 
 .linea--cabecera {

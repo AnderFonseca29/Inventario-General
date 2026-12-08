@@ -181,7 +181,7 @@ export class AuthService {
   }
 
   /**
-   * Registro público: crea la empresa, su propietario y la prueba de 7 días.
+   * Registro público: crea la empresa, su propietario y la prueba de 3 días o activa el plan pagado.
    * La respuesta tiene la misma forma que el login, así que la sesión queda
    * iniciada sin un segundo paso.
    */

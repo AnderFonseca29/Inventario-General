@@ -12,7 +12,7 @@ import { MODULOS } from '../landing.data';
         <div class="modulos__head" appReveal>
           <div>
             <span class="brand-eyebrow">Módulos</span>
-            <h2 id="modulos-title" class="brand-h2">Ocho módulos, una misma operación</h2>
+            <h2 id="modulos-title" class="brand-h2">Nueve módulos, una misma operación</h2>
           </div>
           <p class="brand-lead">
             El plan que elijas activa las piezas que tu empresa necesita. Los

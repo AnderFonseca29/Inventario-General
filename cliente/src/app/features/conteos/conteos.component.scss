@@ -1,0 +1,161 @@
+:host {
+  display: block;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.volver {
+  margin: 0 0 6px -8px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.nuevo {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 1.0625rem;
+  }
+
+  p {
+    margin: 0 0 16px;
+    max-width: 680px;
+  }
+
+  .acciones {
+    margin-top: 12px;
+  }
+}
+
+.stats-grid {
+  margin-bottom: 12px;
+}
+
+.progreso,
+.mini-progreso {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gradient-primary);
+    transition: width 0.3s ease;
+  }
+}
+
+.progreso {
+  height: 8px;
+  margin-bottom: 16px;
+}
+
+.mini-progreso {
+  width: 110px;
+  height: 6px;
+  margin-bottom: 4px;
+}
+
+.table-toolbar {
+  flex-wrap: wrap;
+}
+
+.guardado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+
+  &.ok {
+    color: var(--color-success);
+  }
+
+  app-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.conteo-tabla input.contado {
+  width: 110px;
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fila-ok td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-success);
+}
+
+.fila-dif td:first-child {
+  box-shadow: inset 3px 0 0 var(--brand-ochre);
+}
+
+.dif {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  &.mas {
+    color: var(--color-success);
+  }
+
+  &.menos {
+    color: var(--color-danger);
+  }
+}
+
+.clicable {
+  cursor: pointer;
+}
+
+.flecha {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  transform: rotate(-90deg);
+}
+
+.girando {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--brand-cobalt-200);
+  border-top-color: var(--brand-cobalt-600);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+
+  &.grande {
+    width: 28px;
+    height: 28px;
+    border-width: 3px;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando {
+    animation: none;
+  }
+}

@@ -78,7 +78,12 @@ describeSiHayBase('Idempotencia de pago Wompi', () => {
       validarEvento: () => undefined,
       consultarTransaccion: () => Promise.resolve(transaccion),
     };
-    servicio = new SuscripcionesPagosService(prisma, wompiFalso as never);
+    servicio = new SuscripcionesPagosService(
+      prisma,
+      wompiFalso as never,
+      { aplicar: jest.fn() } as never,
+      { invalidar: jest.fn() } as never,
+    );
   });
 
   afterAll(async () => {

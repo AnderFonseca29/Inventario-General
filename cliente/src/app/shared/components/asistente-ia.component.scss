@@ -460,9 +460,9 @@
   width: 100%;
   margin-top: 8px;
   padding: 12px 13px;
-  border: 1px solid var(--brand-emerald-200);
+  border: 1px solid var(--brand-cobalt-200);
   border-radius: 14px;
-  background: linear-gradient(180deg, var(--brand-emerald-50), var(--color-surface) 70%);
+  background: linear-gradient(180deg, var(--brand-cobalt-50), var(--color-surface) 70%);
   box-shadow: var(--brand-shadow-xs);
   animation: iaAccion 0.25s ease both;
 }
@@ -494,7 +494,7 @@
   height: 28px;
   flex-shrink: 0;
   border-radius: 9px;
-  background: var(--brand-emerald-600);
+  background: var(--brand-cobalt-600);
   color: #fff;
 }
 
@@ -555,7 +555,7 @@
 }
 
 .ia-accion-estado.ok {
-  color: var(--brand-emerald-800);
+  color: var(--brand-cobalt-800);
   font-weight: 600;
 }
 
@@ -565,18 +565,18 @@
 }
 
 .ia-accion-estado a {
-  color: var(--brand-emerald-700);
+  color: var(--brand-cobalt-700);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .ia-accion.estado-hecha {
-  border-color: var(--brand-emerald-300);
+  border-color: var(--brand-cobalt-300);
 }
 
 .ia-accion.estado-hecha .ia-accion-icono {
-  background: var(--brand-emerald-500);
+  background: var(--brand-cobalt-500);
 }
 
 .ia-accion.estado-error {
@@ -601,8 +601,8 @@
 .ia-girando {
   width: 14px;
   height: 14px;
-  border: 2px solid var(--brand-emerald-200);
-  border-top-color: var(--brand-emerald-600);
+  border: 2px solid var(--brand-cobalt-200);
+  border-top-color: var(--brand-cobalt-600);
   border-radius: 50%;
   animation: iaGirar 0.8s linear infinite;
 }

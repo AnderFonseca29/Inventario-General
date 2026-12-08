@@ -87,6 +87,13 @@ export class PrestadorController {
         POR_DEFECTO[campo];
       if (final) datos[campo] = final;
     }
+    // Corrección de datos cargados en el campo equivocado: si el responsable de
+    // datos es un número de teléfono, ese número es el teléfono de atención y la
+    // empresa (razón social) es la responsable del tratamiento.
+    if (datos.RESPONSABLE_DATOS && /^[+\d\s()-]{7,20}$/.test(datos.RESPONSABLE_DATOS)) {
+      if (!configurados.LEGAL_TELEFONO) datos.TELEFONO = datos.RESPONSABLE_DATOS.trim();
+      if (datos.RAZON_SOCIAL) datos.RESPONSABLE_DATOS = datos.RAZON_SOCIAL;
+    }
     const faltantes = OBLIGATORIOS.filter((campo) => !datos[campo]);
     return { datos, completo: faltantes.length === 0, faltantes };
   }

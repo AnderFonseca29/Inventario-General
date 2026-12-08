@@ -36,13 +36,13 @@
   --brand-text-muted: #a1aba6;
   --brand-border: rgba(255, 255, 255, 0.07);
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --brand-primary: var(--brand-emerald-400);
-  --brand-primary-dark: var(--brand-emerald-300);
+  --brand-primary: var(--brand-cobalt-400);
+  --brand-primary-dark: var(--brand-cobalt-300);
 
   width: 256px;
   flex-shrink: 0;
   background:
-    radial-gradient(120% 40% at 0% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 60%),
+    radial-gradient(120% 40% at 0% 0%, rgba(58, 99, 230, 0.16) 0%, transparent 60%),
     radial-gradient(90% 30% at 100% 100%, rgba(99, 102, 241, 0.12) 0%, transparent 70%),
     linear-gradient(180deg, #151a18 0%, #0c0f0e 100%);
   color: var(--brand-text);
@@ -138,13 +138,13 @@
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.06) 100%);
+  background: linear-gradient(90deg, rgba(58, 99, 230, 0.24) 0%, rgba(58, 99, 230, 0.06) 100%);
   color: #ffffff;
   box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.2);
 }
 
 .nav-item.active app-icon {
-  color: var(--brand-emerald-300);
+  color: var(--brand-cobalt-300);
 }
 
 .nav-item app-icon {
@@ -209,7 +209,7 @@
   background: linear-gradient(
     135deg,
     var(--brand-ochre-soft) 0%,
-    var(--brand-emerald-50) 100%
+    var(--brand-cobalt-50) 100%
   );
   color: var(--brand-text);
   display: flex;
@@ -322,8 +322,8 @@
 }
 
 .premium-plan--destacado {
-  border-color: var(--brand-emerald-300);
-  background: var(--brand-emerald-50);
+  border-color: var(--brand-cobalt-300);
+  background: var(--brand-cobalt-50);
   box-shadow: var(--brand-shadow-sm);
 }
 
@@ -342,7 +342,7 @@
 .premium-plan__hint {
   font-size: 11px;
   font-weight: 700;
-  color: var(--brand-emerald-700);
+  color: var(--brand-cobalt-700);
 }
 
 .premium-plan h4 {
@@ -408,7 +408,7 @@
 }
 
 .premium-estado--error {
-  color: var(--brand-emerald-700);
+  color: var(--brand-cobalt-700);
 }
 
 .premium-note {
@@ -765,7 +765,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(12, 15, 14, 0.5);
+    background: rgba(11, 16, 32, 0.5);
     backdrop-filter: blur(2px);
     z-index: 40;
     animation: fadeIn 0.2s ease both;
@@ -848,5 +848,5 @@
 
 // El logo conserva su esmeralda original sobre el menú oscuro.
 .sidebar app-brand-mark {
-  --brand-primary: var(--brand-emerald-600);
+  --brand-primary: var(--brand-cobalt-600);
 }

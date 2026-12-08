@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmpresasService } from '../../core/services/empresas.service';
 import { ToastService } from '../../core/services/toast.service';
 import { DialogoService } from '../../core/services/dialogo.service';
+import { EstadoAcceso } from '../../core/models/suscripcion.model';
 import { Empresa, EstadoEmpresa } from '../../core/models/empresa.model';
 import { IconComponent } from '../../shared/icons';
 import { FechaColPipe } from '../../shared/fecha-col.pipe';
@@ -113,6 +114,9 @@ import { FechaColPipe } from '../../shared/fecha-col.pipe';
                   </td>
                   <td class="cell-muted">{{ e.createdAt | fechaCol: 'shortDate' }}</td>
                   <td class="actions">
+                    <button class="btn btn-ghost btn-sm" (click)="darAcceso(e)" title="Ver plan y dar acceso de cortesía">
+                      <app-icon name="calendar" />
+                    </button>
                     @if (e.estado !== 'ACTIVA') {
                       <button class="btn btn-ghost btn-sm" (click)="cambiarEstado(e, 'ACTIVA')" title="Activar">
                         <app-icon name="check" />
@@ -374,6 +378,44 @@ export class EmpresasComponent {
       next: () => {
         this.toast.exito('Estado actualizado');
         this.cargar();
+      },
+      error: (err) => this.toast.error(this.mensaje(err)),
+    });
+  }
+
+  darAcceso(e: Empresa): void {
+    this.empresasService.acceso(e.id).subscribe({
+      next: (a) => void this.pedirDiasCortesia(e, a),
+      error: (err) => this.toast.error(this.mensaje(err)),
+    });
+  }
+
+  private async pedirDiasCortesia(e: Empresa, a: EstadoAcceso): Promise<void> {
+    const tipos: Record<EstadoAcceso['tipo'], string> = {
+      prueba: 'Prueba gratis',
+      pagado: 'Plan pagado',
+      cortesia: 'Cortesía',
+      sin_plan: 'Sin plan',
+    };
+    const vence = a.venceEl ? new Date(a.venceEl).toLocaleDateString('es-CO') : '—';
+    const estado = a.bloqueado ? 'BLOQUEADA' : a.enGracia ? 'en gracia' : 'activa';
+    const valor = await this.dialogo.preguntar({
+      titulo: `Acceso de ${e.nombre}`,
+      mensaje: `${tipos[a.tipo]}${a.plan ? ' · ' + a.plan.nombre : ''} · vence el ${vence} · ${estado}. Escribe cuántos días de cortesía sumar (sin cobro).`,
+      etiqueta: 'Días de cortesía',
+      placeholder: '30',
+      textoConfirmar: 'Dar acceso',
+    });
+    if (valor === null) return;
+    const dias = Number(valor.trim());
+    if (!Number.isInteger(dias) || dias < 1 || dias > 3650) {
+      this.toast.error('Escribe un número de días entre 1 y 3650.');
+      return;
+    }
+    this.empresasService.otorgarAcceso(e.id, dias, a.plan?.codigo).subscribe({
+      next: (n) => {
+        const hasta = n.venceEl ? new Date(n.venceEl).toLocaleDateString('es-CO') : '';
+        this.toast.exito(`Acceso otorgado: ${dias} días (hasta el ${hasta}).`);
       },
       error: (err) => this.toast.error(this.mensaje(err)),
     });

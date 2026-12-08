@@ -178,6 +178,7 @@ model Plan {
 
   funcionalidades PlanFuncionalidad[]
   suscripciones   Suscripcion[]
+  ordenes         OrdenPlan[]
 
   @@map("planes")
 }
@@ -234,6 +235,7 @@ model Empresa {
   mermas               Merma[]
   solicitudes          Solicitud[]
   suscripciones        Suscripcion[]
+  conteos              Conteo[]
   pagos                Pago[]
   historialSuscripcion HistorialSuscripcion[]
   auditorias           Auditoria[]
@@ -568,6 +570,7 @@ model Producto {
   presentacion Presentacion? @relation(fields: [presentacionId], references: [id])
 
   existencias       Existencia[]
+  conteoLineas      ConteoLinea[]
   movimientos       MovimientoInventario[]
   documentoDetalles DocumentoDetalle[]
   cargueDetalles    CargueDetalle[]
@@ -615,6 +618,7 @@ model Bodega {
   empresa           Empresa                @relation(fields: [empresaId], references: [id])
   ubicaciones       Ubicacion[]
   existencias       Existencia[]
+  conteos           Conteo[]
   movimientos       MovimientoInventario[]
   documentos        DocumentoInventario[]  @relation("DocumentoBodega")
   documentosDestino DocumentoInventario[]  @relation("DocumentoBodegaDestino")
@@ -1329,4 +1333,82 @@ model CodigoVerificacion {
   @@index([email, proposito, creadoEn])
   @@index([expiraEn])
   @@map("codigos_verificacion")
+}
+
+// ============================ COMPRA PÚBLICA ================================
+
+/// Plan pagado desde la página pública antes de crear la empresa. Al
+/// registrarse con el mismo correo, la orden se consume y la empresa nace con
+/// la suscripción activa (sin prueba).
+model OrdenPlan {
+  id                 String     @id @default(uuid()) @db.Uuid
+  referencia         String     @unique
+  planId             String     @db.Uuid
+  email              String
+  nombre             String?
+  monto              Decimal    @db.Decimal(18, 4)
+  moneda             Moneda     @default(COP)
+  estado             EstadoPago @default(PENDIENTE)
+  wompiTransaccionId String?
+  metodo             String?
+  fechaPago          DateTime?  @db.Timestamptz(3)
+  empresaId          String?    @db.Uuid
+  usadaEn            DateTime?  @db.Timestamptz(3)
+  createdAt          DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime   @updatedAt @db.Timestamptz(3)
+
+  plan Plan @relation(fields: [planId], references: [id])
+
+  @@index([email, estado])
+  @@map("ordenes_plan")
+}
+
+// ============================= CONTEO FÍSICO ================================
+
+enum EstadoConteo {
+  ABIERTO
+  APLICADO
+  CANCELADO
+}
+
+/// Toma física de una bodega: se congela lo que el sistema espera, el equipo
+/// registra lo contado y al aplicar se genera un ajuste confirmado con las
+/// diferencias.
+model Conteo {
+  id              String       @id @default(uuid()) @db.Uuid
+  empresaId       String       @db.Uuid
+  consecutivo     String
+  bodegaId        String       @db.Uuid
+  estado          EstadoConteo @default(ABIERTO)
+  observaciones   String?
+  creadoPorId     String       @db.Uuid
+  aplicadoPorId   String?      @db.Uuid
+  aplicadoEn      DateTime?    @db.Timestamptz(3)
+  documentoAjuste String?
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(3)
+
+  empresa Empresa       @relation(fields: [empresaId], references: [id])
+  bodega  Bodega        @relation(fields: [bodegaId], references: [id])
+  lineas  ConteoLinea[]
+
+  @@unique([empresaId, consecutivo])
+  @@index([empresaId, estado])
+  @@map("conteos")
+}
+
+model ConteoLinea {
+  id            String    @id @default(uuid()) @db.Uuid
+  conteoId      String    @db.Uuid
+  productoId    String    @db.Uuid
+  esperado      Decimal   @db.Decimal(18, 4)
+  contado       Decimal?  @db.Decimal(18, 4)
+  costoUnitario Decimal   @default(0) @db.Decimal(18, 4)
+  contadoEn     DateTime? @db.Timestamptz(3)
+
+  conteo   Conteo   @relation(fields: [conteoId], references: [id], onDelete: Cascade)
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@unique([conteoId, productoId])
+  @@map("conteo_lineas")
 }

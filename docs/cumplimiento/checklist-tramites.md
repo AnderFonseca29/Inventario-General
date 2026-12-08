@@ -6,27 +6,27 @@
 
 ## 1. Datos que solo puede aportar la sociedad
 
-Completar antes de publicar los documentos como definitivos. Mientras falten, los documentos conservan `[DATO PENDIENTE]`.
+Completar antes de publicar los documentos como definitivos. Los datos del prestador se publican desde las variables LEGAL_* (`/api/legal/prestador` devuelve `completo: true`). Quedan abiertos solo los trámites marcados ⛔.
 
 | Dato | Dónde se usa | Estado |
 |---|---|---|
-| Razón social exacta de la S.A.S. | Términos, Privacidad, Tratamiento, Aviso, DPA, footer | ⛔ Pendiente |
-| NIT y dígito de verificación | Términos, facturación, DPA | ⛔ Pendiente |
-| Domicilio principal y dirección de notificaciones | Términos, Privacidad, Tratamiento, DPA | ⛔ Pendiente |
-| Correo de contacto general | Términos, Aviso, footer | ⛔ Pendiente |
-| Correo de privacidad (`privacidad@dominio`) | Derechos, Privacidad, Tratamiento | ⛔ Pendiente |
-| Correo de PQR (`pqr@dominio`) | Términos, PQR | ⛔ Pendiente |
-| Correo legal (`legal@dominio`) | DPA, notificaciones | ⛔ Pendiente |
-| Correo de seguridad (`seguridad@dominio`) | Uso Aceptable, incidentes | ⛔ Pendiente |
-| Teléfono de atención | Términos, PQR | ⛔ Pendiente |
+| Razón social exacta de la S.A.S. | Términos, Privacidad, Tratamiento, Aviso, DPA, footer | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| NIT y dígito de verificación | Términos, facturación, DPA | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Domicilio principal y dirección de notificaciones | Términos, Privacidad, Tratamiento, DPA | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Correo de contacto general | Términos, Aviso, footer | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Correo de privacidad (`privacidad@dominio`) | Derechos, Privacidad, Tratamiento | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Correo de PQR (`pqr@dominio`) | Términos, PQR | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Correo legal (`legal@dominio`) | DPA, notificaciones | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Correo de seguridad (`seguridad@dominio`) | Uso Aceptable, incidentes | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Teléfono de atención | Términos, PQR | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
 | Matrícula mercantil y cámara de comercio | Términos, DPA | ⛔ Pendiente |
-| Representante legal (nombre y documento) | Términos, DPA, firmas | ⛔ Pendiente |
+| Representante legal (nombre y documento) | Términos, DPA, firmas | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
 | ¿Responsable de IVA? tarifa y cuenta | Precios, Términos, facturación | ⛔ Pendiente |
 | ¿Régimen simple de tributación? | Precios, Términos | ⛔ Pendiente |
-| Persona designada para datos personales | Política de Tratamiento, canales | ⛔ Pendiente |
-| Ciudad para jurisdicción | Términos, DPA | ⛔ Pendiente |
+| Persona designada para datos personales | Política de Tratamiento, canales | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
+| Ciudad para jurisdicción | Términos, DPA | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
 | Dominio propio | Correos, cookies, seguridad | ⛔ Pendiente |
-| Logotipo definitivo (1/2/3) | Favicon, íconos, documentos | ⛔ Pendiente |
+| Logotipo definitivo (1/2/3) | Favicon, íconos, documentos | ✅ Configurado (variables LEGAL_* en Vercel, 2026-12-08) |
 
 **Regla:** no inventar ninguno de estos datos. Si no se conoce, dejarlo como `[DATO PENDIENTE: …]`.
 

@@ -71,3 +71,20 @@
     width: 100%;
   }
 }
+
+.cta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cta__pagar {
+  border-color: color-mix(in srgb, var(--brand-on-dark) 45%, transparent);
+  color: var(--brand-on-dark);
+
+  &:hover {
+    background: color-mix(in srgb, var(--brand-on-dark) 12%, transparent);
+    color: var(--brand-on-dark);
+  }
+}

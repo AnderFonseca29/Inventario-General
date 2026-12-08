@@ -1,7 +1,7 @@
 # Política de Tratamiento de Datos Personales
 
 > Documento original de Gestock. No sustituye la revisión de un abogado con licencia en Colombia.
-> Versión: 1.0 · Fecha: 4 de diciembre de 2026 · Idioma: español (Colombia)
+> Versión: 1.1 · Fecha: 8 de diciembre de 2026 · Idioma: español (Colombia)
 
 ## 1. Identificación del Responsable
 

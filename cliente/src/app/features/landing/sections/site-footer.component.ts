@@ -34,7 +34,8 @@ import { PrestadorLegalService } from '../../../core/legal/prestador.service';
         <nav class="footer__col" aria-label="Cuenta">
           <h3>Cuenta</h3>
           <a routerLink="/login">Iniciar sesión</a>
-          <a routerLink="/registro">Crear cuenta</a>
+          <a routerLink="/registro">Probar 3 días gratis</a>
+          <a routerLink="/pagar">Pagar plan</a>
           <a routerLink="/contacto">Contacto</a>
           <a routerLink="/derechos">Derechos y PQR</a>
         </nav>

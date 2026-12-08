@@ -112,4 +112,10 @@ export class RegistroDto {
   @IsString()
   @MaxLength(4096)
   captchaToken?: string;
+
+  /** Referencia de un plan pagado desde la página pública (GSK-…). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  ordenPago?: string;
 }

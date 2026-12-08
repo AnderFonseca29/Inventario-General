@@ -176,7 +176,17 @@ export class WompiService {
       .digest('hex');
   }
 
-  urlCheckout(referencia: string, montoCentavos: number, firma: string): string {
+  /**
+   * URL del Checkout. `ruta` es la página a la que Wompi devuelve al usuario
+   * (por defecto el resultado dentro de la app); el correo precarga el
+   * formulario de pago.
+   */
+  urlCheckout(
+    referencia: string,
+    montoCentavos: number,
+    firma: string,
+    opciones: { ruta?: string; email?: string } = {},
+  ): string {
     const cfg = this.configuracion('checkout');
     const url = new URL(cfg.checkoutBase);
     url.searchParams.set('public-key', cfg.llavePublica);
@@ -184,12 +194,12 @@ export class WompiService {
     url.searchParams.set('amount-in-cents', String(montoCentavos));
     url.searchParams.set('reference', referencia);
     url.searchParams.set('signature:integrity', firma);
-    url.searchParams.set('redirect-url', this.urlResultado(cfg.urlApp));
+    url.searchParams.set(
+      'redirect-url',
+      new URL(opciones.ruta ?? '/app/membresia/resultado', cfg.urlApp).toString(),
+    );
+    if (opciones.email) url.searchParams.set('customer-data:email', opciones.email);
     return url.toString();
-  }
-
-  private urlResultado(urlApp: string): string {
-    return new URL('/app/membresia/resultado', urlApp).toString();
   }
 
   async consultarTransaccion(id: string): Promise<WompiTransaction> {
