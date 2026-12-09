@@ -18,6 +18,16 @@ import {
   Unidad,
   UnidadRequest,
 } from '../models/catalogo.model';
+import { FilaImportacion } from '../utils/importar-productos';
+
+export type EstadoFilaImportacion = 'crear' | 'existe' | 'error';
+
+export interface ResultadoImportacion {
+  importado: boolean;
+  resumen: { total: number; crear: number; existentes: number; errores: number };
+  categoriasNuevas: string[];
+  filas: { fila: number; nombre: string; estado: EstadoFilaImportacion; mensajes: string[] }[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class CatalogosService {
@@ -56,29 +66,26 @@ export class CatalogosService {
   crearPresentacion(dto: PresentacionRequest): Observable<Presentacion> {
     return this.http.post<Presentacion>(`${this.base}/presentaciones`, dto);
   }
-  actualizarPresentacion(
-    id: string,
-    dto: PresentacionRequest,
-  ): Observable<Presentacion> {
-    return this.http.patch<Presentacion>(
-      `${this.base}/presentaciones/${id}`,
-      dto,
-    );
+  actualizarPresentacion(id: string, dto: PresentacionRequest): Observable<Presentacion> {
+    return this.http.patch<Presentacion>(`${this.base}/presentaciones/${id}`, dto);
   }
   eliminarPresentacion(id: string): Observable<{ ok: boolean }> {
-    return this.http.delete<{ ok: boolean }>(
-      `${this.base}/presentaciones/${id}`,
-    );
+    return this.http.delete<{ ok: boolean }>(`${this.base}/presentaciones/${id}`);
   }
 
   listarProductos(buscar?: string): Observable<Producto[]> {
-    const params = buscar
-      ? new HttpParams().set('buscar', buscar)
-      : new HttpParams();
+    const params = buscar ? new HttpParams().set('buscar', buscar) : new HttpParams();
     return this.http.get<Producto[]>(`${this.base}/productos`, { params });
   }
   crearProducto(dto: ProductoRequest): Observable<Producto> {
     return this.http.post<Producto>(`${this.base}/productos`, dto);
+  }
+  /** Con `simular` solo revisa; sin errores crea todos los productos o ninguno. */
+  importarProductos(filas: FilaImportacion[], simular: boolean): Observable<ResultadoImportacion> {
+    return this.http.post<ResultadoImportacion>(`${this.base}/productos/importar`, {
+      filas,
+      simular,
+    });
   }
   actualizarProducto(id: string, dto: ProductoRequest): Observable<Producto> {
     return this.http.patch<Producto>(`${this.base}/productos/${id}`, dto);
@@ -114,9 +121,7 @@ export class CatalogosService {
   }
 
   listarUbicaciones(bodegaId?: string): Observable<Ubicacion[]> {
-    const params = bodegaId
-      ? new HttpParams().set('bodegaId', bodegaId)
-      : new HttpParams();
+    const params = bodegaId ? new HttpParams().set('bodegaId', bodegaId) : new HttpParams();
     return this.http.get<Ubicacion[]>(`${this.base}/ubicaciones`, { params });
   }
   crearUbicacion(dto: UbicacionRequest): Observable<Ubicacion> {

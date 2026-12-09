@@ -62,6 +62,28 @@ export async function siguienteNumero(
   return Number(filas[0].ultimo);
 }
 
+/**
+ * Reserva `cantidad` numeros seguidos de la serie en una sola sentencia y los
+ * devuelve en orden. Mismas garantias que `siguienteNumero`: usar el cliente
+ * de la transaccion que inserta los registros.
+ */
+export async function reservarBloque(
+  db: ClienteSecuencias,
+  empresaId: string,
+  clave: string,
+  cantidad: number,
+): Promise<number[]> {
+  if (cantidad <= 0) return [];
+  const filas = await db.$queryRaw<{ ultimo: number }[]>`
+    INSERT INTO "secuencias" ("empresaId", "clave", "ultimo", "actualizadaEn")
+    VALUES (${empresaId}::uuid, ${clave}, ${cantidad}, CURRENT_TIMESTAMP)
+    ON CONFLICT ("empresaId", "clave")
+    DO UPDATE SET "ultimo" = "secuencias"."ultimo" + ${cantidad}, "actualizadaEn" = CURRENT_TIMESTAMP
+    RETURNING "ultimo"`;
+  const ultimo = Number(filas[0].ultimo);
+  return Array.from({ length: cantidad }, (_, i) => ultimo - cantidad + 1 + i);
+}
+
 /** `formatearCodigo({prefijo:'PRD', digitos:6}, 7)` -> `PRD-000007`. */
 export function formatearCodigo(serie: Pick<Serie, 'prefijo' | 'digitos'>, numero: number): string {
   return `${serie.prefijo}-${String(numero).padStart(serie.digitos, '0')}`;

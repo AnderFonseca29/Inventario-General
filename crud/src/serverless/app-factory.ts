@@ -1,6 +1,7 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { json } from 'express';
 import helmet from 'helmet';
 import { AppModule } from '../app.module';
 import { GlobalExceptionFilter } from '../common/filters/global-exception.filter';
@@ -39,6 +40,19 @@ export function configurarAplicacion(
   // Sin cabecera que revele el framework (el limite de cuerpo de Express es 100 kB).
   const expressApp = app.getHttpAdapter().getInstance() as { disable: (clave: string) => void };
   expressApp.disable('x-powered-by');
+  // La importación de productos envía hasta 2.000 filas: solo esa ruta admite
+  // un cuerpo mayor. Se registra antes que el lector general de Nest, que
+  // luego no vuelve a leer un cuerpo ya procesado.
+  // Va envuelto en una función con otro nombre: Nest omite su lector JSON
+  // global si ya encuentra un middleware llamado «jsonParser», aunque este
+  // solo aplique a una ruta, y entonces ninguna otra ruta leería el cuerpo.
+  const lectorImportacion = json({ limit: '2mb' });
+  app.use(
+    '/api/catalogos/productos/importar',
+    function lectorJsonImportacion(req: unknown, res: unknown, next: () => void) {
+      (lectorImportacion as (a: unknown, b: unknown, c: () => void) => void)(req, res, next);
+    },
+  );
   app.setGlobalPrefix('api');
 
   app.useGlobalPipes(

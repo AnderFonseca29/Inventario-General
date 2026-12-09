@@ -12,6 +12,8 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { CatalogosService } from './catalogos.service';
+import { ImportacionProductosService } from './importacion-productos.service';
+import { ImportarProductosDto } from './dto/importar-productos.dto';
 import {
   CreateBodegaDto,
   CreateCategoriaDto,
@@ -37,7 +39,10 @@ import type { AuthenticatedUser } from '../common/types/authenticated-user';
 @RequiereEmpresa()
 @Controller('catalogos')
 export class CatalogosController {
-  constructor(private readonly catalogos: CatalogosService) {}
+  constructor(
+    private readonly catalogos: CatalogosService,
+    private readonly importacion: ImportacionProductosService,
+  ) {}
 
   // ------------------------------ Categorías -------------------------------
   @Get('categorias')
@@ -174,6 +179,20 @@ export class CatalogosController {
     @Req() req: Request,
   ) {
     return this.catalogos.crearProducto(exigirEmpresa(user), dto, user.id, req.ip);
+  }
+
+  /**
+   * Importa productos desde un archivo de Excel o CSV (ya leído en el navegador).
+   * Con `simular` solo devuelve el informe; sin errores, crea todo o nada.
+   */
+  @Post('productos/importar')
+  @Permisos(PERMISOS.CATALOGOS_ADMINISTRAR)
+  importarProductos(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ImportarProductosDto,
+    @Req() req: Request,
+  ) {
+    return this.importacion.importar(exigirEmpresa(user), dto, user.id, req.ip);
   }
 
   @Patch('productos/:id')

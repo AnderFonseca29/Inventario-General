@@ -18,6 +18,7 @@ import {
   Unidad,
 } from '../../core/models/catalogo.model';
 import { IconComponent } from '../../shared/icons';
+import { ImportarProductosComponent } from './importar-productos.component';
 import { aNumero } from '../../core/utils/numeros';
 
 interface Opcion {
@@ -54,7 +55,7 @@ type Fila = Record<string, unknown>;
 
 @Component({
   selector: 'app-catalogos',
-  imports: [ReactiveFormsModule, IconComponent],
+  imports: [ReactiveFormsModule, IconComponent, ImportarProductosComponent],
   template: `
     <div class="page-header">
       <div>
@@ -88,6 +89,11 @@ type Fila = Record<string, unknown>;
           <button class="btn btn-ghost btn-sm" (click)="refrescar()" title="Actualizar">
             <app-icon name="refresh" /> Actualizar
           </button>
+          @if (puedeAdministrar() && activa() === 'productos') {
+            <button class="btn btn-ghost btn-sm" (click)="importando.set(true)" title="Importar productos desde Excel">
+              <app-icon name="upload" /> Importar
+            </button>
+          }
           @if (puedeAdministrar()) {
             <button class="btn btn-primary btn-sm" (click)="abrirCrear()">
               <app-icon name="plus" /> Nuevo
@@ -112,6 +118,11 @@ type Fila = Record<string, unknown>;
             <app-icon [name]="entidad().icono" />
             <div class="empty-title">Sin {{ entidad().titulo.toLowerCase() }}</div>
             <div>Ajusta la búsqueda o registra un nuevo elemento.</div>
+            @if (activa() === 'productos' && !busqueda() && puedeAdministrar()) {
+              <button class="btn btn-primary btn-sm" style="margin-top:12px" (click)="importando.set(true)">
+                <app-icon name="upload" /> Importar productos desde Excel
+              </button>
+            }
           </div>
         } @else {
           <table class="table">
@@ -174,6 +185,13 @@ type Fila = Record<string, unknown>;
         }
       </div>
     </div>
+
+    @if (importando()) {
+      <app-importar-productos
+        (cerrado)="importando.set(false)"
+        (importado)="importando.set(false); refrescar()"
+      />
+    }
 
     @if (modalAbierto()) {
       <div class="modal-backdrop" (click)="cerrar()">
@@ -271,6 +289,7 @@ export class CatalogosComponent {
   readonly guardando = signal(false);
   readonly busqueda = signal('');
   readonly modalAbierto = signal(false);
+  readonly importando = signal(false);
   readonly editando = signal<Fila | null>(null);
   readonly errorModal = signal<string | null>(null);
 
